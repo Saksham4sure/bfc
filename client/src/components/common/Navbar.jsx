@@ -6,24 +6,36 @@ import {
   PhoneCall,
   Clock,
   ChevronDown,
+  ChevronRight,
   ArrowUpRight,
   MapPin,
 } from 'lucide-react'
 import { COLLEGE_INFO, STATIC_NAV_LINKS } from '../../utils/constants'
+import { useCMS } from '../../context/CMSContext'
+import {
+  getProgramPath,
+  getProgramSlug,
+  getProgramSubNavs,
+  slugifyText,
+} from '../../utils/academics'
 
 export default function Navbar() {
+  const { cms } = useCMS()
   const [isOpen, setIsOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState(null)
+  const [hoveredAcademicId, setHoveredAcademicId] = useState(null)
   const [mobileExpanded, setMobileExpanded] = useState({})
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
   const dropdownRef = useRef(null)
 
+  const academicPrograms = cms.academics?.programs || []
   const navItems = STATIC_NAV_LINKS
 
   useEffect(() => {
     setIsOpen(false)
     setOpenDropdown(null)
+    setHoveredAcademicId(null)
   }, [location.pathname])
 
   useEffect(() => {
@@ -36,6 +48,7 @@ export default function Navbar() {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setOpenDropdown(null)
+        setHoveredAcademicId(null)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -120,23 +133,30 @@ export default function Navbar() {
             {/* Desktop Links */}
             <div className="hidden lg:flex items-center gap-1">
               {navItems.map((item) => {
-                const hasChildren = item.children && item.children.length > 0
+                const isAcademicsItem = item.path === '/academics'
                 const isDropdownActive = openDropdown === item.id
 
-                if (hasChildren) {
+                if (isAcademicsItem) {
+                  const isRouteInAcademics = location.pathname.startsWith('/academics')
                   return (
                     <div
                       key={item.id}
                       className="relative"
                       onMouseEnter={() => setOpenDropdown(item.id)}
-                      onMouseLeave={() => setOpenDropdown(null)}
+                      onMouseLeave={() => {
+                        setOpenDropdown(null)
+                        setHoveredAcademicId(null)
+                      }}
                     >
                       <button
                         type="button"
-                        onClick={() => setOpenDropdown(isDropdownActive ? null : item.id)}
-                        className={`flex items-center gap-1 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                          location.pathname === '/academics' || isDropdownActive
-                            ? 'text-[#091326]'
+                        onClick={() => {
+                          setOpenDropdown(isDropdownActive ? null : item.id)
+                          setHoveredAcademicId(null)
+                        }}
+                        className={`relative flex items-center gap-1 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                          isRouteInAcademics || isDropdownActive
+                            ? 'text-[#091326] after:content-[""] after:absolute after:left-3.5 after:right-3.5 after:bottom-0 after:h-[1.5px] after:bg-[#AD8944]'
                             : 'text-[#334155] hover:text-[#091326]'
                         }`}
                       >
@@ -148,31 +168,88 @@ export default function Navbar() {
                         />
                       </button>
 
+                      {/* Dynamic Academics Dropdown with Nested Sub-Nav Flyouts */}
                       {isDropdownActive && (
-                        <div className="absolute left-0 top-full pt-2 w-72 z-50">
+                        <div className="absolute left-0 top-full pt-2 w-80 z-50">
                           <div className="bg-[#FBF9F4] border border-[#0F1E36]/18 shadow-[0_20px_45px_-20px_rgba(9,19,38,0.28)] p-2">
-                            <div className="px-3 py-1.5 border-b border-[#0F1E36]/10 mb-1">
+                            <div className="px-3 py-2 border-b border-[#0F1E36]/10 mb-1 flex items-center justify-between">
                               <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#8D6E32]">
-                                NEB Academic Streams
+                                Academic Pathways
                               </span>
+                              <Link
+                                to="/academics"
+                                className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#091326] hover:text-[#1B4B3A] border-b border-[#AD8944]/70"
+                              >
+                                View All
+                              </Link>
                             </div>
+
                             <div className="divide-y divide-[#0F1E36]/8">
-                              {item.children.map((child) => (
-                                <Link
-                                  key={child.id || child.path}
-                                  to={child.path || '/academics'}
-                                  className="block px-3 py-2.5 hover:bg-[#F3EDE0] border-l-2 border-transparent hover:border-[#AD8944] transition-all text-[#0F1E36]"
-                                >
-                                  <div className="text-xs font-semibold tracking-tight">
-                                    {child.label}
+                              {academicPrograms.map((prog, pIdx) => {
+                                const progKey = prog.id || getProgramSlug(prog) || String(pIdx)
+                                const subNavs = getProgramSubNavs(prog)
+                                const hasSubNavs = subNavs.length > 0
+                                const isSubOpen = hoveredAcademicId === progKey
+
+                                return (
+                                  <div
+                                    key={progKey}
+                                    className="relative"
+                                    onMouseEnter={() => setHoveredAcademicId(progKey)}
+                                  >
+                                    <Link
+                                      to={getProgramPath(prog)}
+                                      onFocus={() => setHoveredAcademicId(progKey)}
+                                      className={`flex items-center justify-between gap-3 px-3 py-2.5 border-l-2 transition-all text-[#0F1E36] ${
+                                        isSubOpen
+                                          ? 'bg-[#F3EDE0] border-[#AD8944]'
+                                          : 'border-transparent hover:bg-[#F3EDE0] hover:border-[#AD8944]'
+                                      }`}
+                                    >
+                                      <div className="min-w-0">
+                                        <div className="text-xs font-semibold tracking-tight truncate">
+                                          {prog.level}
+                                        </div>
+                                        {prog.subtitle && (
+                                          <div className="text-[11px] text-[#64748B] mt-0.5 truncate">
+                                            {prog.subtitle}
+                                          </div>
+                                        )}
+                                      </div>
+                                      {hasSubNavs && (
+                                        <ChevronRight className="w-3.5 h-3.5 text-[#8D6E32] shrink-0" />
+                                      )}
+                                    </Link>
+
+                                    {/* Nested Sub-Nav Flyout — ONLY visible when admin added Syllabus / Notes / Course Detail */}
+                                    {hasSubNavs && isSubOpen && (
+                                      <div className="absolute left-full top-0 pl-1.5 w-60 z-50">
+                                        <div className="bg-[#FBF9F4] border border-[#0F1E36]/18 shadow-[0_20px_45px_-20px_rgba(9,19,38,0.28)] p-2">
+                                          <div className="px-3 py-1.5 border-b border-[#0F1E36]/10 mb-1">
+                                            <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#1B4B3A] block truncate">
+                                              {prog.level}
+                                            </span>
+                                          </div>
+                                          <div className="divide-y divide-[#0F1E36]/8">
+                                            {subNavs.map((sub) => {
+                                              const sSlug = slugifyText(sub.slug || sub.type)
+                                              return (
+                                                <Link
+                                                  key={sub.id || sSlug}
+                                                  to={getProgramPath(prog, sSlug)}
+                                                  className="block px-3 py-2 text-xs font-medium text-[#0F1E36] hover:bg-[#F3EDE0] border-l-2 border-transparent hover:border-[#AD8944] transition-all"
+                                                >
+                                                  {sub.label}
+                                                </Link>
+                                              )
+                                            })}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
                                   </div>
-                                  {child.description && (
-                                    <div className="text-[11px] text-[#64748B] mt-0.5">
-                                      {child.description}
-                                    </div>
-                                  )}
-                                </Link>
-                              ))}
+                                )
+                              })}
                             </div>
                           </div>
                         </div>
@@ -226,10 +303,10 @@ export default function Navbar() {
           {isOpen && (
             <div className="lg:hidden border-t border-[#0F1E36]/12 py-4 space-y-1 bg-[#FBF9F4]">
               {navItems.map((item) => {
-                const hasChildren = item.children && item.children.length > 0
+                const isAcademicsItem = item.path === '/academics'
                 const isExpanded = mobileExpanded[item.id]
 
-                if (hasChildren) {
+                if (isAcademicsItem) {
                   return (
                     <div key={item.id} className="border-b border-[#0F1E36]/8 pb-1">
                       <button
@@ -244,18 +321,69 @@ export default function Navbar() {
                           }`}
                         />
                       </button>
+
                       {isExpanded && (
                         <div className="pl-4 pr-2 py-1.5 space-y-1 border-l border-[#AD8944]/60 ml-3">
-                          {item.children.map((child) => (
-                            <Link
-                              key={child.id || child.path}
-                              to={child.path || '/academics'}
-                              onClick={() => setIsOpen(false)}
-                              className="block px-2.5 py-1.5 text-xs font-medium text-[#334155] hover:text-[#091326]"
-                            >
-                              {child.label}
-                            </Link>
-                          ))}
+                          <Link
+                            to="/academics"
+                            onClick={() => setIsOpen(false)}
+                            className="block px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-[#8D6E32]"
+                          >
+                            All Academic Programs
+                          </Link>
+
+                          {academicPrograms.map((prog, pIdx) => {
+                            const progKey = prog.id || getProgramSlug(prog) || String(pIdx)
+                            const subNavs = getProgramSubNavs(prog)
+                            const hasSubNavs = subNavs.length > 0
+                            const isSubExpanded = mobileExpanded[`prog-${progKey}`]
+
+                            return (
+                              <div key={progKey} className="space-y-0.5">
+                                <div className="flex items-center justify-between">
+                                  <Link
+                                    to={getProgramPath(prog)}
+                                    onClick={() => setIsOpen(false)}
+                                    className="grow px-2.5 py-1.5 text-xs font-semibold text-[#0F1E36] hover:text-[#1B4B3A]"
+                                  >
+                                    {prog.level}
+                                  </Link>
+                                  {hasSubNavs && (
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleMobileSub(`prog-${progKey}`)}
+                                      className="p-1.5 text-[#64748B] hover:text-[#091326]"
+                                      aria-label={`Toggle ${prog.level} resources`}
+                                    >
+                                      <ChevronDown
+                                        className={`w-3.5 h-3.5 transition-transform ${
+                                          isSubExpanded ? 'rotate-180 text-[#AD8944]' : ''
+                                        }`}
+                                      />
+                                    </button>
+                                  )}
+                                </div>
+
+                                {hasSubNavs && isSubExpanded && (
+                                  <div className="pl-3 ml-2.5 border-l border-[#0F1E36]/15 space-y-0.5 pb-1">
+                                    {subNavs.map((sub) => {
+                                      const sSlug = slugifyText(sub.slug || sub.type)
+                                      return (
+                                        <Link
+                                          key={sub.id || sSlug}
+                                          to={getProgramPath(prog, sSlug)}
+                                          onClick={() => setIsOpen(false)}
+                                          className="block px-2 py-1 text-[11px] font-medium text-[#475569] hover:text-[#091326]"
+                                        >
+                                          {sub.label}
+                                        </Link>
+                                      )
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            )
+                          })}
                         </div>
                       )}
                     </div>

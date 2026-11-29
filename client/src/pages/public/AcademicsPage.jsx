@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { Check, ArrowUpRight } from 'lucide-react'
+import { Check, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useCMS } from '../../context/CMSContext'
+import { getProgramPath, getProgramSubNavs, slugifyText } from '../../utils/academics'
 import Reveal from '../../components/common/Reveal'
 
 const DEFAULT_PROGRAM_IMAGES = [
@@ -44,6 +45,8 @@ export default function AcademicsPage() {
             const isReversed = idx % 2 === 1
             const imgSrc =
               prog.imageUrl || DEFAULT_PROGRAM_IMAGES[idx % DEFAULT_PROGRAM_IMAGES.length]
+            const programPath = getProgramPath(prog)
+            const subNavs = getProgramSubNavs(prog)
 
             return (
               <Reveal key={prog.id || idx}>
@@ -53,19 +56,21 @@ export default function AcademicsPage() {
                       isReversed ? 'lg:order-2' : 'lg:order-1'
                     }`}
                   >
-                    <figure className="space-y-2.5 group">
-                      <div className="overflow-hidden border border-[#0F1E36]/15 aspect-[16/10] bg-[#F3EDE0]">
-                        <img
-                          src={imgSrc}
-                          alt={prog.level}
-                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                        />
-                      </div>
-                      <figcaption className="flex justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-[#64748B]">
-                        <span>PATHWAY {String(idx + 1).padStart(2, '0')}</span>
-                        <span>{prog.subtitle || 'NEB Curriculum'}</span>
-                      </figcaption>
-                    </figure>
+                    <Link to={programPath} className="block group">
+                      <figure className="space-y-2.5">
+                        <div className="overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] aspect-[16/10]">
+                          <img
+                            src={imgSrc}
+                            alt={prog.level}
+                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                          />
+                        </div>
+                        <figcaption className="flex justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-[#64748B]">
+                          <span>PATHWAY {String(idx + 1).padStart(2, '0')}</span>
+                          <span>{prog.subtitle || 'NEB Curriculum'}</span>
+                        </figcaption>
+                      </figure>
+                    </Link>
                   </div>
 
                   <div
@@ -84,7 +89,9 @@ export default function AcademicsPage() {
                     </div>
 
                     <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#091326] leading-[1.12]">
-                      {prog.level}
+                      <Link to={programPath} className="hover:text-[#1B4B3A] transition-colors">
+                        {prog.level}
+                      </Link>
                     </h2>
 
                     <p className="text-sm sm:text-base text-[#334155] leading-[1.75]">
@@ -110,13 +117,41 @@ export default function AcademicsPage() {
                       </div>
                     )}
 
-                    <div className="pt-3">
+                    {/* Dynamic Sub-Nav Pills — only shown when added in Admin Panel */}
+                    {subNavs.length > 0 && (
+                      <div className="pt-3 border-t border-[#0F1E36]/12 flex flex-wrap items-center gap-2">
+                        <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B] mr-1">
+                          Sections:
+                        </span>
+                        {subNavs.map((sub) => {
+                          const sSlug = slugifyText(sub.slug || sub.type)
+                          return (
+                            <Link
+                              key={sub.id || sSlug}
+                              to={getProgramPath(prog, sSlug)}
+                              className="px-3 py-1 bg-[#F3EDE0] border border-[#0F1E36]/18 hover:border-[#AD8944] text-[11px] font-mono text-[#091326] transition-colors"
+                            >
+                              {sub.label}
+                            </Link>
+                          )
+                        })}
+                      </div>
+                    )}
+
+                    <div className="pt-3 flex flex-wrap items-center gap-3">
                       <Link
-                        to="/admissions"
+                        to={programPath}
                         className="inline-flex items-center gap-2 px-5 py-3 rounded-[2px] bg-[#0F1E36] hover:bg-[#1B4B3A] text-[#FBF9F4] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
                       >
-                        <span>Apply for {prog.level}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A45D]" />
+                        <span>Explore {prog.level}</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#C8A45D]" />
+                      </Link>
+                      <Link
+                        to="/admissions"
+                        className="inline-flex items-center gap-2 px-5 py-3 rounded-[2px] border border-[#0F1E36]/25 hover:border-[#0F1E36] text-[#091326] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+                      >
+                        <span>Apply</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
                   </div>

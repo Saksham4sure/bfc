@@ -165,6 +165,7 @@ export const DEFAULT_PAGE_DATA = {
     programs: [
       {
         id: 'prog-1',
+        slug: 'school-level',
         code: 'I',
         level: 'School Level (Grades 1–10)',
         subtitle: 'Foundational & SEE Preparation',
@@ -176,9 +177,11 @@ export const DEFAULT_PAGE_DATA = {
           'Remedial and enrichment mentoring',
           'Co-curricular sports, music, and debate',
         ],
+        subNavs: [],
       },
       {
         id: 'prog-2',
+        slug: 'plus-2-science',
         code: 'II',
         level: '+2 Science Stream',
         subtitle: 'Physical & Biological Sciences',
@@ -190,9 +193,11 @@ export const DEFAULT_PAGE_DATA = {
           'Pre-medical & engineering entrance preparation support',
           'Faculty-guided research & STEM exhibition projects',
         ],
+        subNavs: [],
       },
       {
         id: 'prog-3',
+        slug: 'plus-2-management',
         code: 'III',
         level: '+2 Management Stream',
         subtitle: 'Commerce, Economics & Enterprise',
@@ -204,9 +209,11 @@ export const DEFAULT_PAGE_DATA = {
           'Computer Science & Hotel Management lab training',
           'Industry case seminars & enterprise field visits',
         ],
+        subNavs: [],
       },
       {
         id: 'prog-4',
+        slug: 'plus-2-humanities-law',
         code: 'IV',
         level: '+2 Humanities & Law',
         subtitle: 'Jurisprudence, Society & Letters',
@@ -218,6 +225,7 @@ export const DEFAULT_PAGE_DATA = {
           'Constitutional studies & civic forums',
           'Editorial writing & research paper workshops',
         ],
+        subNavs: [],
       },
     ],
   },

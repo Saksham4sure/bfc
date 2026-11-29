@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
+import { getProgramPath, getProgramSubNavs, slugifyText } from '../../../utils/academics'
 import Reveal from '../../common/Reveal'
 
 const DEFAULT_IMAGES_BY_INDEX = [
@@ -27,6 +28,8 @@ export default function AcademicProgramsShowcase() {
   const activeImage =
     activeProgram?.imageUrl ||
     DEFAULT_IMAGES_BY_INDEX[selectedIndex % DEFAULT_IMAGES_BY_INDEX.length]
+  const activeProgramPath = getProgramPath(activeProgram)
+  const activeSubNavs = getProgramSubNavs(activeProgram)
 
   return (
     <section className="py-20 sm:py-28 bg-[#F3EDE0]/70 border-b border-[#0F1E36]/12">
@@ -171,19 +174,40 @@ export default function AcademicProgramsShowcase() {
                 </div>
               )}
 
+              {activeSubNavs.length > 0 && (
+                <div className="pt-3 border-t border-[#0F1E36]/12 flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B] mr-1">
+                    Resources:
+                  </span>
+                  {activeSubNavs.map((sub) => {
+                    const sSlug = slugifyText(sub.slug || sub.type)
+                    return (
+                      <Link
+                        key={sub.id || sSlug}
+                        to={getProgramPath(activeProgram, sSlug)}
+                        className="px-3 py-1 bg-[#F3EDE0] border border-[#0F1E36]/18 hover:border-[#AD8944] text-[11px] font-mono text-[#091326] transition-colors"
+                      >
+                        {sub.label}
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+
               <div className="pt-4 flex flex-wrap items-center gap-4">
                 <Link
-                  to="/admissions"
+                  to={activeProgramPath}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-[2px] bg-[#0F1E36] hover:bg-[#1B4B3A] text-[#FBF9F4] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
                 >
-                  <span>Apply for This Stream</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A45D]" />
+                  <span>Explore {activeProgram.level}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#C8A45D]" />
                 </Link>
                 <Link
-                  to="/academics"
+                  to="/admissions"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-[2px] border border-[#0F1E36]/25 hover:border-[#0F1E36] text-[#091326] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
                 >
-                  <span>Compare All Programs</span>
+                  <span>Apply for Stream</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>

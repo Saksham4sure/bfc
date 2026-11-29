@@ -6,6 +6,7 @@ import AdminLayout from '../layouts/AdminLayout'
 import HomePage from '../pages/public/HomePage'
 import AboutPage from '../pages/public/AboutPage'
 import AcademicsPage from '../pages/public/AcademicsPage'
+import AcademicProgramDetailPage from '../pages/public/AcademicProgramDetailPage'
 import AdmissionsPage from '../pages/public/AdmissionsPage'
 import NoticesPage from '../pages/public/NoticesPage'
 import GalleryPage from '../pages/public/GalleryPage'
@@ -36,6 +37,8 @@ export default function AppRoutes() {
         <Route index element={<HomePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="academics" element={<AcademicsPage />} />
+        <Route path="academics/:slug" element={<AcademicProgramDetailPage />} />
+        <Route path="academics/:slug/:subSlug" element={<AcademicProgramDetailPage />} />
         <Route path="admissions" element={<AdmissionsPage />} />
         <Route path="notices" element={<NoticesPage />} />
         <Route path="events" element={<NoticesPage />} />

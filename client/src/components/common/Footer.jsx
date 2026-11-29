@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom'
 import { MapPin, Clock, ArrowUpRight, ShieldCheck, Award } from 'lucide-react'
 import { COLLEGE_INFO, DEFAULT_NAV_LINKS } from '../../utils/constants'
 import { useCMS } from '../../context/CMSContext'
+import { getProgramPath } from '../../utils/academics'
 
 export default function Footer() {
   const { cms } = useCMS()
   const currentYear = new Date().getFullYear()
   const ctaBanner = cms.home?.ctaBanner || {}
+  const programs = cms.academics?.programs || []
 
   return (
     <footer className="bg-[#091326] text-[#E5DCC9]/80 border-t-2 border-[#AD8944]">
@@ -98,26 +100,16 @@ export default function Footer() {
               Academics
             </h3>
             <ul className="space-y-2.5 text-xs">
-              <li>
-                <Link to="/academics" className="text-[#E5DCC9]/75 hover:text-[#FBF9F4] transition-colors">
-                  School Level (Grades 1–10)
-                </Link>
-              </li>
-              <li>
-                <Link to="/academics" className="text-[#E5DCC9]/75 hover:text-[#FBF9F4] transition-colors">
-                  +2 Science Stream
-                </Link>
-              </li>
-              <li>
-                <Link to="/academics" className="text-[#E5DCC9]/75 hover:text-[#FBF9F4] transition-colors">
-                  +2 Management Stream
-                </Link>
-              </li>
-              <li>
-                <Link to="/academics" className="text-[#E5DCC9]/75 hover:text-[#FBF9F4] transition-colors">
-                  +2 Humanities &amp; Law
-                </Link>
-              </li>
+              {programs.map((prog, idx) => (
+                <li key={prog.id || idx}>
+                  <Link
+                    to={getProgramPath(prog)}
+                    className="text-[#E5DCC9]/75 hover:text-[#FBF9F4] transition-colors"
+                  >
+                    {prog.level}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <Link to="/gallery" className="text-[#E5DCC9]/75 hover:text-[#FBF9F4] transition-colors">
                   Laboratories &amp; Library
