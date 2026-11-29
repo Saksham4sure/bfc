@@ -3,6 +3,7 @@ export const COLLEGE_INFO = {
   shortName: 'Bright Future',
   tagline: 'Empowering Young Minds for a Brighter Tomorrow',
   established: '2005',
+  establishedBS: '2066 B.S.',
   logo: '/bfc.png',
   address: 'Satdobato, Lalitpur, Nepal',
   email: 'info@bfc.edu.np',
@@ -11,13 +12,13 @@ export const COLLEGE_INFO = {
   landlines: ['01-5434319', '01-5454894', '01-5444807'],
   openingHours: '5:00 AM - 5:00 PM',
   accreditation: 'Affiliated with National Examination Board (NEB)',
-  themeColor: '#1CA24B',
+  themeColor: '#1B4B3A',
 }
 
-// Static, robust navigation links (Not dynamic as requested)
+// Static navigation links preserving all core public routes
 export const STATIC_NAV_LINKS = [
   { id: '1', label: 'Home', path: '/' },
-  { id: '2', label: 'About Us', path: '/about' },
+  { id: '2', label: 'About', path: '/about' },
   {
     id: '3',
     label: 'Academics',
@@ -31,7 +32,7 @@ export const STATIC_NAV_LINKS = [
   },
   { id: '4', label: 'Admissions', path: '/admissions' },
   { id: '5', label: 'Notices & Events', path: '/notices' },
-  { id: '6', label: 'Campus Gallery', path: '/gallery' },
+  { id: '6', label: 'Campus Life', path: '/gallery' },
   { id: '7', label: 'Contact', path: '/contact' },
 ]
 

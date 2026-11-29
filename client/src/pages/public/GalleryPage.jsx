@@ -9,71 +9,93 @@ export default function GalleryPage() {
 
   const [activeCategory, setActiveCategory] = useState('All')
 
-  const categories = ['All', 'Campus', 'Laboratory', 'Sports', 'Events']
+  const categories = ['All', 'Campus', 'Laboratory', 'Events']
 
-  const items = activeCategory === 'All'
-    ? galleryItems
-    : galleryItems.filter(item => item.category === activeCategory)
+  const items =
+    activeCategory === 'All'
+      ? galleryItems
+      : galleryItems.filter((item) => item.category === activeCategory)
 
   return (
-    <div className="py-16 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          {header.badge && (
-            <span className="text-xs uppercase font-bold tracking-wider text-zinc-500">
-              {header.badge}
-            </span>
-          )}
-          <h1 className="text-3xl sm:text-4xl font-black text-zinc-900 mt-2 mb-3 tracking-tight">
-            {header.title || 'Campus Moments & Gallery'}
+    <div className="bg-[#FBF9F4]">
+      {/* Masthead */}
+      <section className="bg-[#091326] text-[#FBF9F4] py-20 sm:py-24 border-b border-[#AD8944]/40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C8A45D]">
+            <span>{header.badge || 'Campus Documentary Archive'}</span>
+            <span className="w-8 h-px bg-[#C8A45D]/70"></span>
+            <span>Satdobato, Lalitpur</span>
+          </div>
+          <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.75rem] font-medium text-[#FBF9F4] tracking-[-0.015em] leading-[1.06] max-w-3xl">
+            {header.title || 'Campus Life & Learning Spaces'}
           </h1>
           {header.description && (
-            <p className="text-zinc-600 text-sm sm:text-base leading-relaxed">
+            <p className="text-sm sm:text-base text-[#E5DCC9]/80 leading-[1.75] max-w-2xl">
               {header.description}
             </p>
           )}
         </div>
+      </section>
 
-        {/* Categories */}
-        <div className="flex flex-wrap justify-center gap-2 mb-10">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                activeCategory === cat
-                  ? 'bg-zinc-900 text-white'
-                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+      <section className="py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* Category Filter Strip */}
+          <div className="flex flex-wrap items-center gap-6 border-b border-[#0F1E36]/15 pb-3">
+            {categories.map((cat) => {
+              const isActive = activeCategory === cat
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`text-xs font-mono uppercase tracking-[0.16em] pb-2 border-b-2 transition-colors cursor-pointer ${
+                    isActive
+                      ? 'border-[#AD8944] text-[#091326] font-semibold'
+                      : 'border-transparent text-[#64748B] hover:text-[#091326]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              )
+            })}
+          </div>
 
-        {/* Gallery Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {items.map((item, index) => (
-            <div
-              key={item.id || index}
-              className="group relative rounded-2xl overflow-hidden bg-zinc-950 aspect-4/3 border border-zinc-200"
-            >
-              <img
-                src={item.url}
-                alt={item.title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-zinc-950/80 via-transparent to-transparent flex flex-col justify-end p-5">
-                <span className="text-[10px] font-mono font-bold text-zinc-300 uppercase tracking-wider">
-                  {item.category}
-                </span>
-                <h3 className="text-white font-bold text-sm sm:text-base mt-1">{item.title}</h3>
-              </div>
-            </div>
-          ))}
+          {/* Asymmetrical Documentary Plate Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
+            {items.map((item, index) => {
+              const isWide = index % 5 === 0
+              return (
+                <figure
+                  key={item.id || index}
+                  className={`group space-y-3 ${
+                    isWide ? 'md:col-span-7' : 'md:col-span-5'
+                  }`}
+                >
+                  <div
+                    className={`overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] ${
+                      isWide ? 'aspect-[16/10]' : 'aspect-[4/3]'
+                    }`}
+                  >
+                    <img
+                      src={item.url}
+                      alt={item.title}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      loading="lazy"
+                    />
+                  </div>
+                  <figcaption className="flex items-center justify-between gap-4 border-b border-[#0F1E36]/10 pb-2 text-[11px]">
+                    <span className="font-editorial text-lg font-medium text-[#091326]">
+                      {item.title}
+                    </span>
+                    <span className="font-mono uppercase tracking-[0.16em] text-[#8D6E32] shrink-0">
+                      {item.category}
+                    </span>
+                  </figcaption>
+                </figure>
+              )
+            })}
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   )
 }

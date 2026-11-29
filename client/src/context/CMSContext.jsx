@@ -2,188 +2,221 @@ import { createContext, useContext, useState, useEffect } from 'react'
 import api from '../services/api'
 import { COLLEGE_INFO } from '../utils/constants'
 
-// Initial defaults for all pages
+// Initial defaults for all pages — grounded in Bright Future School / College (Satdobato, Lalitpur)
 export const DEFAULT_PAGE_DATA = {
   home: {
-    heroSliderTheme: 'awwwards-cinematic',
+    heroSliderTheme: 'editorial-broadsheet',
     heroSlides: [
       {
         id: 's-1',
-        badge: 'Admissions Open 2026/2027',
-        title: 'Empowering Young Minds For A Brighter Tomorrow',
-        subtitle: 'Nurturing intellectual curiosity, personal integrity, and creative potential through comprehensive schooling and higher secondary excellence in Nepal.',
-        imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1920&q=85',
-        buttonText: 'Enroll Online Today',
-        buttonLink: '/admissions',
+        badge: 'Admissions Open · Session 2026/2027',
+        title: 'Where Quiet Rigor Meets Bold Ambition',
+        subtitle:
+          'Nurturing intellectual curiosity, personal integrity, and analytical depth from foundational schooling through +2 Science, Management, and Humanities & Law in Satdobato, Lalitpur.',
+        imageUrl: '/images/campus-hero.jpg',
+        buttonText: 'Explore Programs',
+        buttonLink: '/academics',
+        secondaryButtonText: 'Apply Now',
+        secondaryButtonLink: '/admissions',
         isActive: true,
       },
       {
         id: 's-2',
-        badge: 'Premier Academic Pathways',
-        title: '+2 Science, Management & Humanities',
-        subtitle: 'Modern laboratory facilities, experienced faculty mentors, and competitive entrance preparation for future medical and engineering careers.',
-        imageUrl: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1920&q=85',
-        buttonText: 'Explore Academics',
+        badge: 'National Examination Board (NEB) Affiliated',
+        title: 'Scholarship Anchored in Living Inquiry',
+        subtitle:
+          'Practical science laboratories, quiet reading halls, and steady faculty mentorship preparing learners for university scholarship and civic life.',
+        imageUrl: '/images/library-study.jpg',
+        buttonText: 'Explore Programs',
         buttonLink: '/academics',
+        secondaryButtonText: 'Apply Now',
+        secondaryButtonLink: '/admissions',
         isActive: true,
       },
       {
         id: 's-3',
-        badge: 'Campus Life & Innovation',
-        title: 'Excellence in Academics, Sports & Research',
-        subtitle: 'Fostering analytical thinkers through science research symposia, athletic tournaments, and leadership development programs.',
-        imageUrl: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1920&q=85',
-        buttonText: 'Campus Gallery',
-        buttonLink: '/gallery',
+        badge: 'Satdobato, Lalitpur · Est. 2066 B.S.',
+        title: 'A Campus Shaped by Discipline & Dialogue',
+        subtitle:
+          'From Grades 1–10 through higher secondary streams, students grow inside a thoughtful academic community built on mutual respect and purpose.',
+        imageUrl: '/images/campus-courtyard.jpg',
+        buttonText: 'Explore Programs',
+        buttonLink: '/academics',
+        secondaryButtonText: 'Apply Now',
+        secondaryButtonLink: '/admissions',
         isActive: true,
       },
     ],
     stats: [
-      { id: 'stat-1', number: '20+', label: 'Years of Excellence' },
+      { id: 'stat-1', number: '20+', label: 'Years of Academic Service' },
       { id: 'stat-2', number: '100%', label: 'Board Pass Rate' },
       { id: 'stat-3', number: '50+', label: 'Faculty Members' },
-      { id: 'stat-4', number: '2500+', label: 'Graduated Alumni' },
+      { id: 'stat-4', number: '2,500+', label: 'Graduated Alumni' },
     ],
     aboutSection: {
       badge: `About ${COLLEGE_INFO.shortName}`,
       title: 'Committed to Academic & Personal Growth',
-      description: 'We empower learners through modern pedagogy, comprehensive lab practicals, and structured student development.',
+      description:
+        'We empower learners through disciplined pedagogy, structured laboratory practicals, and attentive personal mentorship.',
       pillars: [
         {
           id: 'pil-1',
           icon: 'BookOpen',
           title: 'Structured Curriculum',
-          desc: 'Rigorous national framework for Science, Management, Humanities, and School foundation.',
+          desc: 'Rigorous National Examination Board framework across Science, Management, Humanities & Law, and foundational Grades 1–10.',
         },
         {
           id: 'pil-2',
           icon: 'Users',
           title: 'Dedicated Mentors',
-          desc: 'Experienced faculty providing individualized academic support and guidance.',
+          desc: 'Experienced department educators providing close academic advising and steady individual guidance.',
         },
         {
           id: 'pil-3',
           icon: 'Award',
-          title: 'Modern Science & Tech',
-          desc: 'Well-equipped laboratories for practical inquiry in Physics, Chemistry, and Computing.',
+          title: 'Science & Computing Labs',
+          desc: 'Equipped practical laboratories for hands-on inquiry in Physics, Chemistry, Biology, and Computing.',
         },
         {
           id: 'pil-4',
           icon: 'ShieldCheck',
-          title: 'Character & Values',
-          desc: 'Encouraging integrity, mutual respect, civic responsibility, and leadership.',
+          title: 'Character & Civic Integrity',
+          desc: 'Cultivating intellectual honesty, mutual respect, civic responsibility, and thoughtful leadership.',
         },
       ],
     },
     noticesSection: {
-      badge: 'Bulletin Board',
-      title: 'Latest Notices',
-      viewAllText: 'View all notices',
+      badge: 'Official Dispatch',
+      title: 'Notices & Academic Calendar',
+      viewAllText: 'View full bulletin & calendar',
       maxDisplay: 3,
     },
     ctaBanner: {
-      title: 'Admissions Open for 2026/2027',
-      description: 'Submit your admission application online or contact our counseling desk for guidance.',
+      title: 'Admissions Open for Academic Session 2026/2027',
+      description:
+        'Submit your online application or visit our Satdobato counseling desk Sunday through Friday, 5:00 AM to 5:00 PM.',
       buttonText: 'Apply Now',
       buttonLink: '/admissions',
     },
     welcomeStories: [
       {
         id: 'story-1',
-        indicator: 'Welcome to Bright Future',
-        title: 'A Premier Institution for Schooling & +2 Academic Excellence in Satdobato, Lalitpur',
+        indicator: 'Institutional Story · Satdobato, Lalitpur',
+        title: 'An Enduring Sanctuary for Foundational Schooling & +2 Excellence',
         paragraphs: [
-          'Welcome to Bright Future School / College (BFC), where modern academic pedagogy blends seamlessly with personal integrity, critical thinking, and innovation. Located in Satdobato, Lalitpur, our institution offers an inclusive environment from School Level (Grade 1-10) to prestigious +2 Science, Management, and Humanities & Law programs.',
-          'With well-equipped modern science labs, dedicated entrance preparation mentoring, and an expansive curriculum, we empower students to thrive in university examinations, medical and engineering boards, and global careers.',
+          'Located in Satdobato, Lalitpur and affiliated with the National Examination Board (NEB), Bright Future School / College brings foundational Grades 1–10 together with dedicated +2 Science, Management, and Humanities & Law streams under one cohesive academic roof.',
+          'Rather than treating higher secondary study as hurried exam coaching, our classrooms emphasize clear conceptual foundations, disciplined laboratory practice, and close dialogue between students and faculty.',
         ],
-        imageUrl: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1200&q=80',
+        imageUrl: '/images/campus-courtyard.jpg',
         theme: 'text-left-image-right',
-        buttonText: 'Explore Campus Life',
+        buttonText: 'Read Our Story',
         buttonLink: '/about',
       },
       {
         id: 'story-2',
-        indicator: "Principal's Desk & Message",
-        title: 'Nurturing Global Innovators, Visionary Leaders & Lifelong Scholars',
+        indicator: "From the Principal's Desk",
+        title: 'Educating Thinkers Who Question Deeply & Lead with Integrity',
         paragraphs: [
-          'Education at Bright Future goes far beyond rote memorization. We inspire students to question, explore, experiment, and lead with empathy. Every learner is paired with dedicated mentor guidance and hands-on laboratory discovery.',
-          'We warmly invite parents and prospective students to visit our campus in Satdobato, Lalitpur, and discover our vibrant academic culture.',
+          'True education at Bright Future extends well beyond memorization. Every student is encouraged to observe carefully, write clearly, test hypotheses in the laboratory, and take responsibility within their community.',
+          'We warmly welcome parents and prospective scholars to walk our campus in Satdobato and experience a calm, purposeful culture of learning.',
         ],
-        imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80',
-        theme: 'image-left-text-right',
-        buttonText: 'Read Our Vision',
+        imageUrl: '/images/faculty-principal.jpg',
+        theme: 'quote-executive',
+        buttonText: 'Meet Academic Leadership',
         buttonLink: '/about',
       },
     ],
+    // Empty by default so no fabricated student testimonials are ever displayed;
+    // verified student/alumni reflections can be published via Admin CMS.
+    testimonials: [],
   },
 
   about: {
     header: {
       badge: 'About Our Institution',
       title: 'Shaping the Future with Knowledge & Values',
-      description: `Founded in ${COLLEGE_INFO.established}, ${COLLEGE_INFO.name} has grown into a premier educational sanctuary offering progressive education from school foundation to higher secondary excellence.`,
+      description: `Founded in ${COLLEGE_INFO.established} (${COLLEGE_INFO.establishedBS}), ${COLLEGE_INFO.name} serves learners in Satdobato, Lalitpur from Grade 1 through higher secondary NEB streams.`,
     },
     vision: {
       title: 'Our Vision',
-      description: 'To be a center of educational innovation and academic leadership, nurturing visionary citizens who contribute meaningfully to national development and the global community.',
+      description:
+        'To be an enduring center of disciplined scholarship and ethical leadership, nurturing thoughtful graduates prepared for higher university study and civic contribution.',
     },
     mission: {
       title: 'Our Mission',
-      description: 'To provide accessible, high-standard education blending academic rigor, digital fluency, moral uprightness, and extracurricular leadership.',
+      description:
+        'To deliver accessible, rigorous education uniting conceptual mastery, practical laboratory inquiry, moral uprightness, and active student engagement.',
     },
     coreValues: [
       { id: 'val-1', title: 'Academic Integrity', desc: 'Promoting honesty, originality, and intellectual rigor.' },
-      { id: 'val-2', title: 'Inclusivity', desc: 'Cultivating a supportive environment for students of all backgrounds.' },
-      { id: 'val-3', title: 'Innovation', desc: 'Embracing contemporary technologies and dynamic teaching methods.' },
-      { id: 'val-4', title: 'Leadership', desc: 'Empowering students to take initiative with empathy and purpose.' },
+      { id: 'val-2', title: 'Inclusivity', desc: 'Cultivating a supportive environment for learners of all backgrounds.' },
+      { id: 'val-3', title: 'Practical Inquiry', desc: 'Grounding classroom theory in laboratory work, debate, and real observation.' },
+      { id: 'val-4', title: 'Civic Leadership', desc: 'Empowering students to act with empathy, accountability, and clarity.' },
     ],
   },
 
   academics: {
     header: {
-      badge: 'Academic Programs',
-      title: 'Curriculum Tailored for Future Pioneers',
-      description: "Explore our diverse academic pathways designed to challenge intellect and unlock students' maximum potential.",
+      badge: 'Academic Pathways',
+      title: 'Structured Study Across Four Core Streams',
+      description:
+        'Affiliated with the National Examination Board (NEB), our academic divisions bridge foundational schooling with focused pre-university scholarship.',
     },
     programs: [
       {
         id: 'prog-1',
-        level: 'Secondary School (Grade 9 & 10)',
-        description: 'Comprehensive curriculum focused on foundational sciences, mathematics, social studies, and language arts preparing students for SEE.',
+        code: 'I',
+        level: 'School Level (Grades 1–10)',
+        subtitle: 'Foundational & SEE Preparation',
+        imageUrl: '/images/classroom-seminar.jpg',
+        description:
+          'Comprehensive foundational and secondary education strengthening mathematical reasoning, scientific literacy, Nepali and English composition, and civic awareness leading to the SEE.',
         features: [
-          'Modern Science & Computer Labs',
-          'Remedial & Advanced Classes',
-          'Co-curricular sports & arts',
+          'Science & Computing practical sessions',
+          'Remedial and enrichment mentoring',
+          'Co-curricular sports, music, and debate',
         ],
       },
       {
         id: 'prog-2',
+        code: 'II',
         level: '+2 Science Stream',
-        description: 'Rigorous pre-university program tailored for future doctors, engineers, researchers, and technologists.',
+        subtitle: 'Physical & Biological Sciences',
+        imageUrl: '/images/science-lab.jpg',
+        description:
+          'Rigorous higher secondary preparation in Physics, Chemistry, Biology, and Mathematics tailored for prospective physicians, engineers, and research scholars.',
         features: [
-          'Physics, Chemistry, Biology & Mathematics',
-          'Medical & Engineering Entrance Preparation Support',
-          'Research project mentorship',
+          'Dedicated Physics, Chemistry & Biology laboratories',
+          'Pre-medical & engineering entrance preparation support',
+          'Faculty-guided research & STEM exhibition projects',
         ],
       },
       {
         id: 'prog-3',
+        code: 'III',
         level: '+2 Management Stream',
-        description: 'Dynamic commercial program focusing on business acumen, financial literacy, economics, and hotel management.',
+        subtitle: 'Commerce, Economics & Enterprise',
+        imageUrl: '/images/library-study.jpg',
+        description:
+          'Analytical program in Accountancy, Economics, Business Studies, and Computer Science / Hotel Management cultivating financial fluency and organizational judgment.',
         features: [
-          'Accountancy, Economics & Business Studies',
-          'Computer Science / Hotel Management lab',
-          'Case studies & field visits',
+          'Accountancy, Economics & Business Studies core',
+          'Computer Science & Hotel Management lab training',
+          'Industry case seminars & enterprise field visits',
         ],
       },
       {
         id: 'prog-4',
+        code: 'IV',
         level: '+2 Humanities & Law',
-        description: 'Fosters critical thinking, civic understanding, jurisprudence, sociology, and mass communication.',
+        subtitle: 'Jurisprudence, Society & Letters',
+        imageUrl: '/images/campus-activity.jpg',
+        description:
+          'Critical inquiry in constitutional law, jurisprudence, sociology, and mass communication preparing articulate advocates, journalists, and public leaders.',
         features: [
-          'Moot Court sessions',
+          'Structured moot court & legal reasoning seminars',
           'Constitutional studies & civic forums',
-          'Creative writing & journalism projects',
+          'Editorial writing & research paper workshops',
         ],
       },
     ],
@@ -193,7 +226,7 @@ export const DEFAULT_PAGE_DATA = {
     header: {
       badge: 'Admissions 2026/2027',
       title: 'Online Admission Application',
-      description: 'Fill out the form below to begin your admission process at Bright Future School/College.',
+      description: 'Begin your application to Bright Future School / College in Satdobato, Lalitpur.',
       isOpen: true,
       session: '2026/2027',
     },
@@ -253,7 +286,8 @@ export const DEFAULT_PAGE_DATA = {
         id: 'not-1',
         title: 'Admissions Open for Academic Session 2026/2027',
         category: 'Admissions',
-        content: 'Registration for entrance examination in Grade XI Science and Management has begun. Collect forms from the counter or apply online.',
+        content:
+          'Registration for entrance examination in Grade XI Science, Management, and Humanities & Law has begun. Collect forms at the Satdobato desk or apply online.',
         createdAt: '2026-10-01',
         important: true,
         fileUrl: '',
@@ -262,7 +296,8 @@ export const DEFAULT_PAGE_DATA = {
         id: 'not-2',
         title: 'Terminal Examination Routine Announced',
         category: 'Examination',
-        content: 'Students can collect admit cards and verify exam routines from their respective department desks.',
+        content:
+          'Students can collect admit cards and verify terminal examination schedules from their respective department desks.',
         createdAt: '2026-09-25',
         important: false,
         fileUrl: '',
@@ -271,7 +306,8 @@ export const DEFAULT_PAGE_DATA = {
         id: 'not-3',
         title: 'Science & Robotics Exhibition 2026',
         category: 'Events',
-        content: 'All science club students are requested to finalize project proposals by this Friday.',
+        content:
+          'Student research teams are invited to submit final laboratory project abstracts to the Science Department by Friday afternoon.',
         createdAt: '2026-09-20',
         important: false,
         fileUrl: '',
@@ -280,112 +316,96 @@ export const DEFAULT_PAGE_DATA = {
     events: [
       {
         id: 'ev-1',
-        title: 'Daily standup & Assembly',
-        category: 'Work',
-        date: '2026-10-07',
-        timeRange: '09 AM - 10 AM',
-        location: 'Main Assembly Hall',
-        description: 'Morning department briefing and daily academic objectives.',
+        title: 'Terminal Examination Admit Card Distribution',
+        category: 'Examination',
+        date: '2026-11-08',
+        timeRange: '10:00 AM - 01:00 PM',
+        location: 'Department Desks & Exam Cell',
+        description: 'Students verify terminal exam schedules and collect department admit cards.',
       },
       {
         id: 'ev-2',
-        title: 'Weekly Review',
-        category: 'Work',
-        date: '2026-10-08',
-        timeRange: '10 AM - 12 PM',
-        location: 'Conference Room 1',
-        description: 'Weekly review of curriculum delivery and student performance boards.',
+        title: 'Science & Robotics Project Exhibition',
+        category: 'Academic',
+        date: '2026-11-12',
+        timeRange: '11:00 AM - 03:00 PM',
+        location: 'Auditorium Hall A & Science Labs',
+        description: 'Student STEM demonstrations, practical lab showcases, and faculty reviews.',
       },
       {
         id: 'ev-3',
-        title: 'Check Up to Doctor',
-        category: 'Personal',
-        date: '2026-10-09',
-        timeRange: '09 AM - 10 AM',
-        location: 'Campus Health Clinic',
-        description: 'Routine medical wellness checks and athletic medical screenings.',
+        title: 'Inter-College Athletic & Basketball Meet',
+        category: 'Sports',
+        date: '2026-11-16',
+        timeRange: '08:30 AM - 04:00 PM',
+        location: 'Campus Courtyard & Sports Grounds',
+        description: 'Annual athletics and inter-house tournament.',
       },
       {
         id: 'ev-4',
-        title: 'Bazaar & Project Fair',
-        category: 'Events',
-        date: '2026-10-09',
-        timeRange: '10 AM - 12 PM',
-        location: 'Central Lawn & Courtyard',
-        description: 'Annual college bazaar, STEM exhibits, and business stalls.',
-      },
-      {
-        id: 'ev-5',
-        title: 'Agencies Birthday & Foundation Day',
-        category: 'Events',
-        date: '2026-10-07',
-        timeRange: '11 AM - 01 PM',
-        location: 'Auditorium Hall A',
-        description: 'Annual Institutional Milestone commemoration and award honors.',
-      },
-      {
-        id: 'ev-6',
-        title: 'Lunch Break',
-        category: 'Breaks',
-        date: '2026-10-09',
-        timeRange: '12 PM - 01 PM',
-        location: 'Campus Dining Hall',
-        description: 'Community lunch and informal peer discussions.',
+        title: 'Parent–Faculty Academic Consultation',
+        category: 'Academic',
+        date: '2026-11-20',
+        timeRange: '09:00 AM - 02:00 PM',
+        location: 'Academic Block Classrooms',
+        description: 'Individual consultations covering student progress and exam readiness.',
       },
     ],
   },
 
   gallery: {
     header: {
-      badge: 'Campus Life',
-      title: 'Photo & Media Gallery',
-      description: 'Explore the vibrant spirit, academic laboratories, athletic events, and cultural milestones of Bright Future.',
+      badge: 'Campus Documentary Archive',
+      title: 'Campus Life & Learning Spaces',
+      description:
+        'Moments from our courtyards, reading halls, laboratories, and student seminars in Satdobato, Lalitpur.',
     },
     items: [
       {
         id: 'img-1',
-        title: 'Main Academic Block & Central Courtyard',
+        title: 'Academic Block & Morning Courtyard',
         category: 'Campus',
-        url: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=800&q=80',
+        url: '/images/campus-hero.jpg',
       },
       {
         id: 'img-2',
-        title: 'Advanced Science Practical Laboratory',
+        title: 'Physics, Chemistry & Biology Practical Lab',
         category: 'Laboratory',
-        url: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80',
+        url: '/images/science-lab.jpg',
       },
       {
         id: 'img-3',
-        title: 'Annual Inter-College Sports Meet',
-        category: 'Sports',
-        url: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=800&q=80',
+        title: 'Reading Hall & Reference Library',
+        category: 'Campus',
+        url: '/images/library-study.jpg',
       },
       {
         id: 'img-4',
-        title: 'High-Speed Computing & Digital Resource Center',
+        title: 'Morning Walk Across the Brick Courtyard',
         category: 'Campus',
-        url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80',
+        url: '/images/campus-courtyard.jpg',
       },
       {
         id: 'img-5',
-        title: 'Robotics & STEM Project Demonstrations',
-        category: 'Laboratory',
-        url: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80',
+        title: 'Mathematics & Seminar Lecture Room',
+        category: 'Events',
+        url: '/images/classroom-seminar.jpg',
       },
       {
         id: 'img-6',
-        title: 'Cultural Festival & Musical Performances',
+        title: 'Debate Preparation on the Amphitheater Steps',
         category: 'Events',
-        url: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80',
+        url: '/images/campus-activity.jpg',
       },
     ],
   },
 
   faculty: {
     header: {
-      badge: 'Faculty & Mentors',
-      title: 'Our Dedicated Educators',
-      description: 'Learn from highly qualified faculty members and academic advisors committed to student achievement.',
+      badge: 'Faculty & Academic Leadership',
+      title: 'Educators & Department Chairs',
+      description:
+        'Experienced educators and academic advisors dedicated to intellectual rigor and individual mentorship.',
     },
     items: [
       {
@@ -395,6 +415,7 @@ export const DEFAULT_PAGE_DATA = {
         department: 'Administration',
         email: 'principal@brightfuture.edu.np',
         phone: '+977 1-4XXXXXX',
+        imageUrl: '/images/faculty-principal.jpg',
         bio: 'Over 22 years of educational leadership and curriculum design.',
       },
       {
@@ -404,6 +425,7 @@ export const DEFAULT_PAGE_DATA = {
         department: 'Science Department',
         email: 'sunita.s@brightfuture.edu.np',
         phone: '+977 1-4XXXXXX',
+        imageUrl: '/images/faculty-science.jpg',
         bio: 'Specialist in Organic Chemistry and pre-medical counseling.',
       },
       {
@@ -413,6 +435,7 @@ export const DEFAULT_PAGE_DATA = {
         department: 'Management Department',
         email: 'b.thapa@brightfuture.edu.np',
         phone: '+977 1-4XXXXXX',
+        imageUrl: '/images/faculty-management.jpg',
         bio: 'Expertise in financial accounting and business entrepreneurship.',
       },
     ],
@@ -421,8 +444,9 @@ export const DEFAULT_PAGE_DATA = {
   contact: {
     header: {
       badge: 'Get In Touch',
-      title: 'We Are Here to Assist You',
-      description: 'Have questions about admissions, academic programs, or campus visits? Reach out to our administration desk.',
+      title: 'Visit or Write to Our Desk',
+      description:
+        'Have questions regarding admissions, NEB academic streams, or campus visits? Our Satdobato office is ready to assist.',
     },
     info: {
       address: COLLEGE_INFO.address,
@@ -460,7 +484,6 @@ const CMSContext = createContext(null)
 
 export function CMSProvider({ children }) {
   const [cms, setCms] = useState(() => {
-    // 1. Try to load saved pages from localStorage
     const initial = { ...DEFAULT_PAGE_DATA }
     for (const key of Object.keys(DEFAULT_PAGE_DATA)) {
       try {
@@ -476,7 +499,7 @@ export function CMSProvider({ children }) {
     return initial
   })
 
-  // Try to load any remote CMS data from backend on startup
+  // Load any remote CMS data from backend on startup
   useEffect(() => {
     let isMounted = true
     async function fetchRemotePages() {
@@ -505,9 +528,6 @@ export function CMSProvider({ children }) {
     }
   }, [])
 
-  /**
-   * Update full content for a page
-   */
   const updatePage = async (pageKey, pageContent) => {
     setCms((prev) => {
       const updated = {
@@ -518,7 +538,6 @@ export function CMSProvider({ children }) {
       return updated
     })
 
-    // Sync to backend API if available
     try {
       await api.put(`/pages/${pageKey}`, pageContent)
     } catch {
@@ -526,9 +545,6 @@ export function CMSProvider({ children }) {
     }
   }
 
-  /**
-   * Update a specific section inside a page (e.g. 'heroSlides', 'stats', 'aboutSection')
-   */
   const updatePageSection = async (pageKey, sectionKey, sectionData) => {
     const currentPage = cms[pageKey] || DEFAULT_PAGE_DATA[pageKey] || {}
     const updatedPage = {
@@ -538,9 +554,6 @@ export function CMSProvider({ children }) {
     await updatePage(pageKey, updatedPage)
   }
 
-  /**
-   * Reset a page to default template values
-   */
   const resetPage = async (pageKey) => {
     if (DEFAULT_PAGE_DATA[pageKey]) {
       const defaultContent = DEFAULT_PAGE_DATA[pageKey]
@@ -548,9 +561,6 @@ export function CMSProvider({ children }) {
     }
   }
 
-  /**
-   * Add a new student admission application
-   */
   const submitAdmissionApplication = async (newApplication) => {
     const currentApps = cms.admissions?.applications || []
     const updatedApps = [
@@ -565,9 +575,6 @@ export function CMSProvider({ children }) {
     await updatePageSection('admissions', 'applications', updatedApps)
   }
 
-  /**
-   * Add a new contact inquiry
-   */
   const submitContactInquiry = async (newInquiry) => {
     const currentInquiries = cms.contact?.inquiries || []
     const updatedInquiries = [

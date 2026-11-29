@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { Bell, FileText, Search, Calendar as CalendarIcon, Filter } from 'lucide-react'
+import { Bell, FileText, Search, Calendar as CalendarIcon } from 'lucide-react'
 import { useCMS } from '../../context/CMSContext'
 import EventsCalendarView from '../../components/features/events/EventsCalendarView'
 
 export default function NoticesPage() {
   const { cms } = useCMS()
   const noticesData = cms.notices || {}
-  const header = noticesData.header || {}
   const noticesList = noticesData.items || []
 
-  const [activeTab, setActiveTab] = useState('calendar') // 'calendar' | 'notices'
+  const [activeTab, setActiveTab] = useState('calendar')
   const [searchTerm, setSearchTerm] = useState('')
 
   const filtered = noticesList.filter(
@@ -20,134 +19,122 @@ export default function NoticesPage() {
   )
 
   return (
-    <div className="py-12 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Top Header & Page Mode Selector */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-zinc-200">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 text-zinc-700 text-xs font-semibold mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1CA24B]"></span>
+    <div className="bg-[#FBF9F4]">
+      {/* Masthead */}
+      <section className="bg-[#091326] text-[#FBF9F4] py-20 sm:py-24 border-b border-[#AD8944]/40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C8A45D]">
+              <span>Official Dispatch</span>
+              <span className="w-8 h-px bg-[#C8A45D]/70"></span>
               <span>Academic Year 2026/2027</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-zinc-900 tracking-tight">
+            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.75rem] font-medium text-[#FBF9F4] tracking-[-0.015em] leading-[1.06]">
               Notices &amp; Events Calendar
             </h1>
-            <p className="text-xs sm:text-sm text-zinc-500 mt-1 max-w-xl">
-              Stay informed with official circulars, routine updates, and the live interactive college events schedule.
+            <p className="text-sm sm:text-base text-[#E5DCC9]/80 max-w-xl leading-[1.7]">
+              Official circulars, terminal examination schedules, and interactive academic calendar dates.
             </p>
           </div>
 
-          {/* Mode Switcher Tabs */}
-          <div className="flex items-center bg-zinc-100 p-1 rounded-2xl border border-zinc-200 self-start md:self-auto">
+          <div className="flex items-center bg-[#0F1E36] border border-[#FBF9F4]/15 p-1 self-start md:self-auto">
             <button
               onClick={() => setActiveTab('calendar')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activeTab === 'calendar'
-                  ? 'bg-zinc-950 text-white shadow-xs'
-                  : 'text-zinc-600 hover:text-zinc-950'
+                  ? 'bg-[#C8A45D] text-[#091326] font-semibold'
+                  : 'text-[#E5DCC9]/80 hover:text-[#FBF9F4]'
               }`}
             >
               <CalendarIcon className="w-3.5 h-3.5" />
-              <span>Events Calendar</span>
+              <span>Calendar</span>
             </button>
             <button
               onClick={() => setActiveTab('notices')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activeTab === 'notices'
-                  ? 'bg-zinc-950 text-white shadow-xs'
-                  : 'text-zinc-600 hover:text-zinc-950'
+                  ? 'bg-[#C8A45D] text-[#091326] font-semibold'
+                  : 'text-[#E5DCC9]/80 hover:text-[#FBF9F4]'
               }`}
             >
               <Bell className="w-3.5 h-3.5" />
-              <span>Official Notices ({noticesList.length})</span>
+              <span>Notices ({noticesList.length})</span>
             </button>
           </div>
         </div>
+      </section>
 
-        {/* =========================================================
-         * TAB 1: INTERACTIVE EVENTS CALENDAR (Matches image)
-         * ========================================================= */}
-        {activeTab === 'calendar' && (
-          <div className="space-y-4">
-            <EventsCalendarView />
-          </div>
-        )}
+      <section className="py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {activeTab === 'calendar' && <EventsCalendarView />}
 
-        {/* =========================================================
-         * TAB 2: OFFICIAL NOTICES & CIRCULARS
-         * ========================================================= */}
-        {activeTab === 'notices' && (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <h2 className="text-lg font-bold text-zinc-900">
-                Official Circulars Bulletin
-              </h2>
-              <div className="relative w-full sm:w-80">
-                <Search className="w-4 h-4 absolute left-3.5 top-3 text-zinc-400" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search notices by title or keyword..."
-                  className="w-full pl-10 pr-4 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-zinc-900"
-                />
+          {activeTab === 'notices' && (
+            <div className="max-w-5xl mx-auto space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#0F1E36]/15 pb-5">
+                <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#091326]">
+                  Official Circulars Bulletin
+                </h2>
+                <div className="relative w-full sm:w-80">
+                  <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#64748B]" />
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search notices..."
+                    className="w-full pl-10 pr-4 py-2.5 bg-[#F3EDE0]/60 border border-[#0F1E36]/20 rounded-[2px] text-xs focus:outline-none focus:border-[#0F1E36]"
+                  />
+                </div>
               </div>
-            </div>
 
-            {filtered.length === 0 ? (
-              <div className="bg-zinc-50 p-12 text-center rounded-2xl border border-zinc-200 text-zinc-500 text-xs">
-                No notices found matching your search.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {filtered.map((item) => (
-                  <div
-                    key={item.id}
-                    className="bg-zinc-50/70 p-5 sm:p-6 rounded-2xl border border-zinc-200 hover:border-zinc-300 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-zinc-950 text-white flex items-center justify-center shrink-0 mt-0.5">
-                        <Bell className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-200 text-zinc-700">
+              {filtered.length === 0 ? (
+                <div className="bg-[#F3EDE0]/60 p-12 text-center border border-[#0F1E36]/15 text-[#64748B] text-sm">
+                  No notices found matching your search.
+                </div>
+              ) : (
+                <div className="divide-y divide-[#0F1E36]/15 border-b border-[#0F1E36]/15">
+                  {filtered.map((item) => (
+                    <article
+                      key={item.id}
+                      className="py-7 flex flex-col md:flex-row md:items-center justify-between gap-6"
+                    >
+                      <div className="space-y-2 max-w-3xl">
+                        <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono">
+                          <span className="text-[#64748B]">{item.createdAt}</span>
+                          <span className="text-[#0F1E36]/25">·</span>
+                          <span className="uppercase tracking-[0.16em] text-[#8D6E32] font-medium">
                             {item.category || 'General'}
                           </span>
                           {item.important && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-900 text-white uppercase">
-                              Important
+                            <span className="px-2 py-0.5 bg-[#1B4B3A] text-[#FBF9F4] text-[10px] uppercase tracking-[0.16em]">
+                              Priority
                             </span>
                           )}
-                          <span className="text-xs text-zinc-400 font-mono">
-                            {item.createdAt}
-                          </span>
                         </div>
-                        <h3 className="text-base font-bold text-zinc-900">{item.title}</h3>
-                        <p className="text-xs sm:text-sm text-zinc-600 mt-1 leading-relaxed">
-                          {item.content}
-                        </p>
+                        <h3 className="font-editorial text-2xl font-medium text-[#091326]">
+                          {item.title}
+                        </h3>
+                        <p className="text-sm text-[#334155] leading-[1.7]">{item.content}</p>
                       </div>
-                    </div>
 
-                    {item.fileUrl && (
-                      <a
-                        href={item.fileUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-200 hover:bg-zinc-300 text-zinc-800 text-xs font-semibold shrink-0 transition-colors"
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                        Download PDF
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+                      {item.fileUrl && (
+                        <a
+                          href={item.fileUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] border border-[#0F1E36]/25 hover:bg-[#0F1E36] hover:text-[#FBF9F4] text-xs font-semibold uppercase tracking-[0.12em] shrink-0 transition-colors"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Download PDF</span>
+                        </a>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   )
 }

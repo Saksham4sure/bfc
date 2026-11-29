@@ -6,7 +6,7 @@ import {
   PhoneCall,
   Clock,
   ChevronDown,
-  ArrowRight,
+  ArrowUpRight,
   MapPin,
 } from 'lucide-react'
 import { COLLEGE_INFO, STATIC_NAV_LINKS } from '../../utils/constants'
@@ -15,19 +15,23 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState(null)
   const [mobileExpanded, setMobileExpanded] = useState({})
+  const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
   const dropdownRef = useRef(null)
 
-  // Purely static navigation links (not dynamic)
   const navItems = STATIC_NAV_LINKS
 
-  // Close dropdowns on route changes
   useEffect(() => {
     setIsOpen(false)
     setOpenDropdown(null)
   }, [location.pathname])
 
-  // Click outside listener for desktop dropdown
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -43,229 +47,252 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-zinc-200">
-      {/* Top Info Bar - Clean Minimal Dark */}
-      <div className="bg-zinc-950 text-zinc-400 text-xs py-2 px-4 border-b border-zinc-900">
+    <header
+      className={`sticky top-0 z-50 transition-colors duration-300 ${
+        scrolled
+          ? 'bg-[#FBF9F4]/96 backdrop-blur-md shadow-[0_6px_24px_-16px_rgba(9,19,38,0.18)]'
+          : 'bg-[#FBF9F4]'
+      }`}
+    >
+      {/* Top Scholarly Information Ribbon */}
+      <div className="bg-[#091326] text-[#E5DCC9]/85 text-[11px] py-2 px-4 border-b border-[#AD8944]/25">
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
-          <div className="flex items-center gap-4 sm:gap-6 text-zinc-400">
-            <span className="flex items-center gap-1.5 font-medium">
-              <MapPin className="w-3.5 h-3.5 text-zinc-400" />
-              {COLLEGE_INFO.address}
+          <div className="flex items-center gap-4 sm:gap-5">
+            <span className="flex items-center gap-1.5 tracking-wide">
+              <MapPin className="w-3 h-3 text-[#C8A45D]" />
+              <span>{COLLEGE_INFO.address}</span>
             </span>
-            <span className="hidden sm:inline text-zinc-700">|</span>
-            <span className="flex items-center gap-1.5 font-medium">
-              <PhoneCall className="w-3.5 h-3.5 text-zinc-400" />
-              {COLLEGE_INFO.phone}
-            </span>
-            <span className="hidden md:inline text-zinc-700">|</span>
-            <span className="hidden md:flex items-center gap-1 text-zinc-400">
-              <Clock className="w-3.5 h-3.5" />
-              {COLLEGE_INFO.openingHours}
+            <span className="hidden sm:inline text-[#FBF9F4]/20">|</span>
+            <a
+              href="tel:015434319"
+              className="flex items-center gap-1.5 hover:text-[#FBF9F4] transition-colors font-mono text-[11px]"
+            >
+              <PhoneCall className="w-3 h-3 text-[#C8A45D]" />
+              <span>{COLLEGE_INFO.phone}</span>
+            </a>
+            <span className="hidden lg:inline text-[#FBF9F4]/20">|</span>
+            <span className="hidden lg:flex items-center gap-1.5 text-[#E5DCC9]/70">
+              <Clock className="w-3 h-3 text-[#C8A45D]" />
+              <span>Sun–Fri · {COLLEGE_INFO.openingHours}</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 text-xs text-zinc-300 font-mono">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1CA24B]"></span>
-              Admissions Open 2026/27
+          <div className="flex items-center gap-4">
+            <span className="hidden md:inline text-[10px] uppercase tracking-[0.18em] text-[#C8A45D]">
+              Est. {COLLEGE_INFO.establishedBS} · NEB Affiliated
             </span>
+            <Link
+              to="/admissions"
+              className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FBF9F4] hover:text-[#C8A45D] transition-colors"
+            >
+              <span className="w-1.5 h-1.5 bg-[#23614B] ring-2 ring-[#23614B]/40"></span>
+              <span>Admissions Open 2026/27</span>
+            </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Navigation */}
-      <nav ref={dropdownRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
-          {/* Logo and Brand with bfc.png */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <img
-              src="/bfc.png"
-              alt="Bright Future College Logo"
-              className="w-12 h-12 object-contain rounded-xl shrink-0 drop-shadow-2xs group-hover:scale-105 transition-transform"
-            />
-            <div>
-              <span className="block text-lg font-black tracking-tight text-zinc-900 group-hover:text-zinc-700 transition-colors leading-tight">
-                {COLLEGE_INFO.shortName}
-              </span>
-              <span className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
-                School &amp; College &bull; Lalitpur
-              </span>
-            </div>
-          </Link>
+      {/* Main Masthead Navigation */}
+      <nav
+        ref={dropdownRef}
+        className="border-b border-[#0F1E36]/12"
+        aria-label="Primary Navigation"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-20">
+            {/* Institutional Crest & Wordmark */}
+            <Link to="/" className="flex items-center gap-3.5 group shrink-0">
+              <img
+                src="/bfc.png"
+                alt="Bright Future College Crest"
+                className="w-12 h-12 object-contain shrink-0 transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div className="border-l border-[#0F1E36]/15 pl-3.5">
+                <span className="block font-editorial text-xl sm:text-[1.4rem] font-semibold tracking-[-0.01em] text-[#091326] leading-none">
+                  {COLLEGE_INFO.shortName}
+                </span>
+                <span className="block text-[10px] font-semibold text-[#64748B] uppercase tracking-[0.2em] mt-1">
+                  School &amp; College · Lalitpur
+                </span>
+              </div>
+            </Link>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center gap-1">
-            {navItems.map((item) => {
-              const hasChildren = item.children && item.children.length > 0
-              const isDropdownActive = openDropdown === item.id
+            {/* Desktop Links */}
+            <div className="hidden lg:flex items-center gap-1">
+              {navItems.map((item) => {
+                const hasChildren = item.children && item.children.length > 0
+                const isDropdownActive = openDropdown === item.id
 
-              if (hasChildren) {
-                return (
-                  <div
-                    key={item.id}
-                    className="relative"
-                    onMouseEnter={() => setOpenDropdown(item.id)}
-                    onMouseLeave={() => setOpenDropdown(null)}
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenDropdown(isDropdownActive ? null : item.id)
-                      }
-                      className={`flex items-center gap-1 px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                        isDropdownActive
-                          ? 'text-zinc-950 bg-zinc-100'
-                          : 'text-zinc-700 hover:text-zinc-950 hover:bg-zinc-50'
-                      }`}
+                if (hasChildren) {
+                  return (
+                    <div
+                      key={item.id}
+                      className="relative"
+                      onMouseEnter={() => setOpenDropdown(item.id)}
+                      onMouseLeave={() => setOpenDropdown(null)}
                     >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                          isDropdownActive ? 'rotate-180 text-zinc-900' : 'text-zinc-400'
+                      <button
+                        type="button"
+                        onClick={() => setOpenDropdown(isDropdownActive ? null : item.id)}
+                        className={`flex items-center gap-1 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                          location.pathname === '/academics' || isDropdownActive
+                            ? 'text-[#091326]'
+                            : 'text-[#334155] hover:text-[#091326]'
                         }`}
-                      />
-                    </button>
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                            isDropdownActive ? 'rotate-180 text-[#AD8944]' : 'text-[#64748B]'
+                          }`}
+                        />
+                      </button>
 
-                    {/* Minimal Dropdown Card */}
-                    {isDropdownActive && (
-                      <div className="absolute left-0 top-full pt-1.5 w-60 z-50 animate-in fade-in zoom-in-95 duration-100">
-                        <div className="bg-white rounded-xl shadow-xl border border-zinc-200 p-1.5">
-                          <div className="space-y-0.5">
-                            {item.children.map((child) => (
-                              <Link
-                                key={child.id || child.path}
-                                to={child.path || '/academics'}
-                                className="block px-3 py-2 rounded-lg hover:bg-zinc-100 transition-colors text-zinc-700 hover:text-zinc-950"
-                              >
-                                <div className="text-xs font-bold leading-snug">
-                                  {child.label}
-                                </div>
-                                {child.description && (
-                                  <div className="text-[10px] text-zinc-400 mt-0.5 truncate">
-                                    {child.description}
+                      {isDropdownActive && (
+                        <div className="absolute left-0 top-full pt-2 w-72 z-50">
+                          <div className="bg-[#FBF9F4] border border-[#0F1E36]/18 shadow-[0_20px_45px_-20px_rgba(9,19,38,0.28)] p-2">
+                            <div className="px-3 py-1.5 border-b border-[#0F1E36]/10 mb-1">
+                              <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#8D6E32]">
+                                NEB Academic Streams
+                              </span>
+                            </div>
+                            <div className="divide-y divide-[#0F1E36]/8">
+                              {item.children.map((child) => (
+                                <Link
+                                  key={child.id || child.path}
+                                  to={child.path || '/academics'}
+                                  className="block px-3 py-2.5 hover:bg-[#F3EDE0] border-l-2 border-transparent hover:border-[#AD8944] transition-all text-[#0F1E36]"
+                                >
+                                  <div className="text-xs font-semibold tracking-tight">
+                                    {child.label}
                                   </div>
-                                )}
-                              </Link>
-                            ))}
+                                  {child.description && (
+                                    <div className="text-[11px] text-[#64748B] mt-0.5">
+                                      {child.description}
+                                    </div>
+                                  )}
+                                </Link>
+                              ))}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                )
-              }
+                      )}
+                    </div>
+                  )
+                }
 
-              return (
-                <NavLink
-                  key={item.id || item.path}
-                  to={item.path || '/'}
-                  className={({ isActive }) =>
-                    `px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors ${
-                      isActive
-                        ? 'text-zinc-950 font-bold bg-zinc-100'
-                        : 'text-zinc-700 hover:text-zinc-950 hover:bg-zinc-50'
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              )
-            })}
-          </div>
-
-          {/* Minimal Action CTA Button */}
-          <div className="hidden lg:flex items-center gap-3">
-            <Link
-              to="/admissions"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-zinc-950 hover:bg-zinc-800 transition-colors shadow-xs"
-            >
-              <span>Apply Online</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {/* Mobile menu button */}
-          <div className="flex lg:hidden">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-lg text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100"
-              aria-label="Toggle navigation"
-            >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile menu */}
-        {isOpen && (
-          <div className="lg:hidden border-t border-zinc-200 py-3 space-y-1">
-            {navItems.map((item) => {
-              const hasChildren = item.children && item.children.length > 0
-              const isExpanded = mobileExpanded[item.id]
-
-              if (hasChildren) {
                 return (
-                  <div key={item.id} className="rounded-lg">
-                    <button
-                      type="button"
-                      onClick={() => toggleMobileSub(item.id)}
-                      className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold uppercase tracking-wider text-zinc-800 hover:bg-zinc-50 rounded-lg"
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-zinc-400 transition-transform ${
-                          isExpanded ? 'rotate-180 text-zinc-900' : ''
-                        }`}
-                      />
-                    </button>
-                    {isExpanded && (
-                      <div className="pl-4 pr-2 py-1 space-y-1 border-l-2 border-zinc-200 ml-3">
-                        {item.children.map((child) => (
-                          <Link
-                            key={child.id || child.path}
-                            to={child.path || '/academics'}
-                            onClick={() => setIsOpen(false)}
-                            className="block px-2 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950"
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  <NavLink
+                    key={item.id || item.path}
+                    to={item.path || '/'}
+                    className={({ isActive }) =>
+                      `relative px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                        isActive
+                          ? 'text-[#091326] after:content-[""] after:absolute after:left-3.5 after:right-3.5 after:bottom-0 after:h-[1.5px] after:bg-[#AD8944]'
+                          : 'text-[#334155] hover:text-[#091326]'
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
                 )
-              }
+              })}
+            </div>
 
-              return (
-                <NavLink
-                  key={item.id || item.path}
-                  to={item.path || '/'}
-                  onClick={() => setIsOpen(false)}
-                  className={({ isActive }) =>
-                    `block px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider ${
-                      isActive
-                        ? 'text-zinc-950 font-bold bg-zinc-100'
-                        : 'text-zinc-800 hover:bg-zinc-50'
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              )
-            })}
-
-            <div className="pt-2">
+            {/* Primary Masthead Action */}
+            <div className="hidden lg:flex items-center gap-3">
               <Link
                 to="/admissions"
-                onClick={() => setIsOpen(false)}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold text-white bg-zinc-950 hover:bg-zinc-800"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FBF9F4] bg-[#0F1E36] hover:bg-[#1B4B3A] border border-[#0F1E36] transition-colors"
               >
-                <span>Apply Online</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Apply Now</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A45D]" />
               </Link>
             </div>
+
+            {/* Mobile Menu Button */}
+            <div className="flex lg:hidden">
+              <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="p-2 border border-[#0F1E36]/15 rounded-[2px] text-[#0F1E36] hover:bg-[#F3EDE0] transition-colors cursor-pointer"
+                aria-label="Toggle navigation"
+              >
+                {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
-        )}
+
+          {/* Mobile Drawer */}
+          {isOpen && (
+            <div className="lg:hidden border-t border-[#0F1E36]/12 py-4 space-y-1 bg-[#FBF9F4]">
+              {navItems.map((item) => {
+                const hasChildren = item.children && item.children.length > 0
+                const isExpanded = mobileExpanded[item.id]
+
+                if (hasChildren) {
+                  return (
+                    <div key={item.id} className="border-b border-[#0F1E36]/8 pb-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleMobileSub(item.id)}
+                        className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0F1E36] hover:bg-[#F3EDE0]"
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#64748B] transition-transform ${
+                            isExpanded ? 'rotate-180 text-[#AD8944]' : ''
+                          }`}
+                        />
+                      </button>
+                      {isExpanded && (
+                        <div className="pl-4 pr-2 py-1.5 space-y-1 border-l border-[#AD8944]/60 ml-3">
+                          {item.children.map((child) => (
+                            <Link
+                              key={child.id || child.path}
+                              to={child.path || '/academics'}
+                              onClick={() => setIsOpen(false)}
+                              className="block px-2.5 py-1.5 text-xs font-medium text-[#334155] hover:text-[#091326]"
+                            >
+                              {child.label}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )
+                }
+
+                return (
+                  <NavLink
+                    key={item.id || item.path}
+                    to={item.path || '/'}
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) =>
+                      `block px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] border-b border-[#0F1E36]/8 ${
+                        isActive
+                          ? 'text-[#091326] bg-[#F3EDE0] border-l-2 border-l-[#AD8944]'
+                          : 'text-[#334155] hover:bg-[#F3EDE0]/60'
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                )
+              })}
+
+              <div className="pt-3 px-2">
+                <Link
+                  to="/admissions"
+                  onClick={() => setIsOpen(false)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[2px] text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF9F4] bg-[#0F1E36] hover:bg-[#1B4B3A]"
+                >
+                  <span>Apply Now</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A45D]" />
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
       </nav>
     </header>
   )

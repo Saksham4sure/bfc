@@ -30,44 +30,39 @@ import LivePreviewPane from '../../../components/admin/LivePreviewPane'
 
 const SLIDER_THEMES = [
   {
-    id: 'awwwards-cinematic',
-    name: 'Awwwards Cinematic',
+    id: 'editorial-broadsheet',
+    name: 'Editorial Broadsheet',
     icon: Film,
-    desc: 'Smooth Ken Burns parallax zoom, live timer progress bar, and editorial slide counter.',
+    desc: 'Deep navy directional scrim, Cormorant serif display, dual CTAs, and architectural index bar.',
   },
   {
     id: 'split-editorial',
     name: 'Split Editorial',
     icon: Layout,
-    desc: 'High-contrast split magazine layout with framed photography on the right.',
+    desc: 'High-contrast split composition with documentary campus photography framed on the right.',
   },
   {
     id: 'minimal-luxury',
-    name: 'Minimal Luxury',
+    name: 'Centered Monograph',
     icon: AlignLeft,
-    desc: 'Understated full-screen typography, centered layout, and subtle line pagination.',
-  },
-  {
-    id: 'creative-card',
-    name: 'Frosted Glass Card',
-    icon: Sparkles,
-    desc: 'Modern glassmorphic card over background with floating chips and minimal controls.',
+    desc: 'Centered serif typography over campus architecture with gold hairline accents.',
   },
 ]
 
 const STORY_THEMES = [
   { id: 'text-left-image-right', name: 'Text Left, Image Right', icon: AlignLeft, desc: 'Classic balanced 2-column layout' },
   { id: 'image-left-text-right', name: 'Image Left, Text Right', icon: AlignRight, desc: 'Editorial image-first showcase' },
-  { id: 'dark-hero-card', name: 'Minimal Dark Card', icon: Moon, desc: 'High-contrast dark slate card with clean typography' },
-  { id: 'quote-executive', name: "Executive / Principal's Message", icon: Quote, desc: 'Clean white background with portrait showcase' },
-  { id: 'centered-spotlight', name: 'Panoramic Spotlight', icon: Maximize2, desc: 'Wide banner with centered headline story' },
+  { id: 'dark-hero-card', name: 'Deep Navy Feature', icon: Moon, desc: 'High-contrast midnight navy editorial feature' },
+  { id: 'quote-executive', name: "Executive / Principal's Message", icon: Quote, desc: 'Broadsheet portrait & pull-quote spread' },
+  { id: 'centered-spotlight', name: 'Panoramic Spotlight', icon: Maximize2, desc: 'Wide documentary plate with two-column narrative' },
 ]
 
 const PRESET_IMAGES = [
-  { label: 'Campus Courtyard', url: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Graduation & Students', url: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Classroom & Library', url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Science Laboratory', url: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Campus Hall', url: '/images/campus-hero.jpg' },
+  { label: 'Morning Courtyard', url: '/images/campus-courtyard.jpg' },
+  { label: 'Reference Library', url: '/images/library-study.jpg' },
+  { label: 'Science Laboratory', url: '/images/science-lab.jpg' },
+  { label: 'Seminar Room', url: '/images/classroom-seminar.jpg' },
 ]
 
 export default function EditHomePage() {
@@ -76,7 +71,7 @@ export default function EditHomePage() {
 
   // Local editable state
   const [formData, setFormData] = useState({
-    heroSliderTheme: 'awwwards-cinematic',
+    heroSliderTheme: 'editorial-broadsheet',
     ...homeData,
   })
 
@@ -91,9 +86,9 @@ export default function EditHomePage() {
     badge: 'Campus Highlight',
     title: '',
     subtitle: '',
-    imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80',
-    buttonText: 'Learn More',
-    buttonLink: '/admissions',
+    imageUrl: '/images/campus-hero.jpg',
+    buttonText: 'Explore Programs',
+    buttonLink: '/academics',
     isActive: true,
   })
 
@@ -102,7 +97,7 @@ export default function EditHomePage() {
     indicator: 'Welcome to Bright Future',
     title: '',
     paragraphs: '',
-    imageUrl: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: '/images/campus-courtyard.jpg',
     theme: 'text-left-image-right',
     buttonText: 'Explore Campus Life',
     buttonLink: '/about',
@@ -179,9 +174,9 @@ export default function EditHomePage() {
       badge: 'Campus Highlight',
       title: '',
       subtitle: '',
-      imageUrl: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1200&q=80',
-      buttonText: 'Learn More',
-      buttonLink: '/admissions',
+      imageUrl: '/images/campus-hero.jpg',
+      buttonText: 'Explore Programs',
+      buttonLink: '/academics',
       isActive: true,
     })
   }
@@ -235,7 +230,7 @@ export default function EditHomePage() {
       indicator: 'Welcome to Bright Future',
       title: '',
       paragraphs: '',
-      imageUrl: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1200&q=80',
+      imageUrl: '/images/campus-courtyard.jpg',
       theme: 'text-left-image-right',
       buttonText: 'Learn More',
       buttonLink: '/about',
@@ -296,6 +291,32 @@ export default function EditHomePage() {
     })
   }
 
+  // --- Testimonials (Verified Student Voices) Actions ---
+  const addTestimonial = () => {
+    const updated = [
+      ...(formData.testimonials || []),
+      {
+        id: `test-${Date.now()}`,
+        name: '',
+        cohort: '',
+        quote: '',
+        imageUrl: '',
+      },
+    ]
+    setFormData({ ...formData, testimonials: updated })
+  }
+
+  const handleTestimonialChange = (index, field, value) => {
+    const updated = [...(formData.testimonials || [])]
+    updated[index] = { ...updated[index], [field]: value }
+    setFormData({ ...formData, testimonials: updated })
+  }
+
+  const deleteTestimonial = (index) => {
+    const updated = (formData.testimonials || []).filter((_, i) => i !== index)
+    setFormData({ ...formData, testimonials: updated })
+  }
+
   // Map active tab to preview section
   const previewSectionMap = {
     sliders: 'hero',
@@ -303,6 +324,7 @@ export default function EditHomePage() {
     stats: 'stats',
     pillars: 'pillars',
     notices: 'all',
+    testimonials: 'testimonials',
     cta: 'all',
   }
 
@@ -371,6 +393,7 @@ export default function EditHomePage() {
             { id: 'stats', label: 'Key Statistics', icon: BarChart3, count: formData.stats?.length },
             { id: 'pillars', label: 'Academic Pillars', icon: BookOpen, count: formData.aboutSection?.pillars?.length },
             { id: 'notices', label: 'Notices Feed', icon: Bell },
+            { id: 'testimonials', label: 'Student Voices', icon: Quote, count: formData.testimonials?.length || 0 },
             { id: 'cta', label: 'CTA Banner', icon: Sparkles },
           ].map((tab) => {
             const Icon = tab.icon
@@ -576,10 +599,10 @@ export default function EditHomePage() {
                         Image URL
                       </label>
                       <input
-                        type="url"
+                        type="text"
                         value={newSlide.imageUrl}
                         onChange={(e) => setNewSlide({ ...newSlide, imageUrl: e.target.value })}
-                        placeholder="https://images.unsplash.com/..."
+                        placeholder="/images/campus-hero.jpg or https://..."
                         className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
                       />
                       <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] text-zinc-500">
@@ -728,7 +751,7 @@ export default function EditHomePage() {
                           Image URL
                         </label>
                         <input
-                          type="url"
+                          type="text"
                           value={slide.imageUrl || ''}
                           onChange={(e) => handleSlideChange(index, 'imageUrl', e.target.value)}
                           className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-mono"
@@ -837,7 +860,7 @@ export default function EditHomePage() {
                         Image URL
                       </label>
                       <input
-                        type="url"
+                        type="text"
                         required
                         value={newStory.imageUrl}
                         onChange={(e) => setNewStory({ ...newStory, imageUrl: e.target.value })}
@@ -948,7 +971,7 @@ export default function EditHomePage() {
                               Image URL
                             </label>
                             <input
-                              type="url"
+                              type="text"
                               value={story.imageUrl}
                               onChange={(e) => handleStoryChange(index, 'imageUrl', e.target.value)}
                               className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-mono"
@@ -1161,7 +1184,82 @@ export default function EditHomePage() {
             </div>
           )}
 
-          {/* TAB 6: CTA Banner */}
+          {/* TAB 6: Verified Student Voices */}
+          {activeTab === 'testimonials' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-zinc-900">Verified Student &amp; Alumni Voices</h3>
+                  <p className="text-xs text-zinc-500">
+                    Publish verified testimonials submitted by real Bright Future students or alumni.
+                  </p>
+                </div>
+                <button
+                  onClick={addTestimonial}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-xs font-medium cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Student Voice
+                </button>
+              </div>
+
+              {(!formData.testimonials || formData.testimonials.length === 0) ? (
+                <div className="bg-white p-6 rounded-2xl border border-zinc-200 text-xs text-zinc-500">
+                  No verified testimonials published yet. While empty, the homepage displays the verified Student Voices editorial archive notice.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {formData.testimonials.map((t, i) => (
+                    <div key={t.id || i} className="bg-white p-5 rounded-2xl border border-zinc-200 space-y-3 relative">
+                      <button
+                        onClick={() => deleteTestimonial(i)}
+                        className="absolute top-4 right-4 text-zinc-400 hover:text-red-500 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
+                            Student Full Name
+                          </label>
+                          <input
+                            type="text"
+                            value={t.name || ''}
+                            onChange={(e) => handleTestimonialChange(i, 'name', e.target.value)}
+                            className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-semibold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
+                            Stream &amp; Cohort Year
+                          </label>
+                          <input
+                            type="text"
+                            value={t.cohort || ''}
+                            onChange={(e) => handleTestimonialChange(i, 'cohort', e.target.value)}
+                            placeholder="e.g. +2 Science · Batch 2081 B.S."
+                            className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
+                          Verified Quote
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={t.quote || ''}
+                          onChange={(e) => handleTestimonialChange(i, 'quote', e.target.value)}
+                          className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs text-zinc-700"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB 7: CTA Banner */}
           {activeTab === 'cta' && (
             <div className="bg-white p-5 rounded-2xl border border-zinc-200 space-y-4">
               <h3 className="text-sm font-bold text-zinc-900">Bottom CTA Banner</h3>

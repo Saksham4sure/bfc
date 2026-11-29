@@ -2,8 +2,27 @@ import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay, EffectFade, Navigation } from 'swiper/modules'
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, Compass } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
+
+/**
+ * Formats an editorial headline so its closing two words receive
+ * Cormorant Garamond italic emphasis in muted gold.
+ */
+function EditorialHeadline({ title = '', className = '' }) {
+  const words = String(title).trim().split(/\s+/)
+  if (words.length <= 2) {
+    return <h1 className={className}>{title}</h1>
+  }
+  const lead = words.slice(0, -2).join(' ')
+  const accent = words.slice(-2).join(' ')
+  return (
+    <h1 className={className}>
+      {lead}{' '}
+      <span className="italic font-normal text-[#E2D1AC]">{accent}</span>
+    </h1>
+  )
+}
 
 export default function HeroSlider({ customSlides, themeOverride, inPreview = false }) {
   const { cms } = useCMS()
@@ -12,46 +31,44 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
   const activeSlides = rawSlides.filter((s) => s.isActive !== false)
   const slides = activeSlides.length > 0 ? activeSlides : rawSlides
 
-  // Theme selected from CMS (or override in admin live preview)
-  const theme = themeOverride || cms.home?.heroSliderTheme || 'awwwards-cinematic'
+  const theme = themeOverride || cms.home?.heroSliderTheme || 'editorial-broadsheet'
 
   const [activeIndex, setActiveIndex] = useState(0)
   const [progressKey, setProgressKey] = useState(0)
-  const [swiperInstance, setSwiperInstance] = useState(null)
 
   const prevRef = useRef(null)
   const nextRef = useRef(null)
 
-  const AUTOPLAY_DELAY = 6500
+  const AUTOPLAY_DELAY = 7500
 
-  // Whenever active index changes, reset the smooth progress bar animation
   useEffect(() => {
     setProgressKey((prev) => prev + 1)
   }, [activeIndex])
 
   if (!slides || slides.length === 0) {
     return (
-      <div className="h-96 w-full bg-zinc-950 flex items-center justify-center text-zinc-500 text-sm">
-        No active slides configured.
+      <div className="h-96 w-full bg-[#091326] flex items-center justify-center text-[#E5DCC9]/60 text-sm">
+        No active hero slides configured.
       </div>
     )
   }
 
-  // Helper for 2-digit index format (e.g. "01")
   const formatIndex = (idx) => String(idx + 1).padStart(2, '0')
 
-  // Heights adjust cleanly for standard view vs live preview
   const containerHeightClass = inPreview
-    ? 'h-[420px] sm:h-[480px]'
-    : 'h-[560px] sm:h-[640px] lg:h-[720px]'
+    ? 'h-[480px] sm:h-[520px]'
+    : 'min-h-[600px] h-[86vh] max-h-[820px]'
 
   return (
-    <div className={`relative w-full overflow-hidden bg-zinc-950 select-none group ${containerHeightClass}`}>
+    <section
+      aria-label="Campus Highlights"
+      className={`relative w-full overflow-hidden bg-[#091326] select-none ${containerHeightClass}`}
+    >
       <Swiper
         modules={[Autoplay, EffectFade, Navigation]}
         effect="fade"
         fadeEffect={{ crossFade: true }}
-        speed={1000}
+        speed={1100}
         autoplay={{
           delay: AUTOPLAY_DELAY,
           disableOnInteraction: false,
@@ -59,9 +76,6 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
         navigation={{
           prevEl: prevRef.current,
           nextEl: nextRef.current,
-        }}
-        onSwiper={(swiper) => {
-          setSwiperInstance(swiper)
         }}
         onBeforeInit={(swiper) => {
           swiper.params.navigation.prevEl = prevRef.current
@@ -75,178 +89,116 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
       >
         {slides.map((slide, index) => {
           const isCurrent = activeIndex === index
+          const primaryLink = slide.buttonLink || '/academics'
+          const primaryText = slide.buttonText || 'Explore Programs'
+          const secondaryLink = slide.secondaryButtonLink || '/admissions'
+          const secondaryText = slide.secondaryButtonText || 'Apply Now'
 
-          // ==========================================
-          // THEME 1: AWWWARDS CINEMATIC (Default)
-          // ==========================================
-          if (theme === 'awwwards-cinematic') {
-            return (
-              <SwiperSlide key={slide.id || index} className="relative w-full h-full overflow-hidden">
-                {/* Background Image with Ken Burns Parallax Zoom */}
-                <div className="absolute inset-0 z-0 overflow-hidden">
-                  <img
-                    src={slide.imageUrl}
-                    alt={slide.title}
-                    className={`w-full h-full object-cover object-center ${
-                      isCurrent ? 'awwwards-zoom-bg' : 'scale-100'
-                    }`}
-                  />
-                  {/* Subtle Cinematic Vignette - Minimal dark overlays */}
-                  <div className="absolute inset-0 bg-linear-to-r from-zinc-950/95 via-zinc-950/70 to-zinc-950/30" />
-                  <div className="absolute inset-0 bg-linear-to-t from-zinc-950/90 via-transparent to-zinc-950/40" />
-                </div>
-
-                {/* Content Container */}
-                <div className="relative z-10 max-w-7xl mx-auto h-full px-6 sm:px-10 lg:px-12 flex items-center">
-                  <div className="max-w-3xl py-12 space-y-6">
-                    {/* Badge */}
-                    {slide.badge && (
-                      <div className="awwwards-animate-badge">
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-white text-xs font-semibold tracking-wide backdrop-blur-md border border-white/15">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#1CA24B]"></span>
-                          <span>{slide.badge}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Headline */}
-                    <h1 className="awwwards-animate-title text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.08]">
-                      {slide.title}
-                    </h1>
-
-                    {/* Subtitle */}
-                    {slide.subtitle && (
-                      <p className="awwwards-animate-sub text-sm sm:text-base lg:text-lg text-zinc-300 font-normal leading-relaxed max-w-2xl">
-                        {slide.subtitle}
-                      </p>
-                    )}
-
-                    {/* Minimalist Action Buttons */}
-                    <div className="awwwards-animate-actions flex flex-wrap items-center gap-3.5 pt-2">
-                      <Link
-                        to={slide.buttonLink || '/admissions'}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-zinc-100 text-zinc-950 text-xs sm:text-sm font-bold shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                      >
-                        <span>{slide.buttonText || 'Enroll Online Today'}</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
-
-                      <Link
-                        to="/about"
-                        className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold backdrop-blur-md border border-white/20 transition-all cursor-pointer"
-                      >
-                        <span>About College</span>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </SwiperSlide>
-            )
-          }
-
-          // ==========================================
-          // THEME 2: SPLIT EDITORIAL
-          // ==========================================
+          // THEME: SPLIT EDITORIAL
           if (theme === 'split-editorial') {
             return (
-              <SwiperSlide key={slide.id || index} className="relative w-full h-full bg-zinc-950 overflow-hidden">
-                <div className="max-w-7xl mx-auto h-full px-6 sm:px-10 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-8">
-                  {/* Left Column: Typography */}
-                  <div className="lg:col-span-7 space-y-5 z-10">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-widest">
+              <SwiperSlide key={slide.id || index} className="relative w-full h-full bg-[#091326] overflow-hidden">
+                <div className="max-w-7xl mx-auto h-full px-6 sm:px-10 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-10">
+                  <div className="lg:col-span-7 space-y-6 z-10">
+                    <div className="editorial-hero-eyebrow flex items-center gap-3">
+                      <span className="text-[11px] font-mono text-[#C8A45D] tracking-[0.2em]">
                         {formatIndex(index)} / {formatIndex(slides.length - 1)}
                       </span>
+                      <span className="w-8 h-px bg-[#C8A45D]/50"></span>
                       {slide.badge && (
-                        <span className="inline-block px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-medium">
+                        <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#E5DCC9]/80">
                           {slide.badge}
                         </span>
                       )}
                     </div>
 
-                    <h1 className="awwwards-animate-title text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
-                      {slide.title}
-                    </h1>
+                    <EditorialHeadline
+                      title={slide.title}
+                      className="editorial-hero-title font-editorial text-4xl sm:text-5xl lg:text-[4rem] font-medium text-[#FBF9F4] tracking-[-0.015em] leading-[1.04]"
+                    />
 
                     {slide.subtitle && (
-                      <p className="awwwards-animate-sub text-xs sm:text-sm lg:text-base text-zinc-400 leading-relaxed max-w-xl">
+                      <p className="editorial-hero-sub text-sm sm:text-base text-[#E5DCC9]/80 leading-relaxed max-w-xl">
                         {slide.subtitle}
                       </p>
                     )}
 
-                    <div className="awwwards-animate-actions flex items-center gap-3 pt-2">
+                    <div className="editorial-hero-actions flex flex-wrap items-center gap-3.5 pt-2">
                       <Link
-                        to={slide.buttonLink || '/admissions'}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-zinc-950 text-xs sm:text-sm font-bold hover:bg-zinc-200 transition-colors"
+                        to={primaryLink}
+                        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-[2px] bg-[#C8A45D] hover:bg-[#AD8944] text-[#091326] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
                       >
-                        <span>{slide.buttonText || 'Discover More'}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <span>{primaryText}</span>
+                        <ArrowRight className="w-4 h-4" />
                       </Link>
                       <Link
-                        to="/academics"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-800 text-zinc-300 text-xs sm:text-sm font-medium hover:bg-zinc-900 transition-colors"
+                        to={secondaryLink}
+                        className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[2px] border border-[#FBF9F4]/35 hover:border-[#FBF9F4] hover:bg-[#FBF9F4] hover:text-[#091326] text-[#FBF9F4] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
                       >
-                        <span>Programs</span>
+                        <span>{secondaryText}</span>
+                        <ArrowUpRight className="w-4 h-4" />
                       </Link>
                     </div>
                   </div>
 
-                  {/* Right Column: Framed Parallax Imagery */}
-                  <div className="lg:col-span-5 h-[260px] sm:h-[340px] lg:h-[460px] relative rounded-3xl overflow-hidden border border-zinc-800/80 shadow-2xl">
+                  <div className="lg:col-span-5 h-[260px] sm:h-[360px] lg:h-[520px] relative overflow-hidden border border-[#FBF9F4]/15">
                     <img
-                      src={slide.imageUrl}
+                      src={slide.imageUrl || '/images/campus-hero.jpg'}
                       alt={slide.title}
-                      className={`w-full h-full object-cover ${isCurrent ? 'awwwards-zoom-bg' : 'scale-100'}`}
+                      className={`w-full h-full object-cover ${isCurrent ? 'editorial-hero-zoom' : 'scale-100'}`}
                     />
-                    <div className="absolute inset-0 bg-linear-to-t from-zinc-950/70 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#091326]/55 via-transparent to-transparent" />
                   </div>
                 </div>
               </SwiperSlide>
             )
           }
 
-          // ==========================================
-          // THEME 3: MINIMAL LUXURY FULLSCREEN
-          // ==========================================
+          // THEME: MINIMAL LUXURY
           if (theme === 'minimal-luxury') {
             return (
-              <SwiperSlide key={slide.id || index} className="relative w-full h-full overflow-hidden bg-zinc-950">
+              <SwiperSlide key={slide.id || index} className="relative w-full h-full overflow-hidden bg-[#091326]">
                 <div className="absolute inset-0 z-0">
                   <img
-                    src={slide.imageUrl}
+                    src={slide.imageUrl || '/images/campus-hero.jpg'}
                     alt={slide.title}
-                    className={`w-full h-full object-cover filter brightness-[0.75] contrast-[1.05] ${
-                      isCurrent ? 'awwwards-zoom-bg' : 'scale-100'
-                    }`}
+                    className={`w-full h-full object-cover ${isCurrent ? 'editorial-hero-zoom' : 'scale-100'}`}
                   />
-                  <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
+                  <div className="absolute inset-0 bg-[#091326]/65" />
                 </div>
 
-                <div className="relative z-10 max-w-5xl mx-auto h-full px-6 flex flex-col justify-center text-center items-center space-y-6">
+                <div className="relative z-10 max-w-4xl mx-auto h-full px-6 flex flex-col justify-center text-center items-center space-y-6">
                   {slide.badge && (
-                    <div className="awwwards-animate-badge">
-                      <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-zinc-300 border-b border-zinc-500/50 pb-1">
-                        {slide.badge}
-                      </span>
+                    <div className="editorial-hero-eyebrow flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C8A45D]">
+                      <span className="w-6 h-px bg-[#C8A45D]/70"></span>
+                      <span>{slide.badge}</span>
+                      <span className="w-6 h-px bg-[#C8A45D]/70"></span>
                     </div>
                   )}
 
-                  <h1 className="awwwards-animate-title text-3xl sm:text-5xl lg:text-6xl font-light tracking-tight text-white max-w-4xl leading-tight">
-                    {slide.title}
-                  </h1>
+                  <EditorialHeadline
+                    title={slide.title}
+                    className="editorial-hero-title font-editorial text-4xl sm:text-6xl lg:text-[4.4rem] font-medium tracking-[-0.015em] text-[#FBF9F4] leading-[1.04]"
+                  />
 
                   {slide.subtitle && (
-                    <p className="awwwards-animate-sub text-xs sm:text-sm lg:text-base text-zinc-300 font-light max-w-2xl leading-relaxed">
+                    <p className="editorial-hero-sub text-sm sm:text-base text-[#E5DCC9]/85 max-w-2xl leading-relaxed">
                       {slide.subtitle}
                     </p>
                   )}
 
-                  <div className="awwwards-animate-actions pt-2 flex items-center justify-center gap-4">
+                  <div className="editorial-hero-actions pt-2 flex flex-wrap items-center justify-center gap-3.5">
                     <Link
-                      to={slide.buttonLink || '/admissions'}
-                      className="px-7 py-3 rounded-full bg-white text-zinc-950 text-xs sm:text-sm font-semibold tracking-wide hover:bg-zinc-200 transition-colors"
+                      to={primaryLink}
+                      className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[2px] bg-[#C8A45D] hover:bg-[#AD8944] text-[#091326] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
                     >
-                      {slide.buttonText || 'Explore Admissions'}
+                      <span>{primaryText}</span>
+                    </Link>
+                    <Link
+                      to={secondaryLink}
+                      className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[2px] border border-[#FBF9F4]/40 text-[#FBF9F4] hover:bg-[#FBF9F4] hover:text-[#091326] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+                    >
+                      <span>{secondaryText}</span>
                     </Link>
                   </div>
                 </div>
@@ -254,47 +206,89 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
             )
           }
 
-          // ==========================================
-          // THEME 4: CREATIVE FROSTED CARD
-          // ==========================================
+          // THEME: EDITORIAL BROADSHEET (Default, plus clean upgrade for legacy theme ids)
           return (
-            <SwiperSlide key={slide.id || index} className="relative w-full h-full overflow-hidden bg-zinc-950">
-              <div className="absolute inset-0 z-0">
+            <SwiperSlide key={slide.id || index} className="relative w-full h-full overflow-hidden">
+              {/* Full-bleed Campus Documentary Photography */}
+              <div className="absolute inset-0 z-0 overflow-hidden">
                 <img
-                  src={slide.imageUrl}
+                  src={slide.imageUrl || '/images/campus-hero.jpg'}
                   alt={slide.title}
-                  className={`w-full h-full object-cover ${isCurrent ? 'awwwards-zoom-bg' : 'scale-100'}`}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  decoding={index === 0 ? 'sync' : 'async'}
+                  className={`w-full h-full object-cover object-center ${
+                    isCurrent ? 'editorial-hero-zoom' : 'scale-100'
+                  }`}
                 />
-                <div className="absolute inset-0 bg-zinc-950/50" />
+                {/* Directional Midnight Navy Scrim for crisp serif legibility without muting architecture */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(96deg, rgba(9,19,38,0.92) 0%, rgba(9,19,38,0.74) 44%, rgba(9,19,38,0.22) 100%)',
+                  }}
+                />
+                <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#091326]/90 via-[#091326]/35 to-transparent" />
               </div>
 
-              <div className="relative z-10 max-w-7xl mx-auto h-full px-6 sm:px-10 flex items-center">
-                <div className="max-w-xl bg-zinc-950/80 backdrop-blur-xl border border-white/15 p-8 sm:p-10 rounded-3xl shadow-2xl space-y-5">
-                  {slide.badge && (
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-800 text-zinc-300 text-xs font-semibold">
-                      <Sparkles className="w-3.5 h-3.5 text-zinc-400" />
-                      <span>{slide.badge}</span>
+              {/* Asymmetrical Editorial Text Composition */}
+              <div className="relative z-10 max-w-7xl mx-auto h-full px-6 sm:px-10 lg:px-12 flex items-center">
+                <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-14 pt-6">
+                  <div className="lg:col-span-8 space-y-6">
+                    {/* Eyebrow with Forest Green & Gold Hairline */}
+                    {slide.badge && (
+                      <div className="editorial-hero-eyebrow flex items-center gap-3">
+                        <span className="w-2 h-2 bg-[#23614B] border border-[#C8A45D]/60 shrink-0"></span>
+                        <span className="w-8 h-px bg-[#C8A45D]/70 shrink-0"></span>
+                        <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#E2D1AC]">
+                          {slide.badge}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Expressive Cormorant Garamond Headline */}
+                    <EditorialHeadline
+                      title={slide.title}
+                      className="editorial-hero-title font-editorial text-4xl sm:text-6xl lg:text-[4.55rem] font-medium text-[#FBF9F4] tracking-[-0.015em] leading-[1.02] max-w-3xl"
+                    />
+
+                    {/* Concise Supporting Prose */}
+                    {slide.subtitle && (
+                      <p className="editorial-hero-sub text-sm sm:text-base lg:text-[1.0625rem] text-[#E5DCC9]/88 leading-[1.7] max-w-xl border-l border-[#C8A45D]/50 pl-4">
+                        {slide.subtitle}
+                      </p>
+                    )}
+
+                    {/* Two Clear Calls to Action: Explore Programs & Apply Now */}
+                    <div className="editorial-hero-actions flex flex-wrap items-center gap-3.5 pt-2">
+                      <Link
+                        to={primaryLink}
+                        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-[2px] bg-[#C8A45D] hover:bg-[#AD8944] text-[#091326] text-xs font-semibold uppercase tracking-[0.15em] transition-colors cursor-pointer"
+                      >
+                        <span>{primaryText}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+
+                      <Link
+                        to={secondaryLink}
+                        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-[2px] bg-[#091326]/55 hover:bg-[#FBF9F4] text-[#FBF9F4] hover:text-[#091326] border border-[#FBF9F4]/45 hover:border-[#FBF9F4] text-xs font-semibold uppercase tracking-[0.15em] transition-colors cursor-pointer"
+                      >
+                        <span>{secondaryText}</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </Link>
                     </div>
-                  )}
+                  </div>
 
-                  <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-snug">
-                    {slide.title}
-                  </h1>
-
-                  {slide.subtitle && (
-                    <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                      {slide.subtitle}
-                    </p>
-                  )}
-
-                  <div className="pt-2 flex items-center gap-3">
-                    <Link
-                      to={slide.buttonLink || '/admissions'}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-zinc-950 text-xs font-bold hover:bg-zinc-100 transition-colors"
-                    >
-                      <span>{slide.buttonText || 'Get Started'}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                  {/* Subtle Right-Column Institutional Folio Note on Desktop */}
+                  <div className="hidden lg:flex lg:col-span-4 justify-end">
+                    <div className="border-l border-[#FBF9F4]/20 pl-5 py-1 text-right space-y-1.5 max-w-[240px]">
+                      <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#C8A45D]">
+                        Satdobato · Lalitpur
+                      </div>
+                      <p className="text-xs text-[#E5DCC9]/80 leading-relaxed">
+                        Grades 1–10 &amp; NEB +2 Science, Management, Humanities &amp; Law
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -302,46 +296,52 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
           )
         })}
 
-        {/* -------------------------------------------------------------
-         * Awwwards Bottom Navigation Bar (Slide Counter + Progress + Arrows)
-         * ------------------------------------------------------------- */}
+        {/* Refined Bottom Colophon & Slide Controls */}
         {slides.length > 1 && (
-          <div className="absolute bottom-6 sm:bottom-8 left-6 sm:left-12 right-6 sm:right-12 z-20 flex items-center justify-between pointer-events-none">
-            {/* Left: Slide Counter & Animated Linear Progress Indicator */}
-            <div className="pointer-events-auto flex items-center gap-3 bg-zinc-950/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 text-xs font-mono text-zinc-300">
-              <span className="font-bold text-white">{formatIndex(activeIndex)}</span>
-              <div className="w-16 sm:w-24 h-0.5 bg-white/20 rounded-full overflow-hidden relative">
-                <div
-                  key={progressKey}
-                  className="h-full bg-white rounded-full"
-                  style={{
-                    animation: `awwwardsProgressFill ${AUTOPLAY_DELAY}ms linear forwards`,
-                  }}
-                />
+          <div className="absolute bottom-0 inset-x-0 z-20 border-t border-[#FBF9F4]/12 bg-[#091326]/50 backdrop-blur-[2px]">
+            <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 h-14 flex items-center justify-between gap-4">
+              {/* Slide Counter & Progress Rule */}
+              <div className="flex items-center gap-3.5 text-[11px] font-mono text-[#E5DCC9]">
+                <span className="font-medium text-[#FBF9F4]">{formatIndex(activeIndex)}</span>
+                <div className="w-20 sm:w-28 h-[1.5px] bg-[#FBF9F4]/20 overflow-hidden relative">
+                  <div
+                    key={progressKey}
+                    className="h-full bg-[#C8A45D] origin-left"
+                    style={{
+                      animation: `editorialLineProgress ${AUTOPLAY_DELAY}ms linear forwards`,
+                    }}
+                  />
+                </div>
+                <span className="text-[#E5DCC9]/55">{formatIndex(slides.length - 1)}</span>
               </div>
-              <span className="text-zinc-500">{formatIndex(slides.length)}</span>
-            </div>
 
-            {/* Right: Minimalist Floating Arrows */}
-            <div className="pointer-events-auto flex items-center gap-2">
-              <button
-                ref={prevRef}
-                aria-label="Previous Slide"
-                className="w-10 h-10 rounded-full bg-zinc-950/60 hover:bg-white hover:text-zinc-950 text-white border border-white/15 backdrop-blur-md flex items-center justify-center transition-all cursor-pointer active:scale-95"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                ref={nextRef}
-                aria-label="Next Slide"
-                className="w-10 h-10 rounded-full bg-zinc-950/60 hover:bg-white hover:text-zinc-950 text-white border border-white/15 backdrop-blur-md flex items-center justify-center transition-all cursor-pointer active:scale-95"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+              <div className="hidden md:flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-[#E5DCC9]/65">
+                <span>Bright Future School / College</span>
+                <span className="text-[#C8A45D]">·</span>
+                <span>Est. 2066 B.S.</span>
+              </div>
+
+              {/* Minimal Square Hairline Controls */}
+              <div className="flex items-center gap-1.5">
+                <button
+                  ref={prevRef}
+                  aria-label="Previous slide"
+                  className="w-9 h-9 rounded-[2px] border border-[#FBF9F4]/25 hover:border-[#C8A45D] hover:bg-[#C8A45D] hover:text-[#091326] text-[#FBF9F4] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  ref={nextRef}
+                  aria-label="Next slide"
+                  className="w-9 h-9 rounded-[2px] border border-[#FBF9F4]/25 hover:border-[#C8A45D] hover:bg-[#C8A45D] hover:text-[#091326] text-[#FBF9F4] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         )}
       </Swiper>
-    </div>
+    </section>
   )
 }
