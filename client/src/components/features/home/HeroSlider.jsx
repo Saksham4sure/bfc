@@ -48,7 +48,7 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
   if (!slides || slides.length === 0) {
     return (
       <div className="h-96 w-full bg-[#091326] flex items-center justify-center text-[#E5DCC9]/60 text-sm">
-        No active hero slides configured.
+        No hero slides published yet.
       </div>
     )
   }
@@ -141,12 +141,14 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
                     </div>
                   </div>
 
-                  <div className="lg:col-span-5 h-[260px] sm:h-[360px] lg:h-[520px] relative overflow-hidden border border-[#FBF9F4]/15">
-                    <img
-                      src={slide.imageUrl || '/images/campus-hero.jpg'}
-                      alt={slide.title}
-                      className={`w-full h-full object-cover ${isCurrent ? 'editorial-hero-zoom' : 'scale-100'}`}
-                    />
+                  <div className="lg:col-span-5 h-[260px] sm:h-[360px] lg:h-[520px] relative overflow-hidden border border-[#FBF9F4]/15 bg-[#091326]">
+                    {slide.imageUrl && (
+                      <img
+                        src={slide.imageUrl}
+                        alt={slide.title}
+                        className={`w-full h-full object-cover ${isCurrent ? 'editorial-hero-zoom' : 'scale-100'}`}
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#091326]/55 via-transparent to-transparent" />
                   </div>
                 </div>
@@ -158,12 +160,14 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
           if (theme === 'minimal-luxury') {
             return (
               <SwiperSlide key={slide.id || index} className="relative w-full h-full overflow-hidden bg-[#091326]">
-                <div className="absolute inset-0 z-0">
-                  <img
-                    src={slide.imageUrl || '/images/campus-hero.jpg'}
-                    alt={slide.title}
-                    className={`w-full h-full object-cover ${isCurrent ? 'editorial-hero-zoom' : 'scale-100'}`}
-                  />
+                <div className="absolute inset-0 z-0 bg-[#091326]">
+                  {slide.imageUrl && (
+                    <img
+                      src={slide.imageUrl}
+                      alt={slide.title}
+                      className={`w-full h-full object-cover ${isCurrent ? 'editorial-hero-zoom' : 'scale-100'}`}
+                    />
+                  )}
                   <div className="absolute inset-0 bg-[#091326]/65" />
                 </div>
 
@@ -208,18 +212,20 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
 
           // THEME: EDITORIAL BROADSHEET (Default, plus clean upgrade for legacy theme ids)
           return (
-            <SwiperSlide key={slide.id || index} className="relative w-full h-full overflow-hidden">
+            <SwiperSlide key={slide.id || index} className="relative w-full h-full overflow-hidden bg-[#091326]">
               {/* Full-bleed Campus Documentary Photography */}
-              <div className="absolute inset-0 z-0 overflow-hidden">
-                <img
-                  src={slide.imageUrl || '/images/campus-hero.jpg'}
-                  alt={slide.title}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  decoding={index === 0 ? 'sync' : 'async'}
-                  className={`w-full h-full object-cover object-center ${
-                    isCurrent ? 'editorial-hero-zoom' : 'scale-100'
-                  }`}
-                />
+              <div className="absolute inset-0 z-0 overflow-hidden bg-[#091326]">
+                {slide.imageUrl && (
+                  <img
+                    src={slide.imageUrl}
+                    alt={slide.title}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding={index === 0 ? 'sync' : 'async'}
+                    className={`w-full h-full object-cover object-center ${
+                      isCurrent ? 'editorial-hero-zoom' : 'scale-100'
+                    }`}
+                  />
+                )}
                 {/* Directional Midnight Navy Scrim for crisp serif legibility without muting architecture */}
                 <div
                   className="absolute inset-0"
@@ -279,17 +285,23 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
                     </div>
                   </div>
 
-                  {/* Subtle Right-Column Institutional Folio Note on Desktop */}
-                  <div className="hidden lg:flex lg:col-span-4 justify-end">
-                    <div className="border-l border-[#FBF9F4]/20 pl-5 py-1 text-right space-y-1.5 max-w-[240px]">
-                      <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#C8A45D]">
-                        Satdobato · Lalitpur
+                  {/* Subtle Right-Column Folio Note on Desktop */}
+                  {(cms.settings?.address || cms.settings?.tagline) && (
+                    <div className="hidden lg:flex lg:col-span-4 justify-end">
+                      <div className="border-l border-[#FBF9F4]/20 pl-5 py-1 text-right space-y-1.5 max-w-[240px]">
+                        {cms.settings?.address && (
+                          <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#C8A45D]">
+                            {cms.settings.address}
+                          </div>
+                        )}
+                        {cms.settings?.tagline && (
+                          <p className="text-xs text-[#E5DCC9]/80 leading-relaxed">
+                            {cms.settings.tagline}
+                          </p>
+                        )}
                       </div>
-                      <p className="text-xs text-[#E5DCC9]/80 leading-relaxed">
-                        Grades 1–10 &amp; NEB +2 Science, Management, Humanities &amp; Law
-                      </p>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             </SwiperSlide>
@@ -316,9 +328,7 @@ export default function HeroSlider({ customSlides, themeOverride, inPreview = fa
               </div>
 
               <div className="hidden md:flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-[#E5DCC9]/65">
-                <span>Bright Future School / College</span>
-                <span className="text-[#C8A45D]">·</span>
-                <span>Est. 2066 B.S.</span>
+                <span>{cms.settings?.name || 'Bright Future School / College'}</span>
               </div>
 
               {/* Minimal Square Hairline Controls */}

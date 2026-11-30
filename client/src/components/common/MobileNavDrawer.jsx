@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import gsap from 'gsap'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
-import { COLLEGE_INFO } from '../../utils/constants'
+import { useCMS } from '../../context/CMSContext'
 import { getProgramPath, getProgramSlug, getProgramSubNavs, slugifyText } from '../../utils/academics'
 
 function AnimatedCollapse({ isOpen, children }) {
@@ -74,6 +74,9 @@ export default function MobileNavDrawer({
   onToggleSub,
 }) {
   const rootRef = useRef(null)
+  const { cms } = useCMS()
+  const siteAddress = cms.contact?.info?.address || cms.settings?.address || ''
+  const siteAccreditation = cms.settings?.accreditation || ''
   const backdropRef = useRef(null)
   const panelRef = useRef(null)
   const ruleRef = useRef(null)
@@ -336,7 +339,12 @@ export default function MobileNavDrawer({
                           All Academic Programs
                         </Link>
 
-                        {academicPrograms.map((prog, pIdx) => {
+                        {academicPrograms.length === 0 ? (
+                          <div className="px-2.5 py-1.5 text-xs text-[#64748B]">
+                            No academic programs published yet.
+                          </div>
+                        ) : (
+                          academicPrograms.map((prog, pIdx) => {
                           const progKey = prog.id || getProgramSlug(prog) || String(pIdx)
                           const subNavs = getProgramSubNavs(prog)
                           const hasSubNavs = subNavs.length > 0
@@ -389,7 +397,8 @@ export default function MobileNavDrawer({
                               )}
                             </div>
                           )
-                        })}
+                          })
+                        )}
                       </div>
                     </AnimatedCollapse>
                   </div>
@@ -435,10 +444,12 @@ export default function MobileNavDrawer({
               <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A45D]" />
             </Link>
 
-            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B] px-0.5">
-              <span>{COLLEGE_INFO.address}</span>
-              <span>Est. {COLLEGE_INFO.establishedBS}</span>
-            </div>
+            {(siteAddress || siteAccreditation) && (
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B] px-0.5 gap-2">
+                <span className="truncate">{siteAddress}</span>
+                <span className="truncate">{siteAccreditation}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>

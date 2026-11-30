@@ -16,7 +16,8 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react'
-import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 import {
   SUB_NAV_PRESETS,
@@ -27,29 +28,30 @@ import {
 } from '../../../utils/academics'
 
 export default function EditAcademicsPage() {
-  const { cms, updatePage, resetPage } = useCMS()
-  const [formData, setFormData] = useState(cms.academics || DEFAULT_PAGE_DATA.academics)
-  const [saveSuccess, setSaveSuccess] = useState(false)
+  const {
+    formData,
+    setFormData,
+    isSaving,
+    saveMessage,
+    saveError,
+    saveContent,
+    requestReset,
+    confirmDialog,
+    setConfirmDialog,
+  } = useCMSEditor('academics')
   const [expandedSubNav, setExpandedSubNav] = useState({})
-  const [confirmDialog, setConfirmDialog] = useState(null)
 
-  const handleSave = () => {
-    updatePage('academics', formData)
-    setSaveSuccess(true)
-    setTimeout(() => setSaveSuccess(false), 3000)
+  const handleSave = async () => {
+    await saveContent(formData, 'Academic programs and dynamic sub-navs updated live across the site.')
   }
 
   const handleReset = () => {
-    setConfirmDialog({
-      title: 'Reset Academics Page',
-      message: 'Reset Academics Page content and sub-navigations to defaults? Unsaved changes will be lost.',
-      confirmLabel: 'Reset Page',
-      onConfirm: () => {
-        resetPage('academics')
-        setFormData(DEFAULT_PAGE_DATA.academics)
-        setExpandedSubNav({})
-        setConfirmDialog(null)
-      },
+    setExpandedSubNav({})
+    requestReset({
+      title: 'Clear Academics Page',
+      message: 'Clear all academic programs and sub-navigations stored in the database? Unsaved changes will be lost.',
+      confirmLabel: 'Clear Page',
+      successText: 'Academics page cleared.',
     })
   }
 
@@ -81,7 +83,7 @@ export default function EditAcademicsPage() {
     setFormData((prev) => {
       const updated = [...(prev.programs || [])]
       if (!updated[progIndex]) return prev
-      const features = [...(updated[progIndex].features || []), 'New curriculum highlight']
+      const features = [...(updated[progIndex].features || []), '']
       updated[progIndex] = { ...updated[progIndex], features }
       return { ...prev, programs: updated }
     })
@@ -109,19 +111,17 @@ export default function EditAcademicsPage() {
   const addProgram = () => {
     setFormData((prev) => {
       const num = (prev.programs?.length || 0) + 1
-      const level = `New Academic Program ${num}`
       const updated = [
         ...(prev.programs || []),
         {
           id: `prog-${Date.now()}`,
-          slug: slugifyText(level),
+          slug: '',
           code: String(num),
-          level,
-          subtitle: 'Academic Stream',
-          imageUrl: '/images/classroom-seminar.jpg',
-          description:
-            'Comprehensive curriculum designed for strong conceptual depth and university readiness.',
-          features: ['Experienced faculty mentors', 'Practical laboratory & seminar work'],
+          level: '',
+          subtitle: '',
+          imageUrl: '',
+          description: '',
+          features: [],
           subNavs: [],
         },
       ]
@@ -131,28 +131,16 @@ export default function EditAcademicsPage() {
 
   const deleteProgram = (index) => {
     const programs = formData.programs || []
-    if (programs.length <= 1) {
-      setConfirmDialog({
-        title: 'Cannot Remove Last Program',
-        message: 'You must keep at least one academic program.',
-        confirmLabel: 'OK',
-        variant: 'dark',
-        hideCancel: true,
-        onConfirm: () => setConfirmDialog(null),
-      })
-      return
-    }
     const target = programs[index]
     setConfirmDialog({
       title: 'Remove Academic Program',
       message: `Are you sure you want to remove "${target?.level || `Program #${index + 1}`}" and its sub-navigations?`,
       confirmLabel: 'Remove',
       onConfirm: () => {
-        setFormData((prev) => {
-          if ((prev.programs || []).length <= 1) return prev
-          const updated = (prev.programs || []).filter((_, i) => i !== index)
-          return { ...prev, programs: updated }
-        })
+        setFormData((prev) => ({
+          ...prev,
+          programs: (prev.programs || []).filter((_, i) => i !== index),
+        }))
         setConfirmDialog(null)
       },
     })
@@ -256,20 +244,16 @@ export default function EditAcademicsPage() {
 
           <button
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
+            <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
           </button>
         </div>
       </div>
 
-      {saveSuccess && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-          <span>Academic programs and dynamic sub-navs updated live across the site.</span>
-        </div>
-      )}
+      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Header Info */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
@@ -344,8 +328,13 @@ export default function EditAcademicsPage() {
           </button>
         </div>
 
-        <div className="space-y-6">
-          {(formData.programs || []).map((prog, index) => {
+        {(formData.programs || []).length === 0 ? (
+          <div className="bg-white rounded-2xl border border-dashed border-zinc-200 p-8 text-center text-xs text-zinc-500">
+            No academic programs added yet. Click &ldquo;Add Academic Program&rdquo; above to create programs stored in the database.
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {(formData.programs || []).map((prog, index) => {
             const subNavs = Array.isArray(prog.subNavs) ? prog.subNavs : []
             const resolvedSlug = getProgramSlug(prog)
             const livePath = getProgramPath(prog)
@@ -563,8 +552,9 @@ export default function EditAcademicsPage() {
                 </div>
               </div>
             )
-          })}
-        </div>
+            })}
+          </div>
+        )}
       </div>
 
       <ConfirmModal

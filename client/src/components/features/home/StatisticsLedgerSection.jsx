@@ -1,8 +1,13 @@
-import { COLLEGE_INFO } from '../../../utils/constants'
+import { useCMS } from '../../../context/CMSContext'
 import Reveal from '../../common/Reveal'
 
 export default function StatisticsLedgerSection({ stats = [] }) {
+  const { cms } = useCMS()
+  const settings = cms.settings || {}
+
   if (!stats || stats.length === 0) return null
+
+  const tags = [settings.accreditation, settings.address].filter(Boolean)
 
   return (
     <section className="bg-[#091326] text-[#FBF9F4] py-20 sm:py-24 border-y border-[#AD8944]/30">
@@ -17,26 +22,23 @@ export default function StatisticsLedgerSection({ stats = [] }) {
                 <span>Institutional Record</span>
               </div>
               <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.9rem] font-medium text-[#FBF9F4] leading-[1.1]">
-                Enduring Standards Measured Across{' '}
-                <span className="italic font-normal text-[#E2D1AC]">Cohorts &amp; Disciplines</span>
+                Key Figures &amp;{' '}
+                <span className="italic font-normal text-[#E2D1AC]">Milestones</span>
               </h2>
             </div>
 
-            <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-2">
-              {[
-                `Est. ${COLLEGE_INFO.establishedBS}`,
-                'NEB Affiliated',
-                'Grades 1–10 & +2',
-                'Satdobato, Lalitpur',
-              ].map((tag) => (
-                <span
-                  key={tag}
-                  className="px-3 py-1.5 rounded-[2px] border border-[#FBF9F4]/15 bg-[#0F1E36] text-[11px] font-mono uppercase tracking-[0.14em] text-[#E5DCC9]"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+            {tags.length > 0 && (
+              <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-2">
+                {tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-3 py-1.5 rounded-[2px] border border-[#FBF9F4]/15 bg-[#0F1E36] text-[11px] font-mono uppercase tracking-[0.14em] text-[#E5DCC9]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </Reveal>
 

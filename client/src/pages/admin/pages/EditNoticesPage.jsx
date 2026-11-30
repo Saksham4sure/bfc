@@ -7,22 +7,26 @@ import {
   Save,
   RotateCcw,
   ExternalLink,
-  CheckCircle2,
-  Clock,
-  MapPin,
-  Tag,
 } from 'lucide-react'
-import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditNoticesPage() {
-  const { cms, updatePage, resetPage } = useCMS()
-  const [formData, setFormData] = useState(cms.notices || {})
+  const {
+    formData,
+    setFormData,
+    isSaving,
+    saveMessage,
+    saveError,
+    saveContent,
+    requestReset,
+    confirmDialog,
+    setConfirmDialog,
+  } = useCMSEditor('notices')
   const [activeTab, setActiveTab] = useState('events') // 'events' | 'notices'
-  const [saveSuccess, setSaveSuccess] = useState(false)
   const [showAddNotice, setShowAddNotice] = useState(false)
   const [showAddEvent, setShowAddEvent] = useState(false)
-  const [confirmDialog, setConfirmDialog] = useState(null)
 
   const [newNotice, setNewNotice] = useState({
     title: '',
@@ -41,22 +45,16 @@ export default function EditNoticesPage() {
     description: '',
   })
 
-  const handleSave = () => {
-    updatePage('notices', formData)
-    setSaveSuccess(true)
-    setTimeout(() => setSaveSuccess(false), 3000)
+  const handleSave = async () => {
+    await saveContent(formData, 'Notices & Events updated successfully.')
   }
 
   const handleReset = () => {
-    setConfirmDialog({
-      title: 'Reset Notices & Events',
-      message: 'Reset Notices & Events Page content to defaults? Unsaved changes will be lost.',
-      confirmLabel: 'Reset Page',
-      onConfirm: () => {
-        resetPage('notices')
-        setFormData(DEFAULT_PAGE_DATA.notices)
-        setConfirmDialog(null)
-      },
+    requestReset({
+      title: 'Clear Notices & Events',
+      message: 'Clear all notices and calendar events stored in the database? Unsaved changes will be lost.',
+      confirmLabel: 'Clear Page',
+      successText: 'Notices & Events cleared.',
     })
   }
 
@@ -188,20 +186,16 @@ export default function EditNoticesPage() {
 
           <button
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
+            <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
           </button>
         </div>
       </div>
 
-      {saveSuccess && (
-        <div className="p-3.5 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-800 text-xs font-medium flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 text-zinc-700 shrink-0" />
-          <span>Notices &amp; Events updated successfully.</span>
-        </div>
-      )}
+      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-zinc-200 pb-2">

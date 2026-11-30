@@ -1,39 +1,39 @@
-import { useState } from 'react'
 import {
   Info,
   Target,
-  CheckCircle2,
   Plus,
   Trash2,
   Save,
   RotateCcw,
   ExternalLink,
 } from 'lucide-react'
-import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditAboutPage() {
-  const { cms, updatePage, resetPage } = useCMS()
-  const [formData, setFormData] = useState(cms.about || {})
-  const [saveSuccess, setSaveSuccess] = useState(false)
-  const [confirmDialog, setConfirmDialog] = useState(null)
+  const {
+    formData,
+    setFormData,
+    isSaving,
+    saveMessage,
+    saveError,
+    saveContent,
+    requestReset,
+    confirmDialog,
+    setConfirmDialog,
+  } = useCMSEditor('about')
 
-  const handleSave = () => {
-    updatePage('about', formData)
-    setSaveSuccess(true)
-    setTimeout(() => setSaveSuccess(false), 3000)
+  const handleSave = async () => {
+    await saveContent(formData, 'About Page updated successfully.')
   }
 
   const handleReset = () => {
-    setConfirmDialog({
-      title: 'Reset About Page',
-      message: 'Reset About Page content to defaults? Unsaved changes will be lost.',
-      confirmLabel: 'Reset Page',
-      onConfirm: () => {
-        resetPage('about')
-        setFormData(DEFAULT_PAGE_DATA.about)
-        setConfirmDialog(null)
-      },
+    requestReset({
+      title: 'Clear About Page',
+      message: 'Clear all About Page content stored for this page? Unsaved changes will be lost.',
+      confirmLabel: 'Clear Page',
+      successText: 'About Page content cleared.',
     })
   }
 
@@ -110,20 +110,16 @@ export default function EditAboutPage() {
 
           <button
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
+            <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
           </button>
         </div>
       </div>
 
-      {saveSuccess && (
-        <div className="p-3.5 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-800 text-xs font-medium flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 text-zinc-700 shrink-0" />
-          <span>About Page updated successfully.</span>
-        </div>
-      )}
+      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Section 1: Page Header & Intro */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
@@ -276,38 +272,44 @@ export default function EditAboutPage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {(formData.coreValues || []).map((val, i) => (
-            <div key={val.id || i} className="bg-white p-5 rounded-2xl border border-zinc-200 space-y-3 relative">
-              <button
-                onClick={() => deleteValue(i)}
-                className="absolute top-4 right-4 text-zinc-400 hover:text-red-500 cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+        {(formData.coreValues || []).length === 0 ? (
+          <div className="bg-white rounded-2xl border border-dashed border-zinc-200 p-8 text-center text-xs text-zinc-500">
+            No core values added yet. Click &ldquo;Add Core Value&rdquo; above to publish institutional principles.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {(formData.coreValues || []).map((val, i) => (
+              <div key={val.id || i} className="bg-white p-5 rounded-2xl border border-zinc-200 space-y-3 relative">
+                <button
+                  onClick={() => deleteValue(i)}
+                  className="absolute top-4 right-4 text-zinc-400 hover:text-red-500 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
 
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1">Value Title</label>
-                <input
-                  type="text"
-                  value={val.title}
-                  onChange={(e) => handleValueChange(i, 'title', e.target.value)}
-                  className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-bold"
-                />
-              </div>
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1">Value Title</label>
+                  <input
+                    type="text"
+                    value={val.title}
+                    onChange={(e) => handleValueChange(i, 'title', e.target.value)}
+                    className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-bold"
+                  />
+                </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1">Description</label>
-                <textarea
-                  rows={2}
-                  value={val.desc}
-                  onChange={(e) => handleValueChange(i, 'desc', e.target.value)}
-                  className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs text-zinc-600"
-                />
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1">Description</label>
+                  <textarea
+                    rows={2}
+                    value={val.desc}
+                    onChange={(e) => handleValueChange(i, 'desc', e.target.value)}
+                    className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs text-zinc-600"
+                  />
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <ConfirmModal

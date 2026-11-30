@@ -1,48 +1,49 @@
-import { useState } from 'react'
 import {
   Megaphone,
   Save,
   RotateCcw,
   ExternalLink,
-  CheckCircle2,
   Eye,
   EyeOff,
   Calendar,
   Image as ImageIcon,
 } from 'lucide-react'
-import { useCMS, DEFAULT_PAGE_DATA } from '../../context/CMSContext'
+import { useCMSEditor } from '../../hooks/useCMSEditor'
+import SaveStatusBanner from '../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 import { VisitorPopupCard } from '../../components/common/VisitorPopup'
 
 export default function ManagePopupPage() {
-  const { cms, updatePage, resetPage } = useCMS()
-  const [formData, setFormData] = useState(cms.popup || DEFAULT_PAGE_DATA.popup)
-  const [saveMessage, setSaveMessage] = useState('')
-  const [confirmDialog, setConfirmDialog] = useState(null)
+  const {
+    cms,
+    formData,
+    setFormData,
+    isSaving,
+    saveMessage,
+    saveError,
+    saveContent,
+    requestReset,
+    confirmDialog,
+    setConfirmDialog,
+  } = useCMSEditor('popup')
 
   const calendarEvents = cms.notices?.events || []
-
-  const flashSuccess = (msg) => {
-    setSaveMessage(msg)
-    setTimeout(() => setSaveMessage(''), 3200)
-  }
 
   const updateField = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e?.preventDefault()
-    updatePage('popup', formData)
-    flashSuccess('Visitor popup settings and event content saved successfully.')
+    await saveContent(formData, 'Visitor popup settings and event content saved successfully.')
   }
 
-  const handleToggleEnabled = () => {
+  const handleToggleEnabled = async () => {
     const nextEnabled = !formData.enabled
     const next = { ...formData, enabled: nextEnabled }
-    setFormData((prev) => ({ ...prev, enabled: !prev.enabled }))
-    updatePage('popup', next)
-    flashSuccess(
+    setFormData(next)
+    await saveContent(
+      next,
       nextEnabled
         ? 'Visitor popup enabled. Visitors will see it when visiting the site.'
         : 'Visitor popup disabled. It is now hidden from visitors.'
@@ -50,16 +51,11 @@ export default function ManagePopupPage() {
   }
 
   const handleReset = () => {
-    setConfirmDialog({
-      title: 'Reset Visitor Popup',
-      message: 'Reset the visitor popup content and visibility to the default event template?',
-      confirmLabel: 'Reset Popup',
-      onConfirm: () => {
-        resetPage('popup')
-        setFormData(DEFAULT_PAGE_DATA.popup)
-        setConfirmDialog(null)
-        flashSuccess('Visitor popup reset to default event template.')
-      },
+    requestReset({
+      title: 'Clear Visitor Popup',
+      message: 'Clear all visitor popup content and disable it on the public website?',
+      confirmLabel: 'Clear Popup',
+      successText: 'Visitor popup cleared and disabled.',
     })
   }
 
@@ -118,20 +114,16 @@ export default function ManagePopupPage() {
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
+            <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
           </button>
         </div>
       </div>
 
-      {saveMessage && (
-        <div className="p-3.5 rounded-xl bg-zinc-100 border border-zinc-300 text-zinc-800 text-xs font-medium flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 text-zinc-700 shrink-0" />
-          <span>{saveMessage}</span>
-        </div>
-      )}
+      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Visibility & Display Controls */}
       <div className="bg-white p-5 sm:p-6 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -20,7 +20,7 @@ export default function AdminDashboardPage() {
 
   const applications = cms.admissions?.applications || []
   const isAdmissionsOpen = cms.admissions?.header?.isOpen ?? true
-  const admissionSession = cms.admissions?.header?.session || '2026/2027'
+  const admissionSession = cms.admissions?.header?.session || ''
 
   const inquiries = cms.contact?.inquiries || []
   const notices = cms.notices?.items || []
@@ -194,7 +194,9 @@ export default function AdminDashboardPage() {
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <div className="px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs">
-            <div className="text-[10px] font-mono uppercase text-zinc-500">Admissions ({admissionSession})</div>
+            <div className="text-[10px] font-mono uppercase text-zinc-500">
+              Admissions{admissionSession ? ` (${admissionSession})` : ''}
+            </div>
             <div className="font-semibold text-white flex items-center gap-1.5 mt-0.5">
               <span
                 className={`w-1.5 h-1.5 rounded-full ${

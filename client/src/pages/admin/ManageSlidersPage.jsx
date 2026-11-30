@@ -55,7 +55,7 @@ export default function ManageSlidersPage() {
       {
         id: String(Date.now()),
         ...form,
-        imageUrl: form.imageUrl || '/images/campus-hero.jpg',
+        imageUrl: form.imageUrl || '',
         isActive: true,
       },
     ])

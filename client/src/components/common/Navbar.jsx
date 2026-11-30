@@ -35,6 +35,17 @@ export default function Navbar() {
 
   const academicPrograms = cms.academics?.programs || []
   const navItems = STATIC_NAV_LINKS
+  const settings = cms.settings || {}
+  const contactInfo = cms.contact?.info || {}
+  const admissionsHeader = cms.admissions?.header || {}
+
+  const topAddress = contactInfo.address || settings.address || ''
+  const topPhone = contactInfo.phone || settings.phone || ''
+  const topHours = contactInfo.hours || settings.openingHours || ''
+  const showAdmissionsBadge =
+    admissionsHeader.isOpen !== false &&
+    Boolean(admissionsHeader.session || admissionsHeader.title)
+  const brandName = settings.name || COLLEGE_INFO.shortName
 
   useEffect(() => {
     setIsOpen(false)
@@ -122,42 +133,58 @@ export default function Navbar() {
       }`}
     >
       {/* Top Scholarly Information Ribbon */}
-      <div className="bg-[#091326] text-[#E5DCC9]/85 text-[11px] py-2 px-4 border-b border-[#AD8944]/25">
-        <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
-          <div className="flex items-center gap-4 sm:gap-5">
-            <span className="flex items-center gap-1.5 tracking-wide">
-              <MapPin className="w-3 h-3 text-[#C8A45D]" />
-              <span>{COLLEGE_INFO.address}</span>
-            </span>
-            <span className="hidden sm:inline text-[#FBF9F4]/20">|</span>
-            <a
-              href="tel:015434319"
-              className="flex items-center gap-1.5 hover:text-[#FBF9F4] transition-colors font-mono text-[11px]"
-            >
-              <PhoneCall className="w-3 h-3 text-[#C8A45D]" />
-              <span>{COLLEGE_INFO.phone}</span>
-            </a>
-            <span className="hidden lg:inline text-[#FBF9F4]/20">|</span>
-            <span className="hidden lg:flex items-center gap-1.5 text-[#E5DCC9]/70">
-              <Clock className="w-3 h-3 text-[#C8A45D]" />
-              <span>Sun–Fri · {COLLEGE_INFO.openingHours}</span>
-            </span>
-          </div>
+      {(topAddress || topPhone || topHours || settings.accreditation || showAdmissionsBadge) && (
+        <div className="bg-[#091326] text-[#E5DCC9]/85 text-[11px] py-2 px-4 border-b border-[#AD8944]/25">
+          <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div className="flex items-center gap-4 sm:gap-5">
+              {topAddress && (
+                <span className="flex items-center gap-1.5 tracking-wide">
+                  <MapPin className="w-3 h-3 text-[#C8A45D]" />
+                  <span>{topAddress}</span>
+                </span>
+              )}
+              {topAddress && topPhone && <span className="hidden sm:inline text-[#FBF9F4]/20">|</span>}
+              {topPhone && (
+                <a
+                  href={`tel:${topPhone.replace(/[^0-9+]/g, '')}`}
+                  className="flex items-center gap-1.5 hover:text-[#FBF9F4] transition-colors font-mono text-[11px]"
+                >
+                  <PhoneCall className="w-3 h-3 text-[#C8A45D]" />
+                  <span>{topPhone}</span>
+                </a>
+              )}
+              {(topAddress || topPhone) && topHours && (
+                <span className="hidden lg:inline text-[#FBF9F4]/20">|</span>
+              )}
+              {topHours && (
+                <span className="hidden lg:flex items-center gap-1.5 text-[#E5DCC9]/70">
+                  <Clock className="w-3 h-3 text-[#C8A45D]" />
+                  <span>{topHours}</span>
+                </span>
+              )}
+            </div>
 
-          <div className="flex items-center gap-4">
-            <span className="hidden md:inline text-[10px] uppercase tracking-[0.18em] text-[#C8A45D]">
-              Est. {COLLEGE_INFO.establishedBS} · NEB Affiliated
-            </span>
-            <Link
-              to="/admissions"
-              className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FBF9F4] hover:text-[#C8A45D] transition-colors"
-            >
-              <span className="w-1.5 h-1.5 bg-[#23614B] ring-2 ring-[#23614B]/40"></span>
-              <span>Admissions Open 2026/27</span>
-            </Link>
+            <div className="flex items-center gap-4">
+              {settings.accreditation && (
+                <span className="hidden md:inline text-[10px] uppercase tracking-[0.18em] text-[#C8A45D]">
+                  {settings.accreditation}
+                </span>
+              )}
+              {showAdmissionsBadge && (
+                <Link
+                  to="/admissions"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FBF9F4] hover:text-[#C8A45D] transition-colors"
+                >
+                  <span className="w-1.5 h-1.5 bg-[#23614B] ring-2 ring-[#23614B]/40"></span>
+                  <span>
+                    Admissions Open{admissionsHeader.session ? ` ${admissionsHeader.session}` : ''}
+                  </span>
+                </Link>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Main Masthead Navigation */}
       <nav
@@ -171,16 +198,18 @@ export default function Navbar() {
             <Link to="/" className="flex items-center gap-3.5 group shrink-0">
               <img
                 src="/bfc.png"
-                alt="Bright Future College Crest"
+                alt={`${brandName} Crest`}
                 className="w-12 h-12 object-contain shrink-0 transition-transform duration-500 group-hover:scale-[1.03]"
               />
               <div className="border-l border-[#0F1E36]/15 pl-3.5">
                 <span className="block font-editorial text-xl sm:text-[1.4rem] font-semibold tracking-[-0.01em] text-[#091326] leading-none">
-                  {COLLEGE_INFO.shortName}
+                  {brandName}
                 </span>
-                <span className="block text-[10px] font-semibold text-[#64748B] uppercase tracking-[0.2em] mt-1">
-                  School &amp; College · Lalitpur
-                </span>
+                {topAddress && (
+                  <span className="block text-[10px] font-semibold text-[#64748B] uppercase tracking-[0.2em] mt-1">
+                    {topAddress}
+                  </span>
+                )}
               </div>
             </Link>
 
@@ -239,71 +268,77 @@ export default function Navbar() {
                             </div>
 
                             <div className="divide-y divide-[#0F1E36]/8">
-                              {academicPrograms.map((prog, pIdx) => {
-                                const progKey = prog.id || getProgramSlug(prog) || String(pIdx)
-                                const subNavs = getProgramSubNavs(prog)
-                                const hasSubNavs = subNavs.length > 0
-                                const isSubOpen = hoveredAcademicId === progKey
+                              {academicPrograms.length === 0 ? (
+                                <div className="px-3 py-3 text-xs text-[#64748B]">
+                                  No academic pathways published yet.
+                                </div>
+                              ) : (
+                                academicPrograms.map((prog, pIdx) => {
+                                  const progKey = prog.id || getProgramSlug(prog) || String(pIdx)
+                                  const subNavs = getProgramSubNavs(prog)
+                                  const hasSubNavs = subNavs.length > 0
+                                  const isSubOpen = hoveredAcademicId === progKey
 
-                                return (
-                                  <div
-                                    key={progKey}
-                                    className="relative"
-                                    onMouseEnter={() => setHoveredAcademicId(progKey)}
-                                  >
-                                    <Link
-                                      to={getProgramPath(prog)}
-                                      onFocus={() => setHoveredAcademicId(progKey)}
-                                      className={`flex items-center justify-between gap-3 px-3 py-2.5 border-l-2 transition-all text-[#0F1E36] ${
-                                        isSubOpen
-                                          ? 'bg-[#F3EDE0] border-[#AD8944]'
-                                          : 'border-transparent hover:bg-[#F3EDE0] hover:border-[#AD8944]'
-                                      }`}
+                                  return (
+                                    <div
+                                      key={progKey}
+                                      className="relative"
+                                      onMouseEnter={() => setHoveredAcademicId(progKey)}
                                     >
-                                      <div className="min-w-0">
-                                        <div className="text-xs font-semibold tracking-tight truncate">
-                                          {prog.level}
-                                        </div>
-                                        {prog.subtitle && (
-                                          <div className="text-[11px] text-[#64748B] mt-0.5 truncate">
-                                            {prog.subtitle}
+                                      <Link
+                                        to={getProgramPath(prog)}
+                                        onFocus={() => setHoveredAcademicId(progKey)}
+                                        className={`flex items-center justify-between gap-3 px-3 py-2.5 border-l-2 transition-all text-[#0F1E36] ${
+                                          isSubOpen
+                                            ? 'bg-[#F3EDE0] border-[#AD8944]'
+                                            : 'border-transparent hover:bg-[#F3EDE0] hover:border-[#AD8944]'
+                                        }`}
+                                      >
+                                        <div className="min-w-0">
+                                          <div className="text-xs font-semibold tracking-tight truncate">
+                                            {prog.level}
                                           </div>
+                                          {prog.subtitle && (
+                                            <div className="text-[11px] text-[#64748B] mt-0.5 truncate">
+                                              {prog.subtitle}
+                                            </div>
+                                          )}
+                                        </div>
+                                        {hasSubNavs && (
+                                          <ChevronRight className="w-3.5 h-3.5 text-[#8D6E32] shrink-0" />
                                         )}
-                                      </div>
-                                      {hasSubNavs && (
-                                        <ChevronRight className="w-3.5 h-3.5 text-[#8D6E32] shrink-0" />
-                                      )}
-                                    </Link>
+                                      </Link>
 
-                                    {/* Nested Sub-Nav Flyout — ONLY visible when admin added Syllabus / Notes / Course Detail */}
-                                    {hasSubNavs && isSubOpen && (
-                                      <div className="absolute left-full top-0 pl-1.5 w-60 z-50">
-                                        <div className="bg-[#FBF9F4] border border-[#0F1E36]/18 shadow-[0_20px_45px_-20px_rgba(9,19,38,0.28)] p-2">
-                                          <div className="px-3 py-1.5 border-b border-[#0F1E36]/10 mb-1">
-                                            <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#1B4B3A] block truncate">
-                                              {prog.level}
-                                            </span>
-                                          </div>
-                                          <div className="divide-y divide-[#0F1E36]/8">
-                                            {subNavs.map((sub) => {
-                                              const sSlug = slugifyText(sub.slug || sub.type)
-                                              return (
-                                                <Link
-                                                  key={sub.id || sSlug}
-                                                  to={getProgramPath(prog, sSlug)}
-                                                  className="block px-3 py-2 text-xs font-medium text-[#0F1E36] hover:bg-[#F3EDE0] border-l-2 border-transparent hover:border-[#AD8944] transition-all"
-                                                >
-                                                  {sub.label}
-                                                </Link>
-                                              )
-                                            })}
+                                      {/* Nested Sub-Nav Flyout — ONLY visible when admin added Syllabus / Notes / Course Detail */}
+                                      {hasSubNavs && isSubOpen && (
+                                        <div className="absolute left-full top-0 pl-1.5 w-60 z-50">
+                                          <div className="bg-[#FBF9F4] border border-[#0F1E36]/18 shadow-[0_20px_45px_-20px_rgba(9,19,38,0.28)] p-2">
+                                            <div className="px-3 py-1.5 border-b border-[#0F1E36]/10 mb-1">
+                                              <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#1B4B3A] block truncate">
+                                                {prog.level}
+                                              </span>
+                                            </div>
+                                            <div className="divide-y divide-[#0F1E36]/8">
+                                              {subNavs.map((sub) => {
+                                                const sSlug = slugifyText(sub.slug || sub.type)
+                                                return (
+                                                  <Link
+                                                    key={sub.id || sSlug}
+                                                    to={getProgramPath(prog, sSlug)}
+                                                    className="block px-3 py-2 text-xs font-medium text-[#0F1E36] hover:bg-[#F3EDE0] border-l-2 border-transparent hover:border-[#AD8944] transition-all"
+                                                  >
+                                                    {sub.label}
+                                                  </Link>
+                                                )
+                                              })}
+                                            </div>
                                           </div>
                                         </div>
-                                      </div>
-                                    )}
-                                  </div>
-                                )
-                              })}
+                                      )}
+                                    </div>
+                                  )
+                                })
+                              )}
                             </div>
                           </div>
                         </div>

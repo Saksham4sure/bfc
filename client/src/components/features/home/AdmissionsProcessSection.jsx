@@ -1,29 +1,28 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, PhoneCall, Clock, MapPin } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
-import { COLLEGE_INFO } from '../../../utils/constants'
 import Reveal from '../../common/Reveal'
 
 const ADMISSION_STAGES = [
   {
     numeral: 'I',
     title: 'Online or Campus Application',
-    desc: 'Complete the digital admission application or obtain forms directly from our Satdobato admissions counter with recent academic transcripts.',
+    desc: 'Complete the digital admission application or submit forms directly at our admissions counter with recent academic transcripts.',
   },
   {
     numeral: 'II',
     title: 'Entrance Assessment',
-    desc: 'Applicants for Grade XI Science, Management, and Humanities & Law sit for a stream-specific conceptual readiness assessment.',
+    desc: 'Applicants sit for a stream-specific conceptual readiness assessment.',
   },
   {
     numeral: 'III',
     title: 'Academic Counseling & Interview',
-    desc: 'Meet with department coordinators alongside parents or guardians to confirm subject combinations, schedules, and scholarship eligibility.',
+    desc: 'Meet with department coordinators alongside parents or guardians to confirm subject combinations and scholarship eligibility.',
   },
   {
     numeral: 'IV',
     title: 'Verification & Enrollment',
-    desc: 'Finalize registration, submit verified SEE/previous school documentation, and receive orientation schedules prior to session opening.',
+    desc: 'Finalize registration, submit verified academic documentation, and receive orientation schedules prior to session opening.',
   },
 ]
 
@@ -31,13 +30,19 @@ export default function AdmissionsProcessSection() {
   const { cms } = useCMS()
   const admissions = cms.admissions || {}
   const header = admissions.header || {}
-  const programs = admissions.programs || [
-    'School Level (Grades 1-10)',
-    '+2 Science',
-    '+2 Management',
-    '+2 Humanities & Law',
-  ]
+  const academicTracks = (cms.academics?.programs || []).map((p) => p.level).filter(Boolean)
+  const programs = (admissions.programs?.length ? admissions.programs : academicTracks) || []
+  const contactInfo = cms.contact?.info || {}
+  const settings = cms.settings || {}
+
+  const address = contactInfo.address || settings.address || ''
+  const hours = contactInfo.hours || settings.openingHours || ''
+  const phone = contactInfo.phone || settings.phone || ''
   const isOpen = header.isOpen !== false
+
+  if (!header.title && !header.description && !header.badge && programs.length === 0) {
+    return null
+  }
 
   return (
     <section className="py-20 sm:py-28 bg-[#F3EDE0]/80 border-b border-[#0F1E36]/12">
@@ -48,18 +53,23 @@ export default function AdmissionsProcessSection() {
             <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.2em] text-[#8D6E32]">
               <span>06</span>
               <span className="w-8 h-px bg-[#AD8944]"></span>
-              <span>{header.badge || `Admissions ${header.session || '2026/2027'}`}</span>
+              <span>{header.badge || 'Admissions'}</span>
             </div>
 
             <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.85rem] font-medium text-[#091326] tracking-[-0.015em] leading-[1.1]">
-              A Thoughtful &amp; Transparent Path to{' '}
-              <span className="italic font-normal text-[#1B4B3A]">Enrollment</span>
+              {header.title || (
+                <>
+                  A Thoughtful &amp; Transparent Path to{' '}
+                  <span className="italic font-normal text-[#1B4B3A]">Enrollment</span>
+                </>
+              )}
             </h2>
 
-            <p className="text-sm sm:text-[0.98rem] text-[#334155] leading-[1.75]">
-              {header.description ||
-                'Applications are welcomed across foundational School grades and NEB +2 streams. Our counseling desk assists families through stream selection and entrance preparation.'}
-            </p>
+            {header.description && (
+              <p className="text-sm sm:text-[0.98rem] text-[#334155] leading-[1.75]">
+                {header.description}
+              </p>
+            )}
 
             {/* Open Intake Indicator */}
             <div className="inline-flex items-center gap-2.5 px-3.5 py-2 border border-[#1B4B3A]/30 bg-[#E5EFEA]/70 text-[#133529] text-xs font-medium">
@@ -68,43 +78,53 @@ export default function AdmissionsProcessSection() {
               ></span>
               <span>
                 {isOpen
-                  ? `Applications Open · Session ${header.session || '2026/2027'}`
+                  ? `Applications Open${header.session ? ` · Session ${header.session}` : ''}`
                   : 'Admissions Currently Closed — Contact Counseling Desk'}
               </span>
             </div>
 
             {/* Eligible Streams List */}
-            <div className="border-t border-[#0F1E36]/15 pt-5 space-y-2.5">
-              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#64748B]">
-                Open Academic Tracks
+            {programs.length > 0 && (
+              <div className="border-t border-[#0F1E36]/15 pt-5 space-y-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#64748B]">
+                  Open Academic Tracks
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {programs.map((prog) => (
+                    <span
+                      key={prog}
+                      className="px-3 py-1 bg-[#FBF9F4] border border-[#0F1E36]/15 text-xs font-medium text-[#091326]"
+                    >
+                      {prog}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {programs.map((prog) => (
-                  <span
-                    key={prog}
-                    className="px-3 py-1 bg-[#FBF9F4] border border-[#0F1E36]/15 text-xs font-medium text-[#091326]"
-                  >
-                    {prog}
-                  </span>
-                ))}
-              </div>
-            </div>
+            )}
 
             {/* Direct Counseling Contact */}
-            <div className="bg-[#FBF9F4] border border-[#0F1E36]/15 p-5 space-y-3 text-xs">
-              <div className="flex items-center gap-2.5 text-[#091326] font-semibold">
-                <MapPin className="w-4 h-4 text-[#AD8944]" />
-                <span>{COLLEGE_INFO.address}</span>
+            {(address || hours || phone) && (
+              <div className="bg-[#FBF9F4] border border-[#0F1E36]/15 p-5 space-y-3 text-xs">
+                {address && (
+                  <div className="flex items-center gap-2.5 text-[#091326] font-semibold">
+                    <MapPin className="w-4 h-4 text-[#AD8944]" />
+                    <span>{address}</span>
+                  </div>
+                )}
+                {hours && (
+                  <div className="flex items-center gap-2.5 text-[#334155]">
+                    <Clock className="w-4 h-4 text-[#AD8944]" />
+                    <span>{hours}</span>
+                  </div>
+                )}
+                {phone && (
+                  <div className="flex items-center gap-2.5 text-[#334155] font-mono">
+                    <PhoneCall className="w-4 h-4 text-[#AD8944]" />
+                    <span>{phone}</span>
+                  </div>
+                )}
               </div>
-              <div className="flex items-center gap-2.5 text-[#334155]">
-                <Clock className="w-4 h-4 text-[#AD8944]" />
-                <span>Sunday – Friday · {COLLEGE_INFO.openingHours}</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-[#334155] font-mono">
-                <PhoneCall className="w-4 h-4 text-[#AD8944]" />
-                <span>{COLLEGE_INFO.phone}</span>
-              </div>
-            </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link

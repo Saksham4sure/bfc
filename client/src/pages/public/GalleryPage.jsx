@@ -6,6 +6,7 @@ export default function GalleryPage() {
   const gallery = cms.gallery || {}
   const header = gallery.header || {}
   const galleryItems = gallery.items || []
+  const address = cms.contact?.info?.address || cms.settings?.address || ''
 
   const [activeCategory, setActiveCategory] = useState('All')
 
@@ -23,8 +24,12 @@ export default function GalleryPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C8A45D]">
             <span>{header.badge || 'Campus Documentary Archive'}</span>
-            <span className="w-8 h-px bg-[#C8A45D]/70"></span>
-            <span>Satdobato, Lalitpur</span>
+            {address && (
+              <>
+                <span className="w-8 h-px bg-[#C8A45D]/70"></span>
+                <span>{address}</span>
+              </>
+            )}
           </div>
           <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.75rem] font-medium text-[#FBF9F4] tracking-[-0.015em] leading-[1.06] max-w-3xl">
             {header.title || 'Campus Life & Learning Spaces'}

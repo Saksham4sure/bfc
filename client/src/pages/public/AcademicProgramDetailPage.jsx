@@ -13,7 +13,6 @@ import {
   NotebookPen,
 } from 'lucide-react'
 import { useCMS } from '../../context/CMSContext'
-import { COLLEGE_INFO } from '../../utils/constants'
 import {
   findProgramBySlug,
   getProgramPath,
@@ -27,6 +26,11 @@ export default function AcademicProgramDetailPage() {
   const { slug, subSlug } = useParams()
   const { cms } = useCMS()
   const programs = cms.academics?.programs || []
+  const contactInfo = cms.contact?.info || {}
+  const settings = cms.settings || {}
+  const deskAddress = contactInfo.address || settings.address || ''
+  const deskHours = contactInfo.hours || settings.openingHours || ''
+  const deskPhone = contactInfo.phone || settings.phone || ''
 
   const programIndex = programs.findIndex(
     (p) => getProgramSlug(p) === slugifyText(slug) || p.id === slug
@@ -209,6 +213,9 @@ export default function AcademicProgramDetailPage() {
               programSlug={programSlug}
               coverImage={coverImage}
               subNavs={subNavs}
+              deskAddress={deskAddress}
+              deskHours={deskHours}
+              deskPhone={deskPhone}
             />
           )}
         </div>
@@ -270,7 +277,15 @@ export default function AcademicProgramDetailPage() {
   )
 }
 
-function OverviewContentView({ program, programSlug, coverImage, subNavs }) {
+function OverviewContentView({
+  program,
+  programSlug,
+  coverImage,
+  subNavs,
+  deskAddress,
+  deskHours,
+  deskPhone,
+}) {
   return (
     <div className="space-y-16">
       <Reveal immediate>
@@ -297,7 +312,7 @@ function OverviewContentView({ program, programSlug, coverImage, subNavs }) {
               </div>
               <figcaption className="flex justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-[#64748B]">
                 <span>{program.level}</span>
-                <span>{COLLEGE_INFO.address}</span>
+                {deskAddress && <span>{deskAddress}</span>}
               </figcaption>
             </figure>
           </div>
@@ -339,10 +354,12 @@ function OverviewContentView({ program, programSlug, coverImage, subNavs }) {
                 <div className="font-mono uppercase tracking-[0.15em] text-[#8D6E32] text-[10px]">
                   Counseling &amp; Admissions
                 </div>
-                <div className="font-semibold text-[#091326]">
-                  Sun–Fri · {COLLEGE_INFO.openingHours}
-                </div>
-                <div className="font-mono text-[#475569]">{COLLEGE_INFO.phone}</div>
+                {deskHours && (
+                  <div className="font-semibold text-[#091326]">{deskHours}</div>
+                )}
+                {deskPhone && (
+                  <div className="font-mono text-[#475569]">{deskPhone}</div>
+                )}
               </div>
               <Link
                 to="/admissions"

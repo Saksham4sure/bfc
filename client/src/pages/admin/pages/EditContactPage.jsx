@@ -1,41 +1,40 @@
-import { useState } from 'react'
 import {
-  Phone,
-  Mail,
   MapPin,
-  Clock,
   Save,
   RotateCcw,
   ExternalLink,
-  CheckCircle2,
   Inbox,
-  Check,
 } from 'lucide-react'
-import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import { useCMS } from '../../../context/CMSContext'
+import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditContactPage() {
-  const { cms, updatePage, resetPage } = useCMS()
-  const [formData, setFormData] = useState(cms.contact || {})
-  const [saveSuccess, setSaveSuccess] = useState(false)
-  const [confirmDialog, setConfirmDialog] = useState(null)
+  const { toggleInquiryReadStatus } = useCMS()
+  const {
+    formData,
+    setFormData,
+    isSaving,
+    saveMessage,
+    saveError,
+    setSaveError,
+    saveContent,
+    requestReset,
+    confirmDialog,
+    setConfirmDialog,
+  } = useCMSEditor('contact')
 
-  const handleSave = () => {
-    updatePage('contact', formData)
-    setSaveSuccess(true)
-    setTimeout(() => setSaveSuccess(false), 3000)
+  const handleSave = async () => {
+    await saveContent(formData, 'Contact info updated successfully.')
   }
 
   const handleReset = () => {
-    setConfirmDialog({
-      title: 'Reset Contact Page',
-      message: 'Reset Contact Page content to defaults? Unsaved changes will be lost.',
-      confirmLabel: 'Reset Page',
-      onConfirm: () => {
-        resetPage('contact')
-        setFormData(DEFAULT_PAGE_DATA.contact)
-        setConfirmDialog(null)
-      },
+    requestReset({
+      title: 'Clear Contact Page',
+      message: 'Clear Contact Page settings stored in the database? Unsaved changes will be lost.',
+      confirmLabel: 'Clear Page',
+      successText: 'Contact info cleared.',
     })
   }
 
@@ -46,11 +45,18 @@ export default function EditContactPage() {
     })
   }
 
-  const toggleInquiryRead = (id) => {
-    const updated = (formData.inquiries || []).map((inq) =>
-      inq.id === id ? { ...inq, isRead: !inq.isRead } : inq
-    )
-    setFormData({ ...formData, inquiries: updated })
+  const toggleInquiryRead = async (id) => {
+    try {
+      await toggleInquiryReadStatus(id)
+      setFormData((prev) => ({
+        ...prev,
+        inquiries: (prev.inquiries || []).map((inq) =>
+          inq.id === id ? { ...inq, isRead: true } : inq
+        ),
+      }))
+    } catch (err) {
+      setSaveError(err?.message || 'Failed to update inquiry status.')
+    }
   }
 
   const inquiries = formData.inquiries || []
@@ -93,20 +99,16 @@ export default function EditContactPage() {
 
           <button
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
+            <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
           </button>
         </div>
       </div>
 
-      {saveSuccess && (
-        <div className="p-3.5 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-800 text-xs font-medium flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 text-zinc-700 shrink-0" />
-          <span>Contact info updated successfully.</span>
-        </div>
-      )}
+      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Campus Info Configuration */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
@@ -187,12 +189,18 @@ export default function EditContactPage() {
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => toggleInquiryRead(inq.id)}
-                    className="px-2.5 py-1 rounded-md text-xs font-medium border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 cursor-pointer self-start sm:self-auto"
-                  >
-                    {inq.isRead ? 'Mark as Unread' : 'Mark as Read'}
-                  </button>
+                  {!inq.isRead ? (
+                    <button
+                      onClick={() => toggleInquiryRead(inq.id)}
+                      className="px-2.5 py-1 rounded-md text-xs font-medium border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 cursor-pointer self-start sm:self-auto"
+                    >
+                      Mark as Read
+                    </button>
+                  ) : (
+                    <span className="px-2.5 py-1 rounded-md text-xs font-medium border border-zinc-200 bg-zinc-50 text-zinc-500 self-start sm:self-auto">
+                      Read
+                    </span>
+                  )}
                 </div>
 
                 <p className="mt-2 text-xs text-zinc-600 leading-relaxed">{inq.message}</p>

@@ -21,7 +21,7 @@ export default function AcademicsPage() {
             <span>NEB Affiliated</span>
           </div>
           <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.75rem] font-medium text-[#FBF9F4] tracking-[-0.015em] leading-[1.06] max-w-4xl">
-            {header.title || 'Structured Study Across Four Core Streams'}
+            {header.title || 'Academic Programs'}
           </h1>
           {header.description && (
             <p className="text-sm sm:text-base text-[#E5DCC9]/80 leading-[1.75] max-w-2xl">
@@ -34,7 +34,12 @@ export default function AcademicsPage() {
       {/* Asymmetrical Alternating Program Monographs */}
       <section className="py-20 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
-          {programs.map((prog, idx) => {
+          {programs.length === 0 ? (
+            <div className="bg-[#F3EDE0]/60 border border-[#0F1E36]/15 p-12 text-center text-sm text-[#64748B]">
+              No academic programs have been published yet.
+            </div>
+          ) : (
+            programs.map((prog, idx) => {
             const isReversed = idx % 2 === 1
             const programPath = getProgramPath(prog)
             const subNavs = getProgramSubNavs(prog)
@@ -160,7 +165,8 @@ export default function AcademicsPage() {
                 </article>
               </Reveal>
             )
-          })}
+          })
+          )}
         </div>
       </section>
     </div>

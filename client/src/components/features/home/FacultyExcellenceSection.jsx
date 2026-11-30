@@ -42,57 +42,68 @@ export default function FacultyExcellenceSection() {
   const facultyHeader = facultyData.header || {}
   const facultyList = facultyData.items || []
 
+  const hasPillarsSection =
+    pillars.length > 0 || Boolean(aboutSection.title) || Boolean(aboutSection.description)
+
+  if (!hasPillarsSection && facultyList.length === 0) {
+    return null
+  }
+
   return (
     <section className="py-20 sm:py-28 bg-[#FBF9F4] border-b border-[#0F1E36]/12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
         {/* Part A: Academic Excellence Pillars (Asymmetrical Hairline Matrix) */}
-        <Reveal>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            <div className="lg:col-span-4 space-y-4">
-              <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.2em] text-[#8D6E32]">
-                <span>05</span>
-                <span className="w-8 h-px bg-[#AD8944]"></span>
-                <span>{aboutSection.badge || 'Academic Pillars'}</span>
+        {hasPillarsSection && (
+          <Reveal>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+              <div className="lg:col-span-4 space-y-4">
+                <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.2em] text-[#8D6E32]">
+                  <span>05</span>
+                  <span className="w-8 h-px bg-[#AD8944]"></span>
+                  <span>{aboutSection.badge || 'Academic Pillars'}</span>
+                </div>
+                {aboutSection.title && (
+                  <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#091326] tracking-[-0.015em] leading-[1.12]">
+                    {aboutSection.title}
+                  </h2>
+                )}
+                {aboutSection.description && (
+                  <p className="text-sm text-[#334155] leading-[1.75]">
+                    {aboutSection.description}
+                  </p>
+                )}
               </div>
-              <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#091326] tracking-[-0.015em] leading-[1.12]">
-                {aboutSection.title || 'Committed to Academic & Personal Growth'}
-              </h2>
-              {aboutSection.description && (
-                <p className="text-sm text-[#334155] leading-[1.75]">
-                  {aboutSection.description}
-                </p>
-              )}
-            </div>
 
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 border-t border-l border-[#0F1E36]/15">
-              {pillars.map((pillar, i) => {
-                const Icon = ICON_MAP[pillar.icon] || BookOpen
-                return (
-                  <div
-                    key={pillar.id || i}
-                    className="p-7 sm:p-8 border-r border-b border-[#0F1E36]/15 bg-[#FBF9F4] hover:bg-[#F3EDE0]/55 transition-colors space-y-4"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[11px] tracking-[0.18em] text-[#8D6E32]">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <Icon
-                        className="w-5 h-5 text-[#1B4B3A]"
-                        strokeWidth={1.35}
-                      />
+              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 border-t border-l border-[#0F1E36]/15">
+                {pillars.map((pillar, i) => {
+                  const Icon = ICON_MAP[pillar.icon] || BookOpen
+                  return (
+                    <div
+                      key={pillar.id || i}
+                      className="p-7 sm:p-8 border-r border-b border-[#0F1E36]/15 bg-[#FBF9F4] hover:bg-[#F3EDE0]/55 transition-colors space-y-4"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[11px] tracking-[0.18em] text-[#8D6E32]">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <Icon
+                          className="w-5 h-5 text-[#1B4B3A]"
+                          strokeWidth={1.35}
+                        />
+                      </div>
+                      <h3 className="font-editorial text-2xl font-medium text-[#091326]">
+                        {pillar.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+                        {pillar.desc}
+                      </p>
                     </div>
-                    <h3 className="font-editorial text-2xl font-medium text-[#091326]">
-                      {pillar.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
-                      {pillar.desc}
-                    </p>
-                  </div>
-                )
-              })}
+                  )
+                })}
+              </div>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+        )}
 
         {/* Part B: Faculty & Academic Leadership Portraits */}
         {facultyList.length > 0 && (

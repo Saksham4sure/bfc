@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Send, CheckCircle2, AlertCircle, PhoneCall, Clock, MapPin } from 'lucide-react'
 import { useCMS } from '../../context/CMSContext'
-import { COLLEGE_INFO } from '../../utils/constants'
 
 const STAGES = [
-  { step: '01', title: 'Application Submission', note: 'Submit digital form or visit Satdobato counter.' },
-  { step: '02', title: 'Entrance Assessment', note: 'Stream readiness test for Grade XI applicants.' },
-  { step: '03', title: 'Academic Counseling', note: 'Parent–student consultation with department chairs.' },
+  { step: '01', title: 'Application Submission', note: 'Submit digital form or visit the admissions desk.' },
+  { step: '02', title: 'Entrance Assessment', note: 'Stream readiness evaluation for incoming applicants.' },
+  { step: '03', title: 'Academic Counseling', note: 'Parent–student consultation with department coordinators.' },
   { step: '04', title: 'Document Verification', note: 'Complete enrollment & confirm session schedule.' },
 ]
 
@@ -14,28 +13,43 @@ export default function AdmissionsPage() {
   const { cms, submitAdmissionApplication } = useCMS()
   const admissions = cms.admissions || {}
   const header = admissions.header || {}
-  const programOptions = admissions.programs || [
-    'School Level (Grades 1-10)',
-    '+2 Science',
-    '+2 Management',
-    '+2 Humanities & Law',
-  ]
+  const academicTracks = (cms.academics?.programs || []).map((p) => p.level).filter(Boolean)
+  const programOptions =
+    (admissions.programs?.length ? admissions.programs : academicTracks) || []
+
+  const contactInfo = cms.contact?.info || {}
+  const settings = cms.settings || {}
+  const address = contactInfo.address || settings.address || ''
+  const openingHours = contactInfo.hours || settings.openingHours || ''
+  const phone = contactInfo.phone || settings.phone || ''
 
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
-    program: programOptions[0] || '+2 Science',
+    program: '',
     previousSchool: '',
     gpaScore: '',
     message: '',
   })
 
-  const handleSubmit = (e) => {
+  const selectedProgram = formData.program || programOptions[0] || ''
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    submitAdmissionApplication(formData)
-    setSubmitted(true)
+    setSubmitting(true)
+    setSubmitError('')
+    try {
+      await submitAdmissionApplication({ ...formData, program: selectedProgram })
+      setSubmitted(true)
+    } catch (err) {
+      setSubmitError(err?.message || 'Unable to submit application right now. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -44,9 +58,13 @@ export default function AdmissionsPage() {
       <section className="bg-[#091326] text-[#FBF9F4] py-20 sm:py-24 border-b border-[#AD8944]/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C8A45D]">
-            <span>{header.badge || 'Admissions 2026/2027'}</span>
-            <span className="w-8 h-px bg-[#C8A45D]/70"></span>
-            <span>Session {header.session || '2026/2027'}</span>
+            <span>{header.badge || 'Admissions'}</span>
+            {header.session && (
+              <>
+                <span className="w-8 h-px bg-[#C8A45D]/70"></span>
+                <span>Session {header.session}</span>
+              </>
+            )}
           </div>
           <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.75rem] font-medium text-[#FBF9F4] tracking-[-0.015em] leading-[1.06] max-w-3xl">
             {header.title || 'Online Admission Application'}
@@ -90,23 +108,31 @@ export default function AdmissionsPage() {
               </div>
             </div>
 
-            <div className="bg-[#F3EDE0] border border-[#0F1E36]/15 p-6 space-y-3.5 text-xs">
-              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#1B4B3A]">
-                Admissions Counseling Desk
+            {(address || openingHours || phone) && (
+              <div className="bg-[#F3EDE0] border border-[#0F1E36]/15 p-6 space-y-3.5 text-xs">
+                <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#1B4B3A]">
+                  Admissions Counseling Desk
+                </div>
+                {address && (
+                  <div className="flex items-center gap-2.5 text-[#091326] font-semibold">
+                    <MapPin className="w-4 h-4 text-[#AD8944]" />
+                    <span>{address}</span>
+                  </div>
+                )}
+                {openingHours && (
+                  <div className="flex items-center gap-2.5 text-[#334155]">
+                    <Clock className="w-4 h-4 text-[#AD8944]" />
+                    <span>{openingHours}</span>
+                  </div>
+                )}
+                {phone && (
+                  <div className="flex items-center gap-2.5 text-[#334155] font-mono">
+                    <PhoneCall className="w-4 h-4 text-[#AD8944]" />
+                    <span>{phone}</span>
+                  </div>
+                )}
               </div>
-              <div className="flex items-center gap-2.5 text-[#091326] font-semibold">
-                <MapPin className="w-4 h-4 text-[#AD8944]" />
-                <span>{COLLEGE_INFO.address}</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-[#334155]">
-                <Clock className="w-4 h-4 text-[#AD8944]" />
-                <span>Sunday – Friday · {COLLEGE_INFO.openingHours}</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-[#334155] font-mono">
-                <PhoneCall className="w-4 h-4 text-[#AD8944]" />
-                <span>{COLLEGE_INFO.phone}</span>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Right 7 Columns: Online Application Dossier Form */}
@@ -189,17 +215,29 @@ export default function AdmissionsPage() {
                     <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#334155] mb-1.5">
                       Target Academic Program *
                     </label>
-                    <select
-                      value={formData.program}
-                      onChange={(e) => setFormData({ ...formData, program: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-[2px] border border-[#0F1E36]/20 bg-[#FBF9F4] focus:outline-none focus:border-[#0F1E36] text-sm"
-                    >
-                      {programOptions.map((opt, i) => (
-                        <option key={i} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
+                    {programOptions.length > 0 ? (
+                      <select
+                        required
+                        value={selectedProgram}
+                        onChange={(e) => setFormData({ ...formData, program: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-[2px] border border-[#0F1E36]/20 bg-[#FBF9F4] focus:outline-none focus:border-[#0F1E36] text-sm"
+                      >
+                        {programOptions.map((opt, i) => (
+                          <option key={i} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        required
+                        value={formData.program}
+                        onChange={(e) => setFormData({ ...formData, program: e.target.value })}
+                        placeholder="Specify desired academic program"
+                        className="w-full px-3.5 py-2.5 rounded-[2px] border border-[#0F1E36]/20 bg-[#FBF9F4] focus:outline-none focus:border-[#0F1E36] text-sm"
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -244,14 +282,20 @@ export default function AdmissionsPage() {
                   />
                 </div>
 
+                {submitError && (
+                  <div className="p-3 border border-red-300 bg-red-50 text-red-800 text-xs">
+                    {submitError}
+                  </div>
+                )}
+
                 <div className="pt-2">
                   <button
                     type="submit"
-                    disabled={header.isOpen === false}
+                    disabled={header.isOpen === false || submitting}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-[2px] bg-[#0F1E36] hover:bg-[#1B4B3A] disabled:opacity-50 text-[#FBF9F4] text-xs font-semibold uppercase tracking-[0.15em] transition-colors cursor-pointer"
                   >
                     <Send className="w-4 h-4 text-[#C8A45D]" />
-                    <span>Submit Application</span>
+                    <span>{submitting ? 'Submitting...' : 'Submit Application'}</span>
                   </button>
                 </div>
               </form>

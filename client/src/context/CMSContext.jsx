@@ -1,212 +1,77 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import api from '../services/api'
-import { COLLEGE_INFO } from '../utils/constants'
+import { useAuth } from './AuthContext'
 
-// Initial defaults for all pages — grounded in Bright Future School / College (Satdobato, Lalitpur)
-export const DEFAULT_PAGE_DATA = {
+// Clean empty structure — all content managed in the Admin Panel is pulled from the database.
+export const EMPTY_PAGE_DATA = {
   home: {
     heroSliderTheme: 'editorial-broadsheet',
-    heroSlides: [
-      {
-        id: 's-1',
-        badge: 'Admissions Open · Session 2026/2027',
-        title: 'Where Quiet Rigor Meets Bold Ambition',
-        subtitle:
-          'Nurturing intellectual curiosity, personal integrity, and analytical depth from foundational schooling through +2 Science, Management, and Humanities & Law in Satdobato, Lalitpur.',
-        imageUrl: '/images/campus-hero.jpg',
-        buttonText: 'Explore Programs',
-        buttonLink: '/academics',
-        secondaryButtonText: 'Apply Now',
-        secondaryButtonLink: '/admissions',
-        isActive: true,
-      },
-    ],
+    heroSlides: [],
     stats: [],
     aboutSection: {
-      badge: `About ${COLLEGE_INFO.shortName}`,
-      title: 'Committed to Academic & Personal Growth',
-      description:
-        'We empower learners through disciplined pedagogy, structured laboratory practicals, and attentive personal mentorship.',
-      pillars: [
-        {
-          id: 'pil-1',
-          icon: 'BookOpen',
-          title: 'Structured Curriculum',
-          desc: 'Rigorous National Examination Board framework across Science, Management, Humanities & Law, and foundational Grades 1–10.',
-        },
-        {
-          id: 'pil-2',
-          icon: 'Users',
-          title: 'Dedicated Mentors',
-          desc: 'Experienced department educators providing close academic advising and steady individual guidance.',
-        },
-        {
-          id: 'pil-3',
-          icon: 'Award',
-          title: 'Science & Computing Labs',
-          desc: 'Equipped practical laboratories for hands-on inquiry in Physics, Chemistry, Biology, and Computing.',
-        },
-        {
-          id: 'pil-4',
-          icon: 'ShieldCheck',
-          title: 'Character & Civic Integrity',
-          desc: 'Cultivating intellectual honesty, mutual respect, civic responsibility, and thoughtful leadership.',
-        },
-      ],
+      badge: '',
+      title: '',
+      description: '',
+      pillars: [],
     },
     noticesSection: {
-      badge: 'Official Dispatch',
-      title: 'Notices & Academic Calendar',
-      viewAllText: 'View full bulletin & calendar',
+      badge: '',
+      title: '',
+      viewAllText: '',
       maxDisplay: 3,
     },
     ctaBanner: {
-      title: 'Admissions Open for Academic Session 2026/2027',
-      description:
-        'Submit your online application or visit our Satdobato counseling desk Sunday through Friday, 5:00 AM to 5:00 PM.',
-      buttonText: 'Apply Now',
-      buttonLink: '/admissions',
+      title: '',
+      description: '',
+      buttonText: '',
+      buttonLink: '',
     },
-    welcomeStories: [
-      {
-        id: 'story-1',
-        indicator: 'Institutional Story · Satdobato, Lalitpur',
-        title: 'An Enduring Sanctuary for Foundational Schooling & +2 Excellence',
-        paragraphs: [
-          'Located in Satdobato, Lalitpur and affiliated with the National Examination Board (NEB), Bright Future School / College brings foundational Grades 1–10 together with dedicated +2 Science, Management, and Humanities & Law streams under one cohesive academic roof.',
-          'Rather than treating higher secondary study as hurried exam coaching, our classrooms emphasize clear conceptual foundations, disciplined laboratory practice, and close dialogue between students and faculty.',
-        ],
-        imageUrl: '/images/campus-courtyard.jpg',
-        theme: 'text-left-image-right',
-        buttonText: 'Read Our Story',
-        buttonLink: '/about',
-      },
-    ],
-    // Empty by default so no fabricated student testimonials are ever displayed;
-    // verified student/alumni reflections can be published via Admin CMS.
+    welcomeStories: [],
     testimonials: [],
   },
 
   about: {
     header: {
-      badge: 'About Our Institution',
-      title: 'Shaping the Future with Knowledge & Values',
-      description: `Founded in ${COLLEGE_INFO.established} (${COLLEGE_INFO.establishedBS}), ${COLLEGE_INFO.name} serves learners in Satdobato, Lalitpur from Grade 1 through higher secondary NEB streams.`,
+      badge: '',
+      title: '',
+      description: '',
     },
     vision: {
-      title: 'Our Vision',
-      description:
-        'To be an enduring center of disciplined scholarship and ethical leadership, nurturing thoughtful graduates prepared for higher university study and civic contribution.',
+      title: '',
+      description: '',
     },
     mission: {
-      title: 'Our Mission',
-      description:
-        'To deliver accessible, rigorous education uniting conceptual mastery, practical laboratory inquiry, moral uprightness, and active student engagement.',
+      title: '',
+      description: '',
     },
-    coreValues: [
-      { id: 'val-1', title: 'Academic Integrity', desc: 'Promoting honesty, originality, and intellectual rigor.' },
-      { id: 'val-2', title: 'Inclusivity', desc: 'Cultivating a supportive environment for learners of all backgrounds.' },
-      { id: 'val-3', title: 'Practical Inquiry', desc: 'Grounding classroom theory in laboratory work, debate, and real observation.' },
-      { id: 'val-4', title: 'Civic Leadership', desc: 'Empowering students to act with empathy, accountability, and clarity.' },
-    ],
+    coreValues: [],
   },
 
   academics: {
     header: {
-      badge: 'Academic Pathways',
-      title: 'Structured Study Across Four Core Streams',
-      description:
-        'Affiliated with the National Examination Board (NEB), our academic divisions bridge foundational schooling with focused pre-university scholarship.',
+      badge: '',
+      title: '',
+      description: '',
     },
-    programs: [
-      {
-        id: 'prog-1',
-        slug: 'school-level',
-        code: 'I',
-        level: 'School Level (Grades 1–10)',
-        subtitle: 'Foundational & SEE Preparation',
-        imageUrl: '/images/classroom-seminar.jpg',
-        description:
-          'Comprehensive foundational and secondary education strengthening mathematical reasoning, scientific literacy, Nepali and English composition, and civic awareness leading to the SEE.',
-        features: [
-          'Science & Computing practical sessions',
-          'Remedial and enrichment mentoring',
-          'Co-curricular sports, music, and debate',
-        ],
-        subNavs: [],
-      },
-      {
-        id: 'prog-2',
-        slug: 'plus-2-science',
-        code: 'II',
-        level: '+2 Science Stream',
-        subtitle: 'Physical & Biological Sciences',
-        imageUrl: '/images/science-lab.jpg',
-        description:
-          'Rigorous higher secondary preparation in Physics, Chemistry, Biology, and Mathematics tailored for prospective physicians, engineers, and research scholars.',
-        features: [
-          'Dedicated Physics, Chemistry & Biology laboratories',
-          'Pre-medical & engineering entrance preparation support',
-          'Faculty-guided research & STEM exhibition projects',
-        ],
-        subNavs: [],
-      },
-      {
-        id: 'prog-3',
-        slug: 'plus-2-management',
-        code: 'III',
-        level: '+2 Management Stream',
-        subtitle: 'Commerce, Economics & Enterprise',
-        imageUrl: '/images/library-study.jpg',
-        description:
-          'Analytical program in Accountancy, Economics, Business Studies, and Computer Science / Hotel Management cultivating financial fluency and organizational judgment.',
-        features: [
-          'Accountancy, Economics & Business Studies core',
-          'Computer Science & Hotel Management lab training',
-          'Industry case seminars & enterprise field visits',
-        ],
-        subNavs: [],
-      },
-      {
-        id: 'prog-4',
-        slug: 'plus-2-humanities-law',
-        code: 'IV',
-        level: '+2 Humanities & Law',
-        subtitle: 'Jurisprudence, Society & Letters',
-        imageUrl: '/images/campus-activity.jpg',
-        description:
-          'Critical inquiry in constitutional law, jurisprudence, sociology, and mass communication preparing articulate advocates, journalists, and public leaders.',
-        features: [
-          'Structured moot court & legal reasoning seminars',
-          'Constitutional studies & civic forums',
-          'Editorial writing & research paper workshops',
-        ],
-        subNavs: [],
-      },
-    ],
+    programs: [],
   },
 
   admissions: {
     header: {
-      badge: 'Admissions 2026/2027',
-      title: 'Online Admission Application',
-      description: 'Begin your application to Bright Future School / College in Satdobato, Lalitpur.',
+      badge: '',
+      title: '',
+      description: '',
       isOpen: true,
-      session: '2026/2027',
+      session: '',
     },
-    programs: [
-      'School Level (Grades 1-10)',
-      '+2 Science',
-      '+2 Management',
-      '+2 Humanities & Law',
-    ],
+    programs: [],
     applications: [],
   },
 
   notices: {
     header: {
-      badge: 'Official Bulletin',
-      title: 'Notices & Circulars',
+      badge: '',
+      title: '',
     },
     items: [],
     events: [],
@@ -214,39 +79,36 @@ export const DEFAULT_PAGE_DATA = {
 
   gallery: {
     header: {
-      badge: 'Campus Documentary Archive',
-      title: 'Campus Life & Learning Spaces',
-      description:
-        'Moments from our courtyards, reading halls, laboratories, and student seminars in Satdobato, Lalitpur.',
+      badge: '',
+      title: '',
+      description: '',
     },
     items: [],
   },
 
   faculty: {
     header: {
-      badge: 'Faculty & Academic Leadership',
-      title: 'Educators & Department Chairs',
-      description:
-        'Experienced educators and academic advisors dedicated to intellectual rigor and individual mentorship.',
+      badge: '',
+      title: '',
+      description: '',
     },
     items: [],
   },
 
   contact: {
     header: {
-      badge: 'Get In Touch',
-      title: 'Visit or Write to Our Desk',
-      description:
-        'Have questions regarding admissions, NEB academic streams, or campus visits? Our Satdobato office is ready to assist.',
+      badge: '',
+      title: '',
+      description: '',
     },
     info: {
-      address: COLLEGE_INFO.address,
-      phone: COLLEGE_INFO.phone,
-      mobilePhones: COLLEGE_INFO.mobilePhones,
-      landlines: COLLEGE_INFO.landlines,
-      email: COLLEGE_INFO.email,
-      hours: 'Sunday – Friday: 5:00 AM – 5:00 PM',
-      saturday: 'Saturday: Closed',
+      address: '',
+      phone: '',
+      mobilePhones: [],
+      landlines: [],
+      email: '',
+      hours: '',
+      saturday: '',
     },
     inquiries: [],
   },
@@ -264,71 +126,180 @@ export const DEFAULT_PAGE_DATA = {
     highlightTag: '',
     imageUrl: '',
     buttonText: '',
-    buttonLink: '/notices',
+    buttonLink: '',
     secondaryButtonText: '',
-    secondaryButtonLink: '/admissions',
+    secondaryButtonLink: '',
+  },
+
+  settings: {
+    name: '',
+    tagline: '',
+    email: '',
+    phone: '',
+    address: '',
+    accreditation: '',
+    openingHours: '',
+    admissionsOpen: true,
   },
 }
 
+export const DEFAULT_PAGE_DATA = EMPTY_PAGE_DATA
+
+const PAGE_KEYS = Object.keys(EMPTY_PAGE_DATA)
 const CMSContext = createContext(null)
 const REMOTE_CMS_ENABLED = Boolean(import.meta.env.VITE_API_BASE_URL)
+const LOCAL_KEY_PREFIX = 'bfc_cms_page_'
+
+function buildPageState(sourcePages = {}) {
+  const next = {}
+  for (const key of PAGE_KEYS) {
+    const emptySection = EMPTY_PAGE_DATA[key]
+    const incoming = sourcePages[key]
+    if (incoming && typeof incoming === 'object') {
+      next[key] = { ...emptySection, ...incoming }
+    } else {
+      next[key] = { ...emptySection }
+    }
+  }
+  return next
+}
+
+function clearLocalCMSCache() {
+  for (const key of PAGE_KEYS) {
+    try {
+      localStorage.removeItem(`${LOCAL_KEY_PREFIX}${key}`)
+    } catch {
+      // Ignore storage access failures
+    }
+  }
+}
 
 export function CMSProvider({ children }) {
+  const { isAuthenticated } = useAuth()
+  const [cmsLoading, setCmsLoading] = useState(REMOTE_CMS_ENABLED)
+  const [cmsError, setCmsError] = useState('')
+
   const [cms, setCms] = useState(() => {
-    const initial = { ...DEFAULT_PAGE_DATA }
-    for (const key of Object.keys(DEFAULT_PAGE_DATA)) {
+    if (REMOTE_CMS_ENABLED) {
+      clearLocalCMSCache()
+      return buildPageState()
+    }
+
+    const localPages = {}
+    for (const key of PAGE_KEYS) {
       try {
-        const stored = localStorage.getItem(`bfc_cms_page_${key}`)
+        const stored = localStorage.getItem(`${LOCAL_KEY_PREFIX}${key}`)
         if (stored) {
           const parsed = JSON.parse(stored)
-          initial[key] = { ...DEFAULT_PAGE_DATA[key], ...parsed }
+          if (parsed && typeof parsed === 'object') {
+            localPages[key] = parsed
+          }
         }
       } catch (err) {
         console.warn(`Error loading localStorage for ${key}:`, err)
       }
     }
-    return initial
+    return buildPageState(localPages)
   })
 
-  // Load any remote CMS data from backend on startup when an API URL is configured
+  const refreshPages = useCallback(async () => {
+    if (!REMOTE_CMS_ENABLED) return
+    setCmsLoading(true)
+    try {
+      const res = await api.get('/pages')
+      const remotePages = res?.data?.pages || {}
+      setCms(buildPageState(remotePages))
+      setCmsError('')
+    } catch (err) {
+      setCmsError(err?.message || 'Unable to load CMS data from database.')
+    } finally {
+      setCmsLoading(false)
+    }
+  }, [])
+
+  // Fetch public CMS content from database on mount when API URL is configured
   useEffect(() => {
     if (!REMOTE_CMS_ENABLED) return
     let isMounted = true
-    async function fetchRemotePages() {
+
+    async function loadInitialPages() {
       try {
         const res = await api.get('/pages')
-        if (isMounted && res?.data?.pages) {
-          const remotePages = res.data.pages
-          setCms((prev) => {
-            const next = { ...prev }
-            for (const [slug, content] of Object.entries(remotePages)) {
-              if (content && typeof content === 'object') {
-                next[slug] = { ...DEFAULT_PAGE_DATA[slug], ...content }
-                localStorage.setItem(`bfc_cms_page_${slug}`, JSON.stringify(next[slug]))
-              }
-            }
-            return next
-          })
+        if (!isMounted) return
+        const remotePages = res?.data?.pages || {}
+        setCms(buildPageState(remotePages))
+        setCmsError('')
+      } catch (err) {
+        if (isMounted) {
+          setCmsError(err?.message || 'Unable to load CMS data from database.')
         }
-      } catch {
-        // Backend DB unavailable, smooth fallback to local state
+      } finally {
+        if (isMounted) setCmsLoading(false)
       }
     }
-    fetchRemotePages()
+
+    loadInitialPages()
     return () => {
       isMounted = false
     }
   }, [])
 
+  // Fetch protected admissions & inquiries collections when admin is authenticated
+  useEffect(() => {
+    if (!REMOTE_CMS_ENABLED || !isAuthenticated) return
+    let isMounted = true
+
+    async function fetchAdminSubmissions() {
+      const [appsResult, inqResult] = await Promise.allSettled([
+        api.get('/admissions'),
+        api.get('/inquiries'),
+      ])
+
+      if (!isMounted) return
+
+      setCms((prev) => {
+        const next = { ...prev }
+        if (appsResult.status === 'fulfilled') {
+          const applications = appsResult.value?.data?.applications || []
+          next.admissions = {
+            ...prev.admissions,
+            applications: applications.map((app) => ({
+              ...app,
+              createdAt: app.createdAt ? String(app.createdAt).split('T')[0] : '',
+            })),
+          }
+        }
+        if (inqResult.status === 'fulfilled') {
+          const inquiries = inqResult.value?.data?.inquiries || []
+          next.contact = {
+            ...prev.contact,
+            inquiries: inquiries.map((inq) => ({
+              ...inq,
+              date: inq.createdAt ? String(inq.createdAt).split('T')[0] : '',
+            })),
+          }
+        }
+        return next
+      })
+    }
+
+    fetchAdminSubmissions()
+    return () => {
+      isMounted = false
+    }
+  }, [isAuthenticated])
+
   const updatePage = async (pageKey, pageContent) => {
-    setCms((prev) => {
-      const updated = {
-        ...prev,
-        [pageKey]: pageContent,
-      }
-      localStorage.setItem(`bfc_cms_page_${pageKey}`, JSON.stringify(pageContent))
-      return updated
-    })
+    if (REMOTE_CMS_ENABLED) {
+      await api.put(`/pages/${pageKey}`, pageContent)
+    } else {
+      localStorage.setItem(`${LOCAL_KEY_PREFIX}${pageKey}`, JSON.stringify(pageContent))
+    }
+
+    setCms((prev) => ({
+      ...prev,
+      [pageKey]: pageContent,
+    }))
 
     if (pageKey === 'popup') {
       try {
@@ -337,18 +308,10 @@ export function CMSProvider({ children }) {
         // Ignore sessionStorage access errors
       }
     }
-
-    if (REMOTE_CMS_ENABLED) {
-      try {
-        await api.put(`/pages/${pageKey}`, pageContent)
-      } catch {
-        // Backend may be offline, localStorage persists the update
-      }
-    }
   }
 
   const updatePageSection = async (pageKey, sectionKey, sectionData) => {
-    const currentPage = cms[pageKey] || DEFAULT_PAGE_DATA[pageKey] || {}
+    const currentPage = cms[pageKey] || EMPTY_PAGE_DATA[pageKey] || {}
     const updatedPage = {
       ...currentPage,
       [sectionKey]: sectionData,
@@ -357,49 +320,134 @@ export function CMSProvider({ children }) {
   }
 
   const resetPage = async (pageKey) => {
-    if (DEFAULT_PAGE_DATA[pageKey]) {
-      const defaultContent = DEFAULT_PAGE_DATA[pageKey]
-      await updatePage(pageKey, defaultContent)
+    if (EMPTY_PAGE_DATA[pageKey]) {
+      await updatePage(pageKey, { ...EMPTY_PAGE_DATA[pageKey] })
     }
   }
 
   const submitAdmissionApplication = async (newApplication) => {
+    if (REMOTE_CMS_ENABLED) {
+      const res = await api.post('/admissions/apply', newApplication)
+      const saved = res?.data?.application
+      if (saved) {
+        setCms((prev) => ({
+          ...prev,
+          admissions: {
+            ...prev.admissions,
+            applications: [
+              {
+                ...saved,
+                createdAt: saved.createdAt ? String(saved.createdAt).split('T')[0] : '',
+              },
+              ...(prev.admissions?.applications || []),
+            ],
+          },
+        }))
+      }
+      return saved
+    }
+
     const currentApps = cms.admissions?.applications || []
-    const updatedApps = [
-      {
-        id: `app-${Date.now()}`,
-        status: 'PENDING',
-        createdAt: new Date().toISOString().split('T')[0],
-        ...newApplication,
-      },
-      ...currentApps,
-    ]
-    await updatePageSection('admissions', 'applications', updatedApps)
+    const localRecord = {
+      id: `app-${Date.now()}`,
+      status: 'PENDING',
+      createdAt: new Date().toISOString().split('T')[0],
+      ...newApplication,
+    }
+    await updatePageSection('admissions', 'applications', [localRecord, ...currentApps])
+    return localRecord
+  }
+
+  const updateAdmissionApplicationStatus = async (appId, status) => {
+    if (REMOTE_CMS_ENABLED) {
+      await api.patch(`/admissions/${appId}/status`, { status })
+      setCms((prev) => ({
+        ...prev,
+        admissions: {
+          ...prev.admissions,
+          applications: (prev.admissions?.applications || []).map((app) =>
+            app.id === appId ? { ...app, status } : app
+          ),
+        },
+      }))
+      return
+    }
+
+    const updated = (cms.admissions?.applications || []).map((app) =>
+      app.id === appId ? { ...app, status } : app
+    )
+    await updatePageSection('admissions', 'applications', updated)
   }
 
   const submitContactInquiry = async (newInquiry) => {
+    if (REMOTE_CMS_ENABLED) {
+      const res = await api.post('/inquiries', newInquiry)
+      const saved = res?.data?.inquiry
+      if (saved) {
+        setCms((prev) => ({
+          ...prev,
+          contact: {
+            ...prev.contact,
+            inquiries: [
+              {
+                ...saved,
+                date: saved.createdAt ? String(saved.createdAt).split('T')[0] : '',
+              },
+              ...(prev.contact?.inquiries || []),
+            ],
+          },
+        }))
+      }
+      return saved
+    }
+
     const currentInquiries = cms.contact?.inquiries || []
-    const updatedInquiries = [
-      {
-        id: `inq-${Date.now()}`,
-        date: new Date().toISOString().split('T')[0],
-        isRead: false,
-        ...newInquiry,
-      },
-      ...currentInquiries,
-    ]
-    await updatePageSection('contact', 'inquiries', updatedInquiries)
+    const localRecord = {
+      id: `inq-${Date.now()}`,
+      date: new Date().toISOString().split('T')[0],
+      isRead: false,
+      ...newInquiry,
+    }
+    await updatePageSection('contact', 'inquiries', [localRecord, ...currentInquiries])
+    return localRecord
+  }
+
+  const toggleInquiryReadStatus = async (inqId) => {
+    if (REMOTE_CMS_ENABLED) {
+      await api.patch(`/inquiries/${inqId}/read`)
+      setCms((prev) => ({
+        ...prev,
+        contact: {
+          ...prev.contact,
+          inquiries: (prev.contact?.inquiries || []).map((inq) =>
+            inq.id === inqId ? { ...inq, isRead: true } : inq
+          ),
+        },
+      }))
+      return
+    }
+
+    const updated = (cms.contact?.inquiries || []).map((inq) =>
+      inq.id === inqId ? { ...inq, isRead: !inq.isRead } : inq
+    )
+    await updatePageSection('contact', 'inquiries', updated)
   }
 
   return (
     <CMSContext.Provider
       value={{
         cms,
+        cmsLoading,
+        cmsError,
+        isRemoteCMS: REMOTE_CMS_ENABLED,
+        refreshPages,
         updatePage,
         updatePageSection,
         resetPage,
         submitAdmissionApplication,
+        updateAdmissionApplicationStatus,
         submitContactInquiry,
+        toggleInquiryReadStatus,
       }}
     >
       {children}

@@ -1,24 +1,28 @@
 import { useState } from 'react'
 import {
-  Users,
   Plus,
   Trash2,
   Save,
   RotateCcw,
   ExternalLink,
-  CheckCircle2,
-  Mail,
-  Phone,
 } from 'lucide-react'
-import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditFacultyPage() {
-  const { cms, updatePage, resetPage } = useCMS()
-  const [formData, setFormData] = useState(cms.faculty || {})
-  const [saveSuccess, setSaveSuccess] = useState(false)
+  const {
+    formData,
+    setFormData,
+    isSaving,
+    saveMessage,
+    saveError,
+    saveContent,
+    requestReset,
+    confirmDialog,
+    setConfirmDialog,
+  } = useCMSEditor('faculty')
   const [showAddModal, setShowAddModal] = useState(false)
-  const [confirmDialog, setConfirmDialog] = useState(null)
   const [newFaculty, setNewFaculty] = useState({
     name: '',
     designation: '',
@@ -28,22 +32,16 @@ export default function EditFacultyPage() {
     bio: '',
   })
 
-  const handleSave = () => {
-    updatePage('faculty', formData)
-    setSaveSuccess(true)
-    setTimeout(() => setSaveSuccess(false), 3000)
+  const handleSave = async () => {
+    await saveContent(formData, 'Faculty list updated successfully.')
   }
 
   const handleReset = () => {
-    setConfirmDialog({
-      title: 'Reset Faculty Page',
-      message: 'Reset Faculty Page content to defaults? Unsaved changes will be lost.',
-      confirmLabel: 'Reset Page',
-      onConfirm: () => {
-        resetPage('faculty')
-        setFormData(DEFAULT_PAGE_DATA.faculty)
-        setConfirmDialog(null)
-      },
+    requestReset({
+      title: 'Clear Faculty Page',
+      message: 'Clear all Faculty Page content stored in the database? Unsaved changes will be lost.',
+      confirmLabel: 'Clear Page',
+      successText: 'Faculty page cleared.',
     })
   }
 
@@ -123,20 +121,16 @@ export default function EditFacultyPage() {
 
           <button
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
+            <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
           </button>
         </div>
       </div>
 
-      {saveSuccess && (
-        <div className="p-3.5 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-800 text-xs font-medium flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 text-zinc-700 shrink-0" />
-          <span>Faculty list updated successfully.</span>
-        </div>
-      )}
+      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Faculty List */}
       <div className="space-y-4">

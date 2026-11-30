@@ -1,15 +1,28 @@
 import { useState } from 'react'
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, Smartphone } from 'lucide-react'
 import { useCMS } from '../../context/CMSContext'
-import { COLLEGE_INFO } from '../../utils/constants'
 
 export default function ContactPage() {
   const { cms, submitContactInquiry } = useCMS()
   const contact = cms.contact || {}
   const header = contact.header || {}
   const info = contact.info || {}
+  const settings = cms.settings || {}
+
+  const address = info.address || settings.address || ''
+  const phone = info.phone || settings.phone || ''
+  const email = info.email || settings.email || ''
+  const hours = info.hours || settings.openingHours || ''
+  const saturday = info.saturday || ''
+  const landlines = Array.isArray(info.landlines) ? info.landlines : []
+  const mobilePhones = Array.isArray(info.mobilePhones) ? info.mobilePhones : []
+  const hasContactDetails = Boolean(
+    address || phone || email || hours || landlines.length > 0 || mobilePhones.length > 0
+  )
 
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -17,10 +30,18 @@ export default function ContactPage() {
     message: '',
   })
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    submitContactInquiry(formData)
-    setSent(true)
+    setSending(true)
+    setSendError('')
+    try {
+      await submitContactInquiry(formData)
+      setSent(true)
+    } catch (err) {
+      setSendError(err?.message || 'Unable to send your message right now. Please try again.')
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -30,8 +51,12 @@ export default function ContactPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C8A45D]">
             <span>{header.badge || 'Get In Touch'}</span>
-            <span className="w-8 h-px bg-[#C8A45D]/70"></span>
-            <span>Satdobato, Lalitpur</span>
+            {address && (
+              <>
+                <span className="w-8 h-px bg-[#C8A45D]/70"></span>
+                <span>{address}</span>
+              </>
+            )}
           </div>
           <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.75rem] font-medium text-[#FBF9F4] tracking-[-0.015em] leading-[1.06] max-w-3xl">
             {header.title || 'Visit or Write to Our Desk'}
@@ -57,89 +82,111 @@ export default function ContactPage() {
               </h2>
             </div>
 
-            <div className="space-y-5 text-xs">
-              <div className="flex items-start gap-3.5">
-                <MapPin className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
-                    Campus Location
-                  </h3>
-                  <p className="text-sm font-medium text-[#091326] mt-0.5">
-                    {info.address || COLLEGE_INFO.address}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3.5">
-                <Phone className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
-                    Administration Landlines
-                  </h3>
-                  <div className="flex flex-wrap gap-2 mt-1.5 font-mono">
-                    {(info.landlines || COLLEGE_INFO.landlines).map((tel) => (
-                      <a
-                        key={tel}
-                        href={`tel:${tel.replace(/-/g, '')}`}
-                        className="text-xs text-[#091326] hover:text-[#1B4B3A] bg-[#FBF9F4] border border-[#0F1E36]/15 px-2.5 py-1 transition-colors"
-                      >
-                        {tel}
-                      </a>
-                    ))}
+            {!hasContactDetails ? (
+              <p className="text-xs sm:text-sm text-[#64748B]">
+                Contact details have not been published yet.
+              </p>
+            ) : (
+              <div className="space-y-5 text-xs">
+                {address && (
+                  <div className="flex items-start gap-3.5">
+                    <MapPin className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
+                    <div>
+                      <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
+                        Campus Location
+                      </h3>
+                      <p className="text-sm font-medium text-[#091326] mt-0.5">{address}</p>
+                    </div>
                   </div>
-                </div>
-              </div>
+                )}
 
-              <div className="flex items-start gap-3.5">
-                <Smartphone className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
-                    Mobile Hotlines
-                  </h3>
-                  <div className="flex flex-wrap gap-2 mt-1.5 font-mono">
-                    {(info.mobilePhones || COLLEGE_INFO.mobilePhones).map((mob) => (
-                      <a
-                        key={mob}
-                        href={`tel:${mob}`}
-                        className="text-xs text-[#091326] hover:text-[#1B4B3A] bg-[#FBF9F4] border border-[#0F1E36]/15 px-2.5 py-1 transition-colors"
-                      >
-                        {mob}
-                      </a>
-                    ))}
+                {phone && landlines.length === 0 && (
+                  <div className="flex items-start gap-3.5">
+                    <Phone className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
+                    <div>
+                      <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
+                        Phone Desk
+                      </h3>
+                      <p className="text-sm font-mono text-[#091326] mt-0.5">{phone}</p>
+                    </div>
                   </div>
-                </div>
-              </div>
+                )}
 
-              <div className="flex items-start gap-3.5">
-                <Mail className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
-                    Official Email
-                  </h3>
-                  <a
-                    href={`mailto:${info.email || COLLEGE_INFO.email}`}
-                    className="text-sm font-mono text-[#091326] hover:text-[#1B4B3A] block mt-0.5"
-                  >
-                    {info.email || COLLEGE_INFO.email}
-                  </a>
-                </div>
-              </div>
+                {landlines.length > 0 && (
+                  <div className="flex items-start gap-3.5">
+                    <Phone className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
+                    <div>
+                      <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
+                        Administration Landlines
+                      </h3>
+                      <div className="flex flex-wrap gap-2 mt-1.5 font-mono">
+                        {landlines.map((tel) => (
+                          <a
+                            key={tel}
+                            href={`tel:${tel.replace(/-/g, '')}`}
+                            className="text-xs text-[#091326] hover:text-[#1B4B3A] bg-[#FBF9F4] border border-[#0F1E36]/15 px-2.5 py-1 transition-colors"
+                          >
+                            {tel}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
 
-              <div className="flex items-start gap-3.5">
-                <Clock className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
-                    Office Hours
-                  </h3>
-                  <p className="text-sm text-[#091326] mt-0.5">
-                    {info.hours || 'Sunday – Friday: 5:00 AM – 5:00 PM'}
-                  </p>
-                  <p className="text-xs text-[#64748B] mt-0.5">
-                    {info.saturday || 'Saturday: Closed'}
-                  </p>
-                </div>
+                {mobilePhones.length > 0 && (
+                  <div className="flex items-start gap-3.5">
+                    <Smartphone className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
+                    <div>
+                      <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
+                        Mobile Hotlines
+                      </h3>
+                      <div className="flex flex-wrap gap-2 mt-1.5 font-mono">
+                        {mobilePhones.map((mob) => (
+                          <a
+                            key={mob}
+                            href={`tel:${mob}`}
+                            className="text-xs text-[#091326] hover:text-[#1B4B3A] bg-[#FBF9F4] border border-[#0F1E36]/15 px-2.5 py-1 transition-colors"
+                          >
+                            {mob}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {email && (
+                  <div className="flex items-start gap-3.5">
+                    <Mail className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
+                    <div>
+                      <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
+                        Official Email
+                      </h3>
+                      <a
+                        href={`mailto:${email}`}
+                        className="text-sm font-mono text-[#091326] hover:text-[#1B4B3A] block mt-0.5"
+                      >
+                        {email}
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                {(hours || saturday) && (
+                  <div className="flex items-start gap-3.5">
+                    <Clock className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
+                    <div>
+                      <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
+                        Office Hours
+                      </h3>
+                      {hours && <p className="text-sm text-[#091326] mt-0.5">{hours}</p>}
+                      {saturday && <p className="text-xs text-[#64748B] mt-0.5">{saturday}</p>}
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
           </div>
 
           {/* Inquiry & Reflection Form */}
@@ -231,13 +278,20 @@ export default function ContactPage() {
                   />
                 </div>
 
+                {sendError && (
+                  <div className="p-3 border border-red-300 bg-red-50 text-red-800 text-xs">
+                    {sendError}
+                  </div>
+                )}
+
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-[2px] bg-[#0F1E36] hover:bg-[#1B4B3A] text-[#FBF9F4] text-xs font-semibold uppercase tracking-[0.15em] transition-colors cursor-pointer"
+                    disabled={sending}
+                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-[2px] bg-[#0F1E36] hover:bg-[#1B4B3A] disabled:opacity-50 text-[#FBF9F4] text-xs font-semibold uppercase tracking-[0.15em] transition-colors cursor-pointer"
                   >
                     <Send className="w-4 h-4 text-[#C8A45D]" />
-                    <span>Send Message</span>
+                    <span>{sending ? 'Sending...' : 'Send Message'}</span>
                   </button>
                 </div>
               </form>

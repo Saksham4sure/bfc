@@ -1,10 +1,5 @@
-import { useState } from 'react'
 import {
   FileCheck,
-  CheckCircle2,
-  Clock,
-  Check,
-  X,
   ExternalLink,
   Save,
   RotateCcw,
@@ -12,39 +7,51 @@ import {
   Mail,
   Phone,
 } from 'lucide-react'
-import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import { useCMS } from '../../../context/CMSContext'
+import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditAdmissionsPage() {
-  const { cms, updatePage, resetPage } = useCMS()
-  const [formData, setFormData] = useState(cms.admissions || {})
-  const [saveSuccess, setSaveSuccess] = useState(false)
-  const [confirmDialog, setConfirmDialog] = useState(null)
+  const { updateAdmissionApplicationStatus } = useCMS()
+  const {
+    formData,
+    setFormData,
+    isSaving,
+    saveMessage,
+    saveError,
+    setSaveError,
+    saveContent,
+    requestReset,
+    confirmDialog,
+    setConfirmDialog,
+  } = useCMSEditor('admissions')
 
-  const handleSave = () => {
-    updatePage('admissions', formData)
-    setSaveSuccess(true)
-    setTimeout(() => setSaveSuccess(false), 3000)
+  const handleSave = async () => {
+    await saveContent(formData, 'Admissions configuration saved successfully.')
   }
 
   const handleReset = () => {
-    setConfirmDialog({
-      title: 'Reset Admissions Page',
-      message: 'Reset Admissions Page content to defaults? Unsaved changes will be lost.',
-      confirmLabel: 'Reset Page',
-      onConfirm: () => {
-        resetPage('admissions')
-        setFormData(DEFAULT_PAGE_DATA.admissions)
-        setConfirmDialog(null)
-      },
+    requestReset({
+      title: 'Clear Admissions Page',
+      message: 'Clear Admissions Page settings stored in the database? Unsaved changes will be lost.',
+      confirmLabel: 'Clear Page',
+      successText: 'Admissions settings cleared.',
     })
   }
 
-  const handleStatusChange = (appId, newStatus) => {
-    const updated = (formData.applications || []).map((app) =>
-      app.id === appId ? { ...app, status: newStatus } : app
-    )
-    setFormData({ ...formData, applications: updated })
+  const handleStatusChange = async (appId, newStatus) => {
+    try {
+      await updateAdmissionApplicationStatus(appId, newStatus)
+      setFormData((prev) => ({
+        ...prev,
+        applications: (prev.applications || []).map((app) =>
+          app.id === appId ? { ...app, status: newStatus } : app
+        ),
+      }))
+    } catch (err) {
+      setSaveError(err?.message || 'Failed to update application status.')
+    }
   }
 
   const applications = formData.applications || []
@@ -88,20 +95,16 @@ export default function EditAdmissionsPage() {
 
           <button
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
+            <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
           </button>
         </div>
       </div>
 
-      {saveSuccess && (
-        <div className="p-3.5 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-800 text-xs font-medium flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 text-zinc-700 shrink-0" />
-          <span>Admissions configuration saved successfully.</span>
-        </div>
-      )}
+      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Header Settings */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">

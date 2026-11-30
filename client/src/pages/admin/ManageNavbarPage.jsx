@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, Edit2, GripVertical, Check, X, Menu, CornerDownRight } from 'lucide-react'
 import api from '../../services/api'
-import { DEFAULT_NAV_LINKS } from '../../utils/constants'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 
 export default function ManageNavbarPage() {
@@ -20,13 +19,9 @@ export default function ManageNavbarPage() {
   const fetchNav = async () => {
     try {
       const response = await api.get('/nav/all')
-      if (response?.data?.navItems?.length > 0) {
-        setNavItems(response.data.navItems)
-      } else {
-        setNavItems(DEFAULT_NAV_LINKS)
-      }
+      setNavItems(response?.data?.navItems || [])
     } catch {
-      setNavItems(DEFAULT_NAV_LINKS)
+      setNavItems([])
     }
   }
 
@@ -102,7 +97,12 @@ export default function ManageNavbarPage() {
 
       <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden">
         <div className="divide-y divide-zinc-200">
-          {navItems.map((item, index) => (
+          {navItems.length === 0 ? (
+            <div className="p-8 text-center text-xs text-zinc-500">
+              No navigation items in database yet. Click &ldquo;Add Top Nav Item&rdquo; to create menu links.
+            </div>
+          ) : (
+            navItems.map((item, index) => (
             <div key={item.id} className="p-4 sm:p-5 hover:bg-zinc-50/50 transition-colors">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -169,7 +169,8 @@ export default function ManageNavbarPage() {
                 </div>
               )}
             </div>
-          ))}
+          ))
+          )}
         </div>
       </div>
 

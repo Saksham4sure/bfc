@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import {
   Layers,
   BarChart3,
@@ -10,7 +10,6 @@ import {
   Save,
   RotateCcw,
   ExternalLink,
-  CheckCircle2,
   Eye,
   EyeOff,
   MoveUp,
@@ -23,10 +22,10 @@ import {
   Maximize2,
   Palette,
   Film,
-  SlidersHorizontal,
 } from 'lucide-react'
-import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import { useCMSEditor } from '../../../hooks/useCMSEditor'
 import LivePreviewPane from '../../../components/admin/LivePreviewPane'
+import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 const SLIDER_THEMES = [
@@ -59,60 +58,62 @@ const STORY_THEMES = [
 ]
 
 export default function EditHomePage() {
-  const { cms, updatePage, resetPage } = useCMS()
-  const homeData = cms.home || {}
-
-  // Local editable state
-  const [formData, setFormData] = useState({
-    heroSliderTheme: 'editorial-broadsheet',
-    ...homeData,
-  })
+  const normalizeHome = useCallback(
+    (d) => ({
+      heroSliderTheme: 'editorial-broadsheet',
+      ...d,
+    }),
+    []
+  )
+  const {
+    formData,
+    setFormData,
+    isSaving,
+    saveMessage,
+    saveError,
+    saveContent,
+    requestReset,
+    confirmDialog,
+    setConfirmDialog,
+  } = useCMSEditor('home', normalizeHome)
 
   const [activeTab, setActiveTab] = useState('sliders')
   const [layoutMode, setLayoutMode] = useState('wide') // 'wide' | 'split'
-  const [saveSuccess, setSaveSuccess] = useState(false)
   const [showAddSlide, setShowAddSlide] = useState(false)
   const [showAddStory, setShowAddStory] = useState(false)
-  const [confirmDialog, setConfirmDialog] = useState(null)
 
   // New slide form
   const [newSlide, setNewSlide] = useState({
-    badge: 'Campus Highlight',
+    badge: '',
     title: '',
     subtitle: '',
-    imageUrl: '/images/campus-hero.jpg',
-    buttonText: 'Explore Programs',
+    imageUrl: '',
+    buttonText: '',
     buttonLink: '/academics',
     isActive: true,
   })
 
   // New Story / Welcome block form
   const [newStory, setNewStory] = useState({
-    indicator: 'Welcome to Bright Future',
+    indicator: '',
     title: '',
     paragraphs: '',
-    imageUrl: '/images/campus-courtyard.jpg',
+    imageUrl: '',
     theme: 'text-left-image-right',
-    buttonText: 'Explore Campus Life',
+    buttonText: '',
     buttonLink: '/about',
   })
 
-  const handleSave = () => {
-    updatePage('home', formData)
-    setSaveSuccess(true)
-    setTimeout(() => setSaveSuccess(false), 3000)
+  const handleSave = async () => {
+    await saveContent(formData, 'Home Page updated successfully. All changes are live.')
   }
 
   const handleReset = () => {
-    setConfirmDialog({
-      title: 'Reset Home Page',
-      message: 'Reset Home Page content to the default template? Unsaved changes will be lost.',
-      confirmLabel: 'Reset Page',
-      onConfirm: () => {
-        resetPage('home')
-        setFormData(DEFAULT_PAGE_DATA.home)
-        setConfirmDialog(null)
-      },
+    requestReset({
+      title: 'Clear Home Page',
+      message: 'Clear all Home Page content stored in the database? Unsaved changes will be lost.',
+      confirmLabel: 'Clear Page',
+      successText: 'Home Page content cleared.',
     })
   }
 
@@ -131,7 +132,7 @@ export default function EditHomePage() {
   }
 
   const toggleSlideActive = (id) => {
-    const updated = formData.heroSlides.map((s) =>
+    const updated = (formData.heroSlides || []).map((s) =>
       s.id === id ? { ...s, isActive: !s.isActive } : s
     )
     setFormData({ ...formData, heroSlides: updated })
@@ -139,17 +140,6 @@ export default function EditHomePage() {
 
   const deleteSlide = (id) => {
     const slides = formData.heroSlides || []
-    if (slides.length <= 1) {
-      setConfirmDialog({
-        title: 'Cannot Remove Last Slide',
-        message: 'You must keep at least one hero slide on the Home Page.',
-        confirmLabel: 'OK',
-        variant: 'dark',
-        hideCancel: true,
-        onConfirm: () => setConfirmDialog(null),
-      })
-      return
-    }
     const target = slides.find((s) => s.id === id)
     setConfirmDialog({
       title: 'Remove Hero Slide',
@@ -166,7 +156,7 @@ export default function EditHomePage() {
   }
 
   const moveSlide = (index, direction) => {
-    const newSlides = [...formData.heroSlides]
+    const newSlides = [...(formData.heroSlides || [])]
     const targetIndex = direction === 'up' ? index - 1 : index + 1
     if (targetIndex < 0 || targetIndex >= newSlides.length) return
     const temp = newSlides[index]
@@ -188,11 +178,11 @@ export default function EditHomePage() {
     })
     setShowAddSlide(false)
     setNewSlide({
-      badge: 'Campus Highlight',
+      badge: '',
       title: '',
       subtitle: '',
-      imageUrl: '/images/campus-hero.jpg',
-      buttonText: 'Explore Programs',
+      imageUrl: '',
+      buttonText: '',
       buttonLink: '/academics',
       isActive: true,
     })
@@ -255,19 +245,19 @@ export default function EditHomePage() {
     })
     setShowAddStory(false)
     setNewStory({
-      indicator: 'Welcome to Bright Future',
+      indicator: '',
       title: '',
       paragraphs: '',
-      imageUrl: '/images/campus-courtyard.jpg',
+      imageUrl: '',
       theme: 'text-left-image-right',
-      buttonText: 'Learn More',
+      buttonText: '',
       buttonLink: '/about',
     })
   }
 
   // --- Stats Actions ---
   const handleStatChange = (index, field, value) => {
-    const updated = [...formData.stats]
+    const updated = [...(formData.stats || [])]
     updated[index] = { ...updated[index], [field]: value }
     setFormData({ ...formData, stats: updated })
   }
@@ -298,11 +288,11 @@ export default function EditHomePage() {
 
   // --- Pillars Actions ---
   const handlePillarChange = (index, field, value) => {
-    const updated = [...formData.aboutSection.pillars]
+    const updated = [...(formData.aboutSection?.pillars || [])]
     updated[index] = { ...updated[index], [field]: value }
     setFormData({
       ...formData,
-      aboutSection: { ...formData.aboutSection, pillars: updated },
+      aboutSection: { ...(formData.aboutSection || {}), pillars: updated },
     })
   }
 
@@ -429,21 +419,17 @@ export default function EditHomePage() {
 
           <button
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
+            <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
           </button>
         </div>
       </div>
 
-      {/* Save Success Alert */}
-      {saveSuccess && (
-        <div className="p-3.5 rounded-xl bg-zinc-100 border border-zinc-300 text-zinc-800 text-xs font-medium flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 text-zinc-700 shrink-0" />
-          <span>Home Page updated successfully. All changes are live.</span>
-        </div>
-      )}
+      {/* Save Status Alert */}
+      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Section Tabs & Layout Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-2">
@@ -688,8 +674,13 @@ export default function EditHomePage() {
               )}
 
               {/* Slides List with Inline Inputs */}
-              <div className="space-y-4">
-                {formData.heroSlides?.map((slide, index) => (
+              {(formData.heroSlides || []).length === 0 ? (
+                <div className="bg-white p-6 rounded-2xl border border-dashed border-zinc-200 text-xs text-zinc-500">
+                  No hero slides published yet. Click &ldquo;Add Slide&rdquo; to publish a homepage banner.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {(formData.heroSlides || []).map((slide, index) => (
                   <div
                     key={slide.id || index}
                     className={`bg-white rounded-2xl border p-4 sm:p-5 transition-all space-y-3.5 ${
@@ -807,8 +798,9 @@ export default function EditHomePage() {
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -909,9 +901,9 @@ export default function EditHomePage() {
                       </label>
                       <input
                         type="text"
-                        required
                         value={newStory.imageUrl}
                         onChange={(e) => setNewStory({ ...newStory, imageUrl: e.target.value })}
+                        placeholder="https://... or /images/..."
                         className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
                       />
                     </div>
@@ -936,8 +928,13 @@ export default function EditHomePage() {
               )}
 
               {/* Stories List */}
-              <div className="space-y-4">
-                {(formData.welcomeStories || []).map((story, index) => {
+              {(formData.welcomeStories || []).length === 0 ? (
+                <div className="bg-white p-6 rounded-2xl border border-dashed border-zinc-200 text-xs text-zinc-500">
+                  No welcome stories published yet. Click &ldquo;Add Story&rdquo; to publish an institutional story section.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {(formData.welcomeStories || []).map((story, index) => {
                   const paragraphsText = Array.isArray(story.paragraphs)
                     ? story.paragraphs.join('\n\n')
                     : story.paragraphs || ''
@@ -1045,8 +1042,9 @@ export default function EditHomePage() {
                       </div>
                     </div>
                   )
-                })}
-              </div>
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -1162,40 +1160,46 @@ export default function EditHomePage() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-3">
-                {formData.aboutSection?.pillars?.map((pillar, i) => (
-                  <div key={pillar.id || i} className="bg-white p-4 rounded-xl border border-zinc-200 relative space-y-2">
-                    <button
-                      onClick={() => deletePillar(i)}
-                      className="absolute top-3 right-3 text-zinc-400 hover:text-red-500 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
-                        Title
-                      </label>
-                      <input
-                        type="text"
-                        value={pillar.title}
-                        onChange={(e) => handlePillarChange(i, 'title', e.target.value)}
-                        className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-bold text-zinc-900"
-                      />
+              {(formData.aboutSection?.pillars || []).length === 0 ? (
+                <div className="bg-white p-6 rounded-2xl border border-dashed border-zinc-200 text-xs text-zinc-500">
+                  No academic pillars added yet. Click &ldquo;Add Pillar&rdquo; to publish key highlights.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-3">
+                  {(formData.aboutSection?.pillars || []).map((pillar, i) => (
+                    <div key={pillar.id || i} className="bg-white p-4 rounded-xl border border-zinc-200 relative space-y-2">
+                      <button
+                        onClick={() => deletePillar(i)}
+                        className="absolute top-3 right-3 text-zinc-400 hover:text-red-500 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
+                          Title
+                        </label>
+                        <input
+                          type="text"
+                          value={pillar.title}
+                          onChange={(e) => handlePillarChange(i, 'title', e.target.value)}
+                          className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-bold text-zinc-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
+                          Description
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={pillar.desc}
+                          onChange={(e) => handlePillarChange(i, 'desc', e.target.value)}
+                          className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs text-zinc-600"
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
-                        Description
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={pillar.desc}
-                        onChange={(e) => handlePillarChange(i, 'desc', e.target.value)}
-                        className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs text-zinc-600"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

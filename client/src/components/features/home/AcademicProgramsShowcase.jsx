@@ -5,13 +5,6 @@ import { useCMS } from '../../../context/CMSContext'
 import { getProgramPath, getProgramSubNavs, slugifyText } from '../../../utils/academics'
 import Reveal from '../../common/Reveal'
 
-const DEFAULT_IMAGES_BY_INDEX = [
-  '/images/classroom-seminar.jpg',
-  '/images/science-lab.jpg',
-  '/images/library-study.jpg',
-  '/images/campus-activity.jpg',
-]
-
 const ROMAN_CODES = ['I', 'II', 'III', 'IV', 'V', 'VI']
 
 export default function AcademicProgramsShowcase() {
@@ -25,9 +18,7 @@ export default function AcademicProgramsShowcase() {
 
   if (programs.length === 0) return null
 
-  const activeImage =
-    activeProgram?.imageUrl ||
-    DEFAULT_IMAGES_BY_INDEX[selectedIndex % DEFAULT_IMAGES_BY_INDEX.length]
+  const activeImage = activeProgram?.imageUrl || ''
   const activeProgramPath = getProgramPath(activeProgram)
   const activeSubNavs = getProgramSubNavs(activeProgram)
 
@@ -44,15 +35,16 @@ export default function AcademicProgramsShowcase() {
                 <span>{header.badge || 'Academic Pathways'}</span>
               </div>
               <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[3rem] font-medium text-[#091326] tracking-[-0.015em] leading-[1.08]">
-                {header.title || 'Structured Study Across Four Core Streams'}
+                {header.title || 'Academic Programs'}
               </h2>
             </div>
 
             <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col lg:items-end justify-between gap-4">
-              <p className="text-sm text-[#334155] leading-relaxed lg:text-right max-w-md">
-                {header.description ||
-                  'Affiliated with the National Examination Board (NEB), bridging foundational schooling with focused pre-university study.'}
-              </p>
+              {header.description && (
+                <p className="text-sm text-[#334155] leading-relaxed lg:text-right max-w-md">
+                  {header.description}
+                </p>
+              )}
               <Link
                 to="/academics"
                 className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#091326] border-b border-[#AD8944] pb-1 hover:text-[#1B4B3A] transition-colors shrink-0"
@@ -128,11 +120,22 @@ export default function AcademicProgramsShowcase() {
           {/* Right 7 Columns: Active Program Showcase */}
           <div className="lg:col-span-7 bg-[#FBF9F4] border border-[#0F1E36]/15 p-6 sm:p-8 lg:p-10 space-y-7">
             <div className="relative aspect-[16/10] overflow-hidden border border-[#0F1E36]/12 bg-[#091326] group">
-              <img
-                src={activeImage}
-                alt={activeProgram.level}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
+              {activeImage ? (
+                <img
+                  src={activeImage}
+                  alt={activeProgram.level}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-2">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#C8A45D]">
+                    {activeProgram.subtitle || 'Academic Pathway'}
+                  </span>
+                  <span className="font-editorial text-3xl text-[#FBF9F4]">
+                    {activeProgram.level}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="space-y-4">
