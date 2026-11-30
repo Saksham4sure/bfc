@@ -72,10 +72,10 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 flex">
-      {/* Sidebar - Minimal Monochrome Design */}
-      <aside className="w-64 bg-zinc-950 text-zinc-400 flex flex-col shrink-0 border-r border-zinc-900 select-none">
-        <div className="h-16 px-6 flex items-center gap-3 border-b border-zinc-900">
+    <div className="h-screen overflow-hidden bg-zinc-50 text-zinc-900 flex">
+      {/* Sidebar - Minimal Monochrome Design (Fixed Viewport Height) */}
+      <aside className="w-64 h-full bg-zinc-950 text-zinc-400 flex flex-col shrink-0 border-r border-zinc-900 select-none overflow-hidden">
+        <div className="h-16 px-6 flex items-center gap-3 border-b border-zinc-900 shrink-0">
           <img
             src="/bfc.png"
             alt="BFC Logo"
@@ -88,7 +88,7 @@ export default function AdminLayout() {
         </div>
 
         {/* Navigation */}
-        <nav className="p-3.5 space-y-6 grow overflow-y-auto custom-scrollbar">
+        <nav className="p-3.5 space-y-6 grow min-h-0 overflow-y-auto custom-scrollbar">
           {MENU_GROUPS.map((group, gIdx) => (
             <div key={gIdx} className="space-y-1">
               <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">
@@ -121,7 +121,7 @@ export default function AdminLayout() {
         </nav>
 
         {/* Quick Link to Website & User Profile */}
-        <div className="p-3.5 border-t border-zinc-900 space-y-2">
+        <div className="p-3.5 border-t border-zinc-900 space-y-2 shrink-0">
           <Link
             to="/"
             target="_blank"
@@ -155,9 +155,9 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="grow flex flex-col min-w-0">
+      <div className="grow flex flex-col min-w-0 h-full overflow-hidden">
         {/* Minimal Header */}
-        <header className="h-16 bg-white border-b border-zinc-200 px-6 sm:px-8 flex items-center justify-between">
+        <header className="h-16 shrink-0 bg-white border-b border-zinc-200 px-6 sm:px-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <h1 className="text-sm sm:text-base font-bold text-zinc-900">
               {currentItem?.name ? currentItem.name : 'Admin Portal'}
@@ -183,7 +183,7 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="p-6 sm:p-8 grow overflow-y-auto custom-scrollbar">
+        <main className="p-6 sm:p-8 grow min-h-0 overflow-y-auto custom-scrollbar">
           <Outlet />
         </main>
       </div>

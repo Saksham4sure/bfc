@@ -12,7 +12,8 @@ import {
   MapPin,
   Tag,
 } from 'lucide-react'
-import { useCMS } from '../../../context/CMSContext'
+import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditNoticesPage() {
   const { cms, updatePage, resetPage } = useCMS()
@@ -21,6 +22,7 @@ export default function EditNoticesPage() {
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [showAddNotice, setShowAddNotice] = useState(false)
   const [showAddEvent, setShowAddEvent] = useState(false)
+  const [confirmDialog, setConfirmDialog] = useState(null)
 
   const [newNotice, setNewNotice] = useState({
     title: '',
@@ -46,10 +48,16 @@ export default function EditNoticesPage() {
   }
 
   const handleReset = () => {
-    if (window.confirm('Reset Notices & Events Page content to defaults?')) {
-      resetPage('notices')
-      setTimeout(() => setFormData(cms.notices), 100)
-    }
+    setConfirmDialog({
+      title: 'Reset Notices & Events',
+      message: 'Reset Notices & Events Page content to defaults? Unsaved changes will be lost.',
+      confirmLabel: 'Reset Page',
+      onConfirm: () => {
+        resetPage('notices')
+        setFormData(DEFAULT_PAGE_DATA.notices)
+        setConfirmDialog(null)
+      },
+    })
   }
 
   // --- Notice Actions ---
@@ -60,8 +68,19 @@ export default function EditNoticesPage() {
   }
 
   const deleteNotice = (id) => {
-    const updated = (formData.items || []).filter((n) => n.id !== id)
-    setFormData({ ...formData, items: updated })
+    const target = (formData.items || []).find((n) => n.id === id)
+    setConfirmDialog({
+      title: 'Remove Official Circular',
+      message: `Are you sure you want to remove "${target?.title || 'this circular'}"?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => ({
+          ...prev,
+          items: (prev.items || []).filter((n) => n.id !== id),
+        }))
+        setConfirmDialog(null)
+      },
+    })
   }
 
   const handleAddNotice = (e) => {
@@ -93,8 +112,19 @@ export default function EditNoticesPage() {
   }
 
   const deleteEvent = (id) => {
-    const updated = (formData.events || []).filter((e) => e.id !== id)
-    setFormData({ ...formData, events: updated })
+    const target = (formData.events || []).find((e) => e.id === id)
+    setConfirmDialog({
+      title: 'Remove Calendar Event',
+      message: `Are you sure you want to remove "${target?.title || 'this event'}"?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => ({
+          ...prev,
+          events: (prev.events || []).filter((e) => e.id !== id),
+        }))
+        setConfirmDialog(null)
+      },
+    })
   }
 
   const handleAddEvent = (e) => {
@@ -472,6 +502,15 @@ export default function EditNoticesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!confirmDialog}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        onConfirm={() => confirmDialog?.onConfirm?.()}
+        onCancel={() => setConfirmDialog(null)}
+      />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus, Trash2, Calendar, MapPin } from 'lucide-react'
+import ConfirmModal from '../../components/admin/ConfirmModal'
 
 export default function ManageEventsPage() {
   const [events, setEvents] = useState([
@@ -18,9 +19,16 @@ export default function ManageEventsPage() {
       description: 'Hands-on tech exhibits and project demonstrations by senior students.',
     },
   ])
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
-  const handleDelete = (id) => {
-    setEvents(events.filter((e) => e.id !== id))
+  const handleDelete = (ev) => {
+    setDeleteTarget(ev)
+  }
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return
+    setEvents((prev) => prev.filter((e) => e.id !== deleteTarget.id))
+    setDeleteTarget(null)
   }
 
   return (
@@ -38,7 +46,7 @@ export default function ManageEventsPage() {
         {events.map((ev) => (
           <div key={ev.id} className="bg-white p-5 rounded-2xl border border-zinc-200 space-y-3 relative">
             <button
-              onClick={() => handleDelete(ev.id)}
+              onClick={() => handleDelete(ev)}
               className="absolute top-4 right-4 text-zinc-400 hover:text-red-600 p-1 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -59,6 +67,15 @@ export default function ManageEventsPage() {
           </div>
         ))}
       </div>
+
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="Remove Event"
+        message={`Are you sure you want to remove "${deleteTarget?.title || 'this event'}"?`}
+        confirmLabel="Remove"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }

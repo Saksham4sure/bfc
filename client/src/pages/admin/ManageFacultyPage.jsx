@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus, Trash2, Mail, Phone } from 'lucide-react'
+import ConfirmModal from '../../components/admin/ConfirmModal'
 
 export default function ManageFacultyPage() {
   const [faculty, setFaculty] = useState([
@@ -20,9 +21,16 @@ export default function ManageFacultyPage() {
       phone: '+977 1-4XXXXXX',
     },
   ])
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
-  const handleDelete = (id) => {
-    setFaculty(faculty.filter((f) => f.id !== id))
+  const handleDelete = (member) => {
+    setDeleteTarget(member)
+  }
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return
+    setFaculty((prev) => prev.filter((f) => f.id !== deleteTarget.id))
+    setDeleteTarget(null)
   }
 
   return (
@@ -38,7 +46,7 @@ export default function ManageFacultyPage() {
         {faculty.map((member) => (
           <div key={member.id} className="bg-white rounded-2xl border border-zinc-200 p-5 space-y-3 relative">
             <button
-              onClick={() => handleDelete(member.id)}
+              onClick={() => handleDelete(member)}
               className="absolute top-4 right-4 text-zinc-400 hover:text-red-600 p-1 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -61,6 +69,15 @@ export default function ManageFacultyPage() {
           </div>
         ))}
       </div>
+
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="Remove Faculty Member"
+        message={`Are you sure you want to remove "${deleteTarget?.name || 'this faculty member'}"?`}
+        confirmLabel="Remove"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus, Trash2, Eye, EyeOff, Layers, Palette, Film, Layout, AlignLeft, Sparkles, Monitor, Smartphone } from 'lucide-react'
 import HeroSlider from '../../components/features/home/HeroSlider'
+import ConfirmModal from '../../components/admin/ConfirmModal'
 
 const SLIDER_THEMES = [
   {
@@ -59,6 +60,7 @@ export default function ManageSlidersPage() {
   ])
 
   const [showModal, setShowModal] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const [form, setForm] = useState({
     title: '',
     subtitle: '',
@@ -94,8 +96,14 @@ export default function ManageSlidersPage() {
     })
   }
 
-  const handleDelete = (id) => {
-    setSlides(slides.filter((s) => s.id !== id))
+  const handleDelete = (slide) => {
+    setDeleteTarget(slide)
+  }
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return
+    setSlides((prev) => prev.filter((s) => s.id !== deleteTarget.id))
+    setDeleteTarget(null)
   }
 
   const toggleActive = (id) => {
@@ -188,7 +196,7 @@ export default function ManageSlidersPage() {
                       {slide.isActive ? <Eye className="w-3.5 h-3.5 text-zinc-800" /> : <EyeOff className="w-3.5 h-3.5" />}
                     </button>
                     <button
-                      onClick={() => handleDelete(slide.id)}
+                      onClick={() => handleDelete(slide)}
                       className="p-1 text-zinc-400 hover:text-red-600 cursor-pointer"
                       title="Delete"
                     >
@@ -337,6 +345,15 @@ export default function ManageSlidersPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="Remove Slide"
+        message={`Are you sure you want to remove "${deleteTarget?.title || 'this slide'}"?`}
+        confirmLabel="Remove"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }

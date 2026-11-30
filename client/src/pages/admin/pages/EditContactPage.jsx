@@ -11,12 +11,14 @@ import {
   Inbox,
   Check,
 } from 'lucide-react'
-import { useCMS } from '../../../context/CMSContext'
+import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditContactPage() {
   const { cms, updatePage, resetPage } = useCMS()
   const [formData, setFormData] = useState(cms.contact || {})
   const [saveSuccess, setSaveSuccess] = useState(false)
+  const [confirmDialog, setConfirmDialog] = useState(null)
 
   const handleSave = () => {
     updatePage('contact', formData)
@@ -25,10 +27,16 @@ export default function EditContactPage() {
   }
 
   const handleReset = () => {
-    if (window.confirm('Reset Contact Page content to defaults?')) {
-      resetPage('contact')
-      setTimeout(() => setFormData(cms.contact), 100)
-    }
+    setConfirmDialog({
+      title: 'Reset Contact Page',
+      message: 'Reset Contact Page content to defaults? Unsaved changes will be lost.',
+      confirmLabel: 'Reset Page',
+      onConfirm: () => {
+        resetPage('contact')
+        setFormData(DEFAULT_PAGE_DATA.contact)
+        setConfirmDialog(null)
+      },
+    })
   }
 
   const handleInfoChange = (field, value) => {
@@ -187,6 +195,15 @@ export default function EditContactPage() {
           ))}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={!!confirmDialog}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        onConfirm={() => confirmDialog?.onConfirm?.()}
+        onCancel={() => setConfirmDialog(null)}
+      />
     </div>
   )
 }

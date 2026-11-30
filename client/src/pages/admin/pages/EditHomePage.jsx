@@ -25,8 +25,9 @@ import {
   Film,
   SlidersHorizontal,
 } from 'lucide-react'
-import { useCMS } from '../../../context/CMSContext'
+import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
 import LivePreviewPane from '../../../components/admin/LivePreviewPane'
+import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 const SLIDER_THEMES = [
   {
@@ -80,6 +81,7 @@ export default function EditHomePage() {
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [showAddSlide, setShowAddSlide] = useState(false)
   const [showAddStory, setShowAddStory] = useState(false)
+  const [confirmDialog, setConfirmDialog] = useState(null)
 
   // New slide form
   const [newSlide, setNewSlide] = useState({
@@ -110,12 +112,16 @@ export default function EditHomePage() {
   }
 
   const handleReset = () => {
-    if (window.confirm('Reset Home Page content to default template?')) {
-      resetPage('home')
-      setTimeout(() => {
-        setFormData(cms.home)
-      }, 100)
-    }
+    setConfirmDialog({
+      title: 'Reset Home Page',
+      message: 'Reset Home Page content to the default template? Unsaved changes will be lost.',
+      confirmLabel: 'Reset Page',
+      onConfirm: () => {
+        resetPage('home')
+        setFormData(DEFAULT_PAGE_DATA.home)
+        setConfirmDialog(null)
+      },
+    })
   }
 
   // --- Sliders Actions ---
@@ -140,12 +146,31 @@ export default function EditHomePage() {
   }
 
   const deleteSlide = (id) => {
-    if (formData.heroSlides.length <= 1) {
-      alert('You must have at least one hero slide.')
+    const slides = formData.heroSlides || []
+    if (slides.length <= 1) {
+      setConfirmDialog({
+        title: 'Cannot Remove Last Slide',
+        message: 'You must keep at least one hero slide on the Home Page.',
+        confirmLabel: 'OK',
+        variant: 'dark',
+        hideCancel: true,
+        onConfirm: () => setConfirmDialog(null),
+      })
       return
     }
-    const updated = formData.heroSlides.filter((s) => s.id !== id)
-    setFormData({ ...formData, heroSlides: updated })
+    const target = slides.find((s) => s.id === id)
+    setConfirmDialog({
+      title: 'Remove Hero Slide',
+      message: `Are you sure you want to remove "${target?.title || 'this hero slide'}"?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => ({
+          ...prev,
+          heroSlides: (prev.heroSlides || []).filter((s) => s.id !== id),
+        }))
+        setConfirmDialog(null)
+      },
+    })
   }
 
   const moveSlide = (index, direction) => {
@@ -193,8 +218,19 @@ export default function EditHomePage() {
   }
 
   const deleteStory = (id) => {
-    const updated = (formData.welcomeStories || []).filter((s) => s.id !== id)
-    setFormData({ ...formData, welcomeStories: updated })
+    const target = (formData.welcomeStories || []).find((s) => s.id === id)
+    setConfirmDialog({
+      title: 'Remove Welcome Story',
+      message: `Are you sure you want to remove "${target?.title || 'this story block'}"?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => ({
+          ...prev,
+          welcomeStories: (prev.welcomeStories || []).filter((s) => s.id !== id),
+        }))
+        setConfirmDialog(null)
+      },
+    })
   }
 
   const moveStory = (index, direction) => {
@@ -253,8 +289,19 @@ export default function EditHomePage() {
   }
 
   const deleteStat = (index) => {
-    const updated = formData.stats.filter((_, i) => i !== index)
-    setFormData({ ...formData, stats: updated })
+    const target = (formData.stats || [])[index]
+    setConfirmDialog({
+      title: 'Remove Statistic',
+      message: `Are you sure you want to remove "${target?.label || target?.number || 'this metric'}"?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => ({
+          ...prev,
+          stats: (prev.stats || []).filter((_, i) => i !== index),
+        }))
+        setConfirmDialog(null)
+      },
+    })
   }
 
   // --- Pillars Actions ---
@@ -284,10 +331,21 @@ export default function EditHomePage() {
   }
 
   const deletePillar = (index) => {
-    const updated = formData.aboutSection.pillars.filter((_, i) => i !== index)
-    setFormData({
-      ...formData,
-      aboutSection: { ...formData.aboutSection, pillars: updated },
+    const target = (formData.aboutSection?.pillars || [])[index]
+    setConfirmDialog({
+      title: 'Remove Academic Pillar',
+      message: `Are you sure you want to remove "${target?.title || 'this pillar'}"?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => ({
+          ...prev,
+          aboutSection: {
+            ...prev.aboutSection,
+            pillars: (prev.aboutSection?.pillars || []).filter((_, i) => i !== index),
+          },
+        }))
+        setConfirmDialog(null)
+      },
     })
   }
 
@@ -313,8 +371,19 @@ export default function EditHomePage() {
   }
 
   const deleteTestimonial = (index) => {
-    const updated = (formData.testimonials || []).filter((_, i) => i !== index)
-    setFormData({ ...formData, testimonials: updated })
+    const target = (formData.testimonials || [])[index]
+    setConfirmDialog({
+      title: 'Remove Student Voice',
+      message: `Are you sure you want to remove "${target?.name || 'this student voice'}"?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => ({
+          ...prev,
+          testimonials: (prev.testimonials || []).filter((_, i) => i !== index),
+        }))
+        setConfirmDialog(null)
+      },
+    })
   }
 
   // Map active tab to preview section
@@ -1328,6 +1397,17 @@ export default function EditHomePage() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={!!confirmDialog}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        variant={confirmDialog?.variant}
+        hideCancel={confirmDialog?.hideCancel}
+        onConfirm={() => confirmDialog?.onConfirm?.()}
+        onCancel={() => setConfirmDialog(null)}
+      />
     </div>
   )
 }

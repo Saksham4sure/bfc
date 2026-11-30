@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus, Trash2, Edit2, Bell, CheckCircle } from 'lucide-react'
+import ConfirmModal from '../../components/admin/ConfirmModal'
 
 export default function ManageNoticesPage() {
   const [notices, setNotices] = useState([
@@ -27,6 +28,7 @@ export default function ManageNoticesPage() {
   ])
 
   const [showModal, setShowModal] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const [form, setForm] = useState({
     title: '',
     category: 'General',
@@ -49,8 +51,14 @@ export default function ManageNoticesPage() {
     setForm({ title: '', category: 'General', content: '' })
   }
 
-  const handleDelete = (id) => {
-    setNotices(notices.filter((n) => n.id !== id))
+  const handleDelete = (notice) => {
+    setDeleteTarget(notice)
+  }
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return
+    setNotices((prev) => prev.filter((n) => n.id !== deleteTarget.id))
+    setDeleteTarget(null)
   }
 
   return (
@@ -101,7 +109,7 @@ export default function ManageNoticesPage() {
                 </td>
                 <td className="px-6 py-4 text-right">
                   <button
-                    onClick={() => handleDelete(notice.id)}
+                    onClick={() => handleDelete(notice)}
                     className="p-1.5 text-zinc-400 hover:text-red-600 rounded transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -156,6 +164,15 @@ export default function ManageNoticesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="Remove Notice"
+        message={`Are you sure you want to remove "${deleteTarget?.title || 'this notice'}"?`}
+        confirmLabel="Remove"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }

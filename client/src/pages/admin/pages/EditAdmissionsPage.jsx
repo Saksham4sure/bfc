@@ -12,12 +12,14 @@ import {
   Mail,
   Phone,
 } from 'lucide-react'
-import { useCMS } from '../../../context/CMSContext'
+import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditAdmissionsPage() {
   const { cms, updatePage, resetPage } = useCMS()
   const [formData, setFormData] = useState(cms.admissions || {})
   const [saveSuccess, setSaveSuccess] = useState(false)
+  const [confirmDialog, setConfirmDialog] = useState(null)
 
   const handleSave = () => {
     updatePage('admissions', formData)
@@ -26,10 +28,16 @@ export default function EditAdmissionsPage() {
   }
 
   const handleReset = () => {
-    if (window.confirm('Reset Admissions Page content to defaults?')) {
-      resetPage('admissions')
-      setTimeout(() => setFormData(cms.admissions), 100)
-    }
+    setConfirmDialog({
+      title: 'Reset Admissions Page',
+      message: 'Reset Admissions Page content to defaults? Unsaved changes will be lost.',
+      confirmLabel: 'Reset Page',
+      onConfirm: () => {
+        resetPage('admissions')
+        setFormData(DEFAULT_PAGE_DATA.admissions)
+        setConfirmDialog(null)
+      },
+    })
   }
 
   const handleStatusChange = (appId, newStatus) => {
@@ -204,6 +212,15 @@ export default function EditAdmissionsPage() {
           ))}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={!!confirmDialog}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        onConfirm={() => confirmDialog?.onConfirm?.()}
+        onCancel={() => setConfirmDialog(null)}
+      />
     </div>
   )
 }

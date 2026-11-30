@@ -8,13 +8,15 @@ import {
   ExternalLink,
   CheckCircle2,
 } from 'lucide-react'
-import { useCMS } from '../../../context/CMSContext'
+import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditGalleryPage() {
   const { cms, updatePage, resetPage } = useCMS()
   const [formData, setFormData] = useState(cms.gallery || {})
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [showAddModal, setShowAddModal] = useState(false)
+  const [confirmDialog, setConfirmDialog] = useState(null)
   const [newImage, setNewImage] = useState({
     title: '',
     category: 'Campus',
@@ -28,15 +30,32 @@ export default function EditGalleryPage() {
   }
 
   const handleReset = () => {
-    if (window.confirm('Reset Gallery Page content to defaults?')) {
-      resetPage('gallery')
-      setTimeout(() => setFormData(cms.gallery), 100)
-    }
+    setConfirmDialog({
+      title: 'Reset Gallery Page',
+      message: 'Reset Gallery Page content to defaults? Unsaved changes will be lost.',
+      confirmLabel: 'Reset Page',
+      onConfirm: () => {
+        resetPage('gallery')
+        setFormData(DEFAULT_PAGE_DATA.gallery)
+        setConfirmDialog(null)
+      },
+    })
   }
 
   const deleteItem = (id) => {
-    const updated = (formData.items || []).filter((item) => item.id !== id)
-    setFormData({ ...formData, items: updated })
+    const target = (formData.items || []).find((item) => item.id === id)
+    setConfirmDialog({
+      title: 'Remove Photo',
+      message: `Are you sure you want to remove "${target?.title || 'this photo'}" from the gallery?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => ({
+          ...prev,
+          items: (prev.items || []).filter((item) => item.id !== id),
+        }))
+        setConfirmDialog(null)
+      },
+    })
   }
 
   const handleAdd = (e) => {
@@ -199,6 +218,15 @@ export default function EditGalleryPage() {
           ))}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={!!confirmDialog}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        onConfirm={() => confirmDialog?.onConfirm?.()}
+        onCancel={() => setConfirmDialog(null)}
+      />
     </div>
   )
 }

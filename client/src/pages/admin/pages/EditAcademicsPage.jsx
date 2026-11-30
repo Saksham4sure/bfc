@@ -17,6 +17,7 @@ import {
   ChevronUp,
 } from 'lucide-react'
 import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import ConfirmModal from '../../../components/admin/ConfirmModal'
 import {
   SUB_NAV_PRESETS,
   createEmptySubNav,
@@ -37,6 +38,7 @@ export default function EditAcademicsPage() {
   const [formData, setFormData] = useState(cms.academics || DEFAULT_PAGE_DATA.academics)
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [expandedSubNav, setExpandedSubNav] = useState({})
+  const [confirmDialog, setConfirmDialog] = useState(null)
 
   const handleSave = () => {
     updatePage('academics', formData)
@@ -45,11 +47,17 @@ export default function EditAcademicsPage() {
   }
 
   const handleReset = () => {
-    if (window.confirm('Reset Academics Page content and sub-navigations to defaults?')) {
-      resetPage('academics')
-      setFormData(DEFAULT_PAGE_DATA.academics)
-      setExpandedSubNav({})
-    }
+    setConfirmDialog({
+      title: 'Reset Academics Page',
+      message: 'Reset Academics Page content and sub-navigations to defaults? Unsaved changes will be lost.',
+      confirmLabel: 'Reset Page',
+      onConfirm: () => {
+        resetPage('academics')
+        setFormData(DEFAULT_PAGE_DATA.academics)
+        setExpandedSubNav({})
+        setConfirmDialog(null)
+      },
+    })
   }
 
   const handleProgramChange = (index, field, value) => {
@@ -87,12 +95,21 @@ export default function EditAcademicsPage() {
   }
 
   const deleteFeature = (progIndex, featureIndex) => {
-    setFormData((prev) => {
-      const updated = [...(prev.programs || [])]
-      if (!updated[progIndex]) return prev
-      const features = (updated[progIndex].features || []).filter((_, i) => i !== featureIndex)
-      updated[progIndex] = { ...updated[progIndex], features }
-      return { ...prev, programs: updated }
+    const featName = (formData.programs || [])[progIndex]?.features?.[featureIndex]
+    setConfirmDialog({
+      title: 'Remove Course Highlight',
+      message: `Are you sure you want to remove "${featName || 'this course highlight'}"?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => {
+          const updated = [...(prev.programs || [])]
+          if (!updated[progIndex]) return prev
+          const features = (updated[progIndex].features || []).filter((_, i) => i !== featureIndex)
+          updated[progIndex] = { ...updated[progIndex], features }
+          return { ...prev, programs: updated }
+        })
+        setConfirmDialog(null)
+      },
     })
   }
 
@@ -120,14 +137,31 @@ export default function EditAcademicsPage() {
   }
 
   const deleteProgram = (index) => {
-    if ((formData.programs || []).length <= 1) {
-      alert('You must keep at least one academic program.')
+    const programs = formData.programs || []
+    if (programs.length <= 1) {
+      setConfirmDialog({
+        title: 'Cannot Remove Last Program',
+        message: 'You must keep at least one academic program.',
+        confirmLabel: 'OK',
+        variant: 'dark',
+        hideCancel: true,
+        onConfirm: () => setConfirmDialog(null),
+      })
       return
     }
-    setFormData((prev) => {
-      if ((prev.programs || []).length <= 1) return prev
-      const updated = (prev.programs || []).filter((_, i) => i !== index)
-      return { ...prev, programs: updated }
+    const target = programs[index]
+    setConfirmDialog({
+      title: 'Remove Academic Program',
+      message: `Are you sure you want to remove "${target?.level || `Program #${index + 1}`}" and its sub-navigations?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => {
+          if ((prev.programs || []).length <= 1) return prev
+          const updated = (prev.programs || []).filter((_, i) => i !== index)
+          return { ...prev, programs: updated }
+        })
+        setConfirmDialog(null)
+      },
     })
   }
 
@@ -166,13 +200,23 @@ export default function EditAcademicsPage() {
   }
 
   const deleteSubNav = (progIndex, subIndex) => {
-    setFormData((prev) => {
-      const updated = [...(prev.programs || [])]
-      const targetProgram = updated[progIndex]
-      if (!targetProgram) return prev
-      const subNavs = (targetProgram.subNavs || []).filter((_, i) => i !== subIndex)
-      updated[progIndex] = { ...targetProgram, subNavs }
-      return { ...prev, programs: updated }
+    const prog = (formData.programs || [])[progIndex]
+    const sub = prog?.subNavs?.[subIndex]
+    setConfirmDialog({
+      title: 'Remove Sub-Navigation',
+      message: `Are you sure you want to remove "${sub?.label || 'this sub-navigation'}" from "${prog?.level || 'this program'}"?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => {
+          const updated = [...(prev.programs || [])]
+          const targetProgram = updated[progIndex]
+          if (!targetProgram) return prev
+          const subNavs = (targetProgram.subNavs || []).filter((_, i) => i !== subIndex)
+          updated[progIndex] = { ...targetProgram, subNavs }
+          return { ...prev, programs: updated }
+        })
+        setConfirmDialog(null)
+      },
     })
   }
 
@@ -529,6 +573,7 @@ export default function EditAcademicsPage() {
                             onToggleExpand={() => toggleSubExpand(subKey)}
                             onChange={(updater) => updateSubNav(index, subIndex, updater)}
                             onDelete={() => deleteSubNav(index, subIndex)}
+                            onRequestConfirm={setConfirmDialog}
                           />
                         )
                       })}
@@ -540,6 +585,17 @@ export default function EditAcademicsPage() {
           })}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={!!confirmDialog}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        variant={confirmDialog?.variant}
+        hideCancel={confirmDialog?.hideCancel}
+        onConfirm={() => confirmDialog?.onConfirm?.()}
+        onCancel={() => setConfirmDialog(null)}
+      />
     </div>
   )
 }
@@ -551,6 +607,7 @@ function SubNavEditorCard({
   onToggleExpand,
   onChange,
   onDelete,
+  onRequestConfirm,
 }) {
   const Icon =
     sub.type === 'syllabus'
@@ -725,10 +782,18 @@ function SubNavEditorCard({
                       <button
                         type="button"
                         onClick={() =>
-                          onChange((cur) => ({
-                            ...cur,
-                            subjects: (cur.subjects || []).filter((_, i) => i !== sIdx),
-                          }))
+                          onRequestConfirm({
+                            title: 'Remove Subject',
+                            message: `Are you sure you want to remove "${subj || 'this subject'}"?`,
+                            confirmLabel: 'Remove',
+                            onConfirm: () => {
+                              onChange((cur) => ({
+                                ...cur,
+                                subjects: (cur.subjects || []).filter((_, i) => i !== sIdx),
+                              }))
+                              onRequestConfirm(null)
+                            },
+                          })
                         }
                         className="p-1 text-zinc-400 hover:text-red-500 cursor-pointer"
                       >
@@ -814,10 +879,18 @@ function SubNavEditorCard({
                     <button
                       type="button"
                       onClick={() =>
-                        onChange((cur) => ({
-                          ...cur,
-                          units: (cur.units || []).filter((_, i) => i !== uIdx),
-                        }))
+                        onRequestConfirm({
+                          title: 'Remove Syllabus Unit',
+                          message: `Are you sure you want to remove "${unit.title || 'this syllabus unit'}"?`,
+                          confirmLabel: 'Remove',
+                          onConfirm: () => {
+                            onChange((cur) => ({
+                              ...cur,
+                              units: (cur.units || []).filter((_, i) => i !== uIdx),
+                            }))
+                            onRequestConfirm(null)
+                          },
+                        })
                       }
                       className="absolute top-2.5 right-2.5 text-zinc-400 hover:text-red-500 cursor-pointer"
                     >
@@ -902,10 +975,18 @@ function SubNavEditorCard({
                   <button
                     type="button"
                     onClick={() =>
-                      onChange((cur) => ({
-                        ...cur,
-                        materials: (cur.materials || []).filter((_, i) => i !== mIdx),
-                      }))
+                      onRequestConfirm({
+                        title: 'Remove Note Resource',
+                        message: `Are you sure you want to remove "${mat.title || 'this note resource'}"?`,
+                        confirmLabel: 'Remove',
+                        onConfirm: () => {
+                          onChange((cur) => ({
+                            ...cur,
+                            materials: (cur.materials || []).filter((_, i) => i !== mIdx),
+                          }))
+                          onRequestConfirm(null)
+                        },
+                      })
                     }
                     className="absolute top-2.5 right-2.5 text-zinc-400 hover:text-red-500 cursor-pointer"
                   >

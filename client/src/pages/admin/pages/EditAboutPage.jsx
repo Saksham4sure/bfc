@@ -9,12 +9,14 @@ import {
   RotateCcw,
   ExternalLink,
 } from 'lucide-react'
-import { useCMS } from '../../../context/CMSContext'
+import { useCMS, DEFAULT_PAGE_DATA } from '../../../context/CMSContext'
+import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditAboutPage() {
   const { cms, updatePage, resetPage } = useCMS()
   const [formData, setFormData] = useState(cms.about || {})
   const [saveSuccess, setSaveSuccess] = useState(false)
+  const [confirmDialog, setConfirmDialog] = useState(null)
 
   const handleSave = () => {
     updatePage('about', formData)
@@ -23,10 +25,16 @@ export default function EditAboutPage() {
   }
 
   const handleReset = () => {
-    if (window.confirm('Reset About Page content to defaults?')) {
-      resetPage('about')
-      setTimeout(() => setFormData(cms.about), 100)
-    }
+    setConfirmDialog({
+      title: 'Reset About Page',
+      message: 'Reset About Page content to defaults? Unsaved changes will be lost.',
+      confirmLabel: 'Reset Page',
+      onConfirm: () => {
+        resetPage('about')
+        setFormData(DEFAULT_PAGE_DATA.about)
+        setConfirmDialog(null)
+      },
+    })
   }
 
   const handleValueChange = (index, field, value) => {
@@ -48,8 +56,19 @@ export default function EditAboutPage() {
   }
 
   const deleteValue = (index) => {
-    const updated = formData.coreValues.filter((_, i) => i !== index)
-    setFormData({ ...formData, coreValues: updated })
+    const target = (formData.coreValues || [])[index]
+    setConfirmDialog({
+      title: 'Remove Core Value',
+      message: `Are you sure you want to remove "${target?.title || 'this core value'}"?`,
+      confirmLabel: 'Remove',
+      onConfirm: () => {
+        setFormData((prev) => ({
+          ...prev,
+          coreValues: (prev.coreValues || []).filter((_, i) => i !== index),
+        }))
+        setConfirmDialog(null)
+      },
+    })
   }
 
   return (
@@ -290,6 +309,15 @@ export default function EditAboutPage() {
           ))}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={!!confirmDialog}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        onConfirm={() => confirmDialog?.onConfirm?.()}
+        onCancel={() => setConfirmDialog(null)}
+      />
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Trash2, Edit2, GripVertical, Check, X, Menu, CornerDownRight } from 'lucide-react'
 import api from '../../services/api'
 import { DEFAULT_NAV_LINKS } from '../../utils/constants'
+import ConfirmModal from '../../components/admin/ConfirmModal'
 
 export default function ManageNavbarPage() {
   const [navItems, setNavItems] = useState([])
@@ -9,6 +10,8 @@ export default function ManageNavbarPage() {
   const [showAddModal, setShowAddModal] = useState(false)
   const [parentForChild, setParentForChild] = useState(null)
   const [formData, setFormData] = useState({ label: '', path: '', order: 0 })
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
     fetchNav()
@@ -55,13 +58,21 @@ export default function ManageNavbarPage() {
     }
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this navigation item?')) return
+  const handleDelete = (item) => {
+    setDeleteTarget(item)
+  }
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    setIsDeleting(true)
     try {
-      await api.delete(`/nav/${id}`)
+      await api.delete(`/nav/${deleteTarget.id}`)
+      setDeleteTarget(null)
       fetchNav()
     } catch (err) {
       alert('Error deleting navigation link: ' + (err.response?.data?.message || err.message))
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -127,7 +138,7 @@ export default function ManageNavbarPage() {
                   </button>
 
                   <button
-                    onClick={() => handleDelete(item.id)}
+                    onClick={() => handleDelete(item)}
                     className="p-1.5 text-zinc-400 hover:text-red-600 rounded-md transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -148,7 +159,7 @@ export default function ManageNavbarPage() {
                         <span className="text-[11px] text-zinc-400 font-mono">{child.path}</span>
                       </div>
                       <button
-                        onClick={() => handleDelete(child.id)}
+                        onClick={() => handleDelete(child)}
                         className="text-zinc-400 hover:text-red-600 p-1 rounded cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -210,6 +221,16 @@ export default function ManageNavbarPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="Remove Navigation Item"
+        message={`Are you sure you want to remove "${deleteTarget?.label || 'this navigation item'}"?`}
+        confirmLabel="Remove"
+        isLoading={isDeleting}
+        onConfirm={confirmDelete}
+        onCancel={() => !isDeleting && setDeleteTarget(null)}
+      />
     </div>
   )
 }
