@@ -11,6 +11,7 @@ import {
   Phone,
   Menu as MenuIcon,
   Settings,
+  Megaphone,
   LogOut,
   ExternalLink,
   ChevronRight,
@@ -41,6 +42,7 @@ const MENU_GROUPS = [
   {
     title: 'Configuration',
     items: [
+      { name: 'Visitor Popup', path: '/admin/popup', icon: Megaphone, publicUrl: '/' },
       { name: 'Site Settings', path: '/admin/settings', icon: Settings },
     ],
   },

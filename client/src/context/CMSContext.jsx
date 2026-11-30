@@ -486,6 +486,25 @@ export const DEFAULT_PAGE_DATA = {
       },
     ],
   },
+
+  popup: {
+    enabled: true,
+    showOncePerSession: true,
+    badge: 'Featured Campus Event',
+    title: 'Annual Science & Robotics Exhibition 2026',
+    subtitle: 'Open Campus Showcase · Satdobato, Lalitpur',
+    description:
+      'Join our faculty and student researchers for live laboratory demonstrations, STEM prototype showcases, and guided campus visits across +2 Science, Management, and Humanities & Law.',
+    eventDate: '2026-11-12',
+    eventTime: '11:00 AM – 03:00 PM',
+    eventLocation: 'Auditorium Hall A & Science Labs',
+    highlightTag: 'Open to Students & Parents',
+    imageUrl: '/images/science-lab.jpg',
+    buttonText: 'View Event Schedule',
+    buttonLink: '/notices',
+    secondaryButtonText: 'Apply Now',
+    secondaryButtonLink: '/admissions',
+  },
 }
 
 const CMSContext = createContext(null)
@@ -545,6 +564,14 @@ export function CMSProvider({ children }) {
       localStorage.setItem(`bfc_cms_page_${pageKey}`, JSON.stringify(pageContent))
       return updated
     })
+
+    if (pageKey === 'popup') {
+      try {
+        sessionStorage.removeItem('bfc_visitor_popup_dismissed')
+      } catch {
+        // Ignore sessionStorage access errors
+      }
+    }
 
     try {
       await api.put(`/pages/${pageKey}`, pageContent)

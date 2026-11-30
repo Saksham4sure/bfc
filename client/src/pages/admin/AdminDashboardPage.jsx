@@ -353,9 +353,15 @@ export default function AdminDashboardPage() {
             <span>
               Public bulletin: <strong className="text-zinc-800">{notices.length}</strong> circulars ({importantNotices} marked urgent)
             </span>
-            <span className="font-mono text-[11px]">
-              {cms.home?.stats?.length || 0} Home Counters
-            </span>
+            <Link
+              to="/admin/popup"
+              className="font-mono text-[11px] hover:text-zinc-900 transition-colors"
+            >
+              Visitor Popup:{' '}
+              <strong className={cms.popup?.enabled ? 'text-zinc-900' : 'text-zinc-400'}>
+                {cms.popup?.enabled ? 'Enabled' : 'Disabled'}
+              </strong>
+            </Link>
           </div>
         </div>
       </div>

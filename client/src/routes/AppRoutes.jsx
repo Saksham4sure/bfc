@@ -18,6 +18,7 @@ import AdminLoginPage from '../pages/admin/AdminLoginPage'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage'
 import ManageNavbarPage from '../pages/admin/ManageNavbarPage'
 import ManageSettingsPage from '../pages/admin/ManageSettingsPage'
+import ManagePopupPage from '../pages/admin/ManagePopupPage'
 
 // Custom Page CMS Editors
 import EditHomePage from '../pages/admin/pages/EditHomePage'
@@ -65,6 +66,7 @@ export default function AppRoutes() {
         <Route path="pages/contact" element={<EditContactPage />} />
 
         {/* Site-wide Configuration */}
+        <Route path="popup" element={<ManagePopupPage />} />
         <Route path="navbar" element={<ManageNavbarPage />} />
         <Route path="settings" element={<ManageSettingsPage />} />
 
