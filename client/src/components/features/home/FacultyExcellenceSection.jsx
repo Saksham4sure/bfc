@@ -25,11 +25,14 @@ const ICON_MAP = {
   Heart,
 }
 
-const DEFAULT_PORTRAITS = [
-  '/images/faculty-principal.jpg',
-  '/images/faculty-science.jpg',
-  '/images/faculty-management.jpg',
-]
+function getInitials(name = '') {
+  return String(name)
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('') || 'BF'
+}
 
 export default function FacultyExcellenceSection() {
   const { cms } = useCMS()
@@ -114,20 +117,23 @@ export default function FacultyExcellenceSection() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
-                {facultyList.map((member, idx) => {
-                  const portrait =
-                    member.imageUrl || DEFAULT_PORTRAITS[idx % DEFAULT_PORTRAITS.length]
-                  return (
+                {facultyList.map((member, idx) => (
                     <article
                       key={member.id || idx}
                       className="group border-t border-[#0F1E36]/20 pt-5 space-y-4"
                     >
                       <div className="relative aspect-[3/4] overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0]">
-                        <img
-                          src={portrait}
-                          alt={member.name}
-                          className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                        />
+                        {member.imageUrl ? (
+                          <img
+                            src={member.imageUrl}
+                            alt={member.name}
+                            className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-[#091326] text-[#C8A45D] font-editorial text-5xl">
+                            {getInitials(member.name)}
+                          </div>
+                        )}
                       </div>
 
                       <div className="space-y-2 pt-1">
@@ -156,8 +162,7 @@ export default function FacultyExcellenceSection() {
                         )}
                       </div>
                     </article>
-                  )
-                })}
+                ))}
               </div>
             </div>
           </Reveal>

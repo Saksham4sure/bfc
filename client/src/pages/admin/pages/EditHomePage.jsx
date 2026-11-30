@@ -58,14 +58,6 @@ const STORY_THEMES = [
   { id: 'centered-spotlight', name: 'Panoramic Spotlight', icon: Maximize2, desc: 'Wide documentary plate with two-column narrative' },
 ]
 
-const PRESET_IMAGES = [
-  { label: 'Campus Hall', url: '/images/campus-hero.jpg' },
-  { label: 'Morning Courtyard', url: '/images/campus-courtyard.jpg' },
-  { label: 'Reference Library', url: '/images/library-study.jpg' },
-  { label: 'Science Laboratory', url: '/images/science-lab.jpg' },
-  { label: 'Seminar Room', url: '/images/classroom-seminar.jpg' },
-]
-
 export default function EditHomePage() {
   const { cms, updatePage, resetPage } = useCMS()
   const homeData = cms.home || {}
@@ -283,7 +275,7 @@ export default function EditHomePage() {
   const addStat = () => {
     const updated = [
       ...(formData.stats || []),
-      { id: `stat-${Date.now()}`, number: '100+', label: 'New Metric' },
+      { id: `stat-${Date.now()}`, number: '', label: '' },
     ]
     setFormData({ ...formData, stats: updated })
   }
@@ -320,8 +312,8 @@ export default function EditHomePage() {
       {
         id: `pil-${Date.now()}`,
         icon: 'BookOpen',
-        title: 'New Academic Pillar',
-        desc: 'Comprehensive guidance and structured learning.',
+        title: '',
+        desc: '',
       },
     ]
     setFormData({
@@ -671,22 +663,9 @@ export default function EditHomePage() {
                         type="text"
                         value={newSlide.imageUrl}
                         onChange={(e) => setNewSlide({ ...newSlide, imageUrl: e.target.value })}
-                        placeholder="/images/campus-hero.jpg or https://..."
+                        placeholder="https://... or /images/..."
                         className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
                       />
-                      <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] text-zinc-500">
-                        <span>Presets:</span>
-                        {PRESET_IMAGES.map((preset, i) => (
-                          <button
-                            key={i}
-                            type="button"
-                            onClick={() => setNewSlide({ ...newSlide, imageUrl: preset.url })}
-                            className="px-1.5 py-0.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded text-[10px]"
-                          >
-                            {preset.label}
-                          </button>
-                        ))}
-                      </div>
                     </div>
 
                     <div className="pt-2 flex justify-end gap-2">
@@ -1087,8 +1066,13 @@ export default function EditHomePage() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {formData.stats?.map((stat, i) => (
+              {(formData.stats || []).length === 0 ? (
+                <div className="bg-white p-6 rounded-2xl border border-zinc-200 text-xs text-zinc-500">
+                  No key statistics published yet. Click &ldquo;Add Counter&rdquo; to publish verified institutional metrics.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {formData.stats?.map((stat, i) => (
                   <div key={stat.id || i} className="bg-white p-4 rounded-xl border border-zinc-200 relative">
                     <button
                       onClick={() => deleteStat(i)}
@@ -1102,6 +1086,7 @@ export default function EditHomePage() {
                         <input
                           type="text"
                           value={stat.number}
+                          placeholder="e.g. 20+"
                           onChange={(e) => handleStatChange(i, 'number', e.target.value)}
                           className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-base font-bold text-zinc-900"
                         />
@@ -1111,14 +1096,16 @@ export default function EditHomePage() {
                         <input
                           type="text"
                           value={stat.label}
+                          placeholder="Metric description"
                           onChange={(e) => handleStatChange(i, 'label', e.target.value)}
                           className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs text-zinc-600"
                         />
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

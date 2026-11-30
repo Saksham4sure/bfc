@@ -23,13 +23,6 @@ import {
 } from '../../utils/academics'
 import Reveal from '../../components/common/Reveal'
 
-const DEFAULT_PROGRAM_IMAGES = [
-  '/images/classroom-seminar.jpg',
-  '/images/science-lab.jpg',
-  '/images/library-study.jpg',
-  '/images/campus-activity.jpg',
-]
-
 export default function AcademicProgramDetailPage() {
   const { slug, subSlug } = useParams()
   const { cms } = useCMS()
@@ -72,9 +65,7 @@ export default function AcademicProgramDetailPage() {
     ? subNavs.find((item) => slugifyText(item.slug || item.type) === normalizedSubSlug)
     : null
 
-  const coverImage =
-    program.imageUrl ||
-    DEFAULT_PROGRAM_IMAGES[Math.max(0, programIndex) % DEFAULT_PROGRAM_IMAGES.length]
+  const coverImage = program.imageUrl || ''
 
   const isMissingSubNav = Boolean(subSlug && !activeSubNav)
 
@@ -287,11 +278,22 @@ function OverviewContentView({ program, programSlug, coverImage, subNavs }) {
           <div className="lg:col-span-6">
             <figure className="space-y-2.5">
               <div className="overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] aspect-[16/11]">
-                <img
-                  src={coverImage}
-                  alt={program.level}
-                  className="w-full h-full object-cover"
-                />
+                {coverImage ? (
+                  <img
+                    src={coverImage}
+                    alt={program.level}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-[#091326] text-[#FBF9F4] flex flex-col items-center justify-center p-8 text-center space-y-2">
+                    <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#C8A45D]">
+                      {program.subtitle || 'Academic Pathway'}
+                    </span>
+                    <span className="font-editorial text-3xl text-[#FBF9F4]">
+                      {program.level}
+                    </span>
+                  </div>
+                )}
               </div>
               <figcaption className="flex justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-[#64748B]">
                 <span>{program.level}</span>

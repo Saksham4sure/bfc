@@ -3,22 +3,7 @@ import { Plus, Trash2, Calendar, MapPin } from 'lucide-react'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 
 export default function ManageEventsPage() {
-  const [events, setEvents] = useState([
-    {
-      id: '1',
-      title: 'Annual Sports & Athletic Meet 2026',
-      date: '2026-11-15',
-      location: 'College Sports Ground',
-      description: 'Track and field events, inter-house soccer tournaments, and medal ceremonies.',
-    },
-    {
-      id: '2',
-      title: 'Science & Robotics Symposium',
-      date: '2026-11-28',
-      location: 'Auditorium Hall A',
-      description: 'Hands-on tech exhibits and project demonstrations by senior students.',
-    },
-  ])
+  const [events, setEvents] = useState([])
   const [deleteTarget, setDeleteTarget] = useState(null)
 
   const handleDelete = (ev) => {

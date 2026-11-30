@@ -26,13 +26,6 @@ import {
   slugifyText,
 } from '../../../utils/academics'
 
-const PRESET_PROGRAM_IMAGES = [
-  { label: 'Classroom', url: '/images/classroom-seminar.jpg' },
-  { label: 'Science Lab', url: '/images/science-lab.jpg' },
-  { label: 'Library', url: '/images/library-study.jpg' },
-  { label: 'Campus Steps', url: '/images/campus-activity.jpg' },
-]
-
 export default function EditAcademicsPage() {
   const { cms, updatePage, resetPage } = useCMS()
   const [formData, setFormData] = useState(cms.academics || DEFAULT_PAGE_DATA.academics)
@@ -449,21 +442,9 @@ export default function EditAcademicsPage() {
                       type="text"
                       value={prog.imageUrl || ''}
                       onChange={(e) => handleProgramChange(index, 'imageUrl', e.target.value)}
-                      placeholder="/images/science-lab.jpg"
+                      placeholder="https://... or /images/..."
                       className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
                     />
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {PRESET_PROGRAM_IMAGES.map((preset) => (
-                        <button
-                          key={preset.url}
-                          type="button"
-                          onClick={() => handleProgramChange(index, 'imageUrl', preset.url)}
-                          className="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-[10px] text-zinc-700 cursor-pointer"
-                        >
-                          {preset.label}
-                        </button>
-                      ))}
-                    </div>
                   </div>
                 </div>
 

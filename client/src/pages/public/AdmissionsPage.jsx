@@ -165,7 +165,7 @@ export default function AdmissionsPage() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-[2px] border border-[#0F1E36]/20 bg-[#FBF9F4] focus:outline-none focus:border-[#0F1E36] text-sm"
-                      placeholder="applicant@example.com"
+                      placeholder="name@domain.com"
                     />
                   </div>
                 </div>

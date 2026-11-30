@@ -8,29 +8,11 @@ import {
   Eye,
   EyeOff,
   Calendar,
-  Link2,
   Image as ImageIcon,
 } from 'lucide-react'
 import { useCMS, DEFAULT_PAGE_DATA } from '../../context/CMSContext'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 import { VisitorPopupCard } from '../../components/common/VisitorPopup'
-
-const PRESET_IMAGES = [
-  { label: 'Science Lab', url: '/images/science-lab.jpg' },
-  { label: 'Campus Hall', url: '/images/campus-hero.jpg' },
-  { label: 'Courtyard', url: '/images/campus-courtyard.jpg' },
-  { label: 'Library', url: '/images/library-study.jpg' },
-  { label: 'Seminar Room', url: '/images/classroom-seminar.jpg' },
-  { label: 'Campus Activity', url: '/images/campus-activity.jpg' },
-  { label: 'No Image', url: '' },
-]
-
-const QUICK_ROUTES = [
-  { label: 'Notices & Events', path: '/notices' },
-  { label: 'Admissions', path: '/admissions' },
-  { label: 'Academics', path: '/academics' },
-  { label: 'Contact', path: '/contact' },
-]
 
 export default function ManagePopupPage() {
   const { cms, updatePage, resetPage } = useCMS()
@@ -284,7 +266,7 @@ export default function ManagePopupPage() {
                 type="text"
                 value={formData.badge || ''}
                 onChange={(e) => updateField('badge', e.target.value)}
-                placeholder="Featured Campus Event"
+                placeholder="Enter badge"
                 className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs"
               />
             </div>
@@ -297,7 +279,7 @@ export default function ManagePopupPage() {
                 type="text"
                 value={formData.highlightTag || ''}
                 onChange={(e) => updateField('highlightTag', e.target.value)}
-                placeholder="Open to Students & Parents"
+                placeholder="Optional tag"
                 className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs"
               />
             </div>
@@ -312,7 +294,7 @@ export default function ManagePopupPage() {
               required
               value={formData.title || ''}
               onChange={(e) => updateField('title', e.target.value)}
-              placeholder="Annual Science & Robotics Exhibition 2026"
+              placeholder="Enter popup headline"
               className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-bold text-zinc-900"
             />
           </div>
@@ -325,7 +307,7 @@ export default function ManagePopupPage() {
               type="text"
               value={formData.subtitle || ''}
               onChange={(e) => updateField('subtitle', e.target.value)}
-              placeholder="Open Campus Showcase · Satdobato, Lalitpur"
+              placeholder="Enter optional subtitle"
               className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs"
             />
           </div>
@@ -373,7 +355,7 @@ export default function ManagePopupPage() {
                   type="text"
                   value={formData.eventTime || ''}
                   onChange={(e) => updateField('eventTime', e.target.value)}
-                  placeholder="11:00 AM – 03:00 PM"
+                  placeholder="e.g. 10:00 AM – 02:00 PM"
                   className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
                 />
               </div>
@@ -387,7 +369,7 @@ export default function ManagePopupPage() {
                 type="text"
                 value={formData.eventLocation || ''}
                 onChange={(e) => updateField('eventLocation', e.target.value)}
-                placeholder="Auditorium Hall A & Science Labs"
+                placeholder="Enter venue or hall"
                 className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs"
               />
             </div>
@@ -408,21 +390,9 @@ export default function ManagePopupPage() {
                 type="text"
                 value={formData.imageUrl || ''}
                 onChange={(e) => updateField('imageUrl', e.target.value)}
-                placeholder="/images/science-lab.jpg"
+                placeholder="https://... or /images/..."
                 className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
               />
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {PRESET_IMAGES.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => updateField('imageUrl', preset.url)}
-                    className="px-2 py-0.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded text-[10px] cursor-pointer"
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-zinc-100">
@@ -434,7 +404,7 @@ export default function ManagePopupPage() {
                   type="text"
                   value={formData.buttonText || ''}
                   onChange={(e) => updateField('buttonText', e.target.value)}
-                  placeholder="View Event Schedule"
+                  placeholder="Enter button label"
                   className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs"
                 />
               </div>
@@ -450,21 +420,6 @@ export default function ManagePopupPage() {
                   className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
                 />
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-500">
-              <Link2 className="w-3 h-3" />
-              <span>Quick links:</span>
-              {QUICK_ROUTES.map((route) => (
-                <button
-                  key={route.path}
-                  type="button"
-                  onClick={() => updateField('buttonLink', route.path)}
-                  className="px-2 py-0.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded font-mono cursor-pointer"
-                >
-                  {route.path}
-                </button>
-              ))}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-zinc-100">

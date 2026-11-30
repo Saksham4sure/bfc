@@ -4,11 +4,14 @@ import { useCMS } from '../../context/CMSContext'
 import { COLLEGE_INFO } from '../../utils/constants'
 import Reveal from '../../components/common/Reveal'
 
-const DEFAULT_PORTRAITS = [
-  '/images/faculty-principal.jpg',
-  '/images/faculty-science.jpg',
-  '/images/faculty-management.jpg',
-]
+function getInitials(name = '') {
+  return String(name)
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('') || 'BF'
+}
 
 export default function AboutPage() {
   const { cms } = useCMS()
@@ -197,11 +200,17 @@ export default function AboutPage() {
                   className="border-t border-[#0F1E36]/20 pt-5 space-y-4 group"
                 >
                   <div className="aspect-[3/4] overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0]">
-                    <img
-                      src={member.imageUrl || DEFAULT_PORTRAITS[idx % DEFAULT_PORTRAITS.length]}
-                      alt={member.name}
-                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
-                    />
+                    {member.imageUrl ? (
+                      <img
+                        src={member.imageUrl}
+                        alt={member.name}
+                        className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-[#091326] text-[#C8A45D] font-editorial text-5xl">
+                        {getInitials(member.name)}
+                      </div>
+                    )}
                   </div>
                   <div className="space-y-1.5">
                     <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#8D6E32]">

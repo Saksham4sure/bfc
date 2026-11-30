@@ -48,8 +48,8 @@ export default function EditAboutPage() {
       ...(formData.coreValues || []),
       {
         id: `val-${Date.now()}`,
-        title: 'New Value',
-        desc: 'Commitment to student excellence and character development.',
+        title: '',
+        desc: '',
       },
     ]
     setFormData({ ...formData, coreValues: updated })

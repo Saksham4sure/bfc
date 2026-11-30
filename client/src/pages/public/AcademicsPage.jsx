@@ -4,13 +4,6 @@ import { useCMS } from '../../context/CMSContext'
 import { getProgramPath, getProgramSubNavs, slugifyText } from '../../utils/academics'
 import Reveal from '../../components/common/Reveal'
 
-const DEFAULT_PROGRAM_IMAGES = [
-  '/images/classroom-seminar.jpg',
-  '/images/science-lab.jpg',
-  '/images/library-study.jpg',
-  '/images/campus-activity.jpg',
-]
-
 export default function AcademicsPage() {
   const { cms } = useCMS()
   const academics = cms.academics || {}
@@ -43,8 +36,6 @@ export default function AcademicsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
           {programs.map((prog, idx) => {
             const isReversed = idx % 2 === 1
-            const imgSrc =
-              prog.imageUrl || DEFAULT_PROGRAM_IMAGES[idx % DEFAULT_PROGRAM_IMAGES.length]
             const programPath = getProgramPath(prog)
             const subNavs = getProgramSubNavs(prog)
 
@@ -59,11 +50,22 @@ export default function AcademicsPage() {
                     <Link to={programPath} className="block group">
                       <figure className="space-y-2.5">
                         <div className="overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] aspect-[16/10]">
-                          <img
-                            src={imgSrc}
-                            alt={prog.level}
-                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                          />
+                          {prog.imageUrl ? (
+                            <img
+                              src={prog.imageUrl}
+                              alt={prog.level}
+                              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-[#091326] text-[#FBF9F4] flex flex-col items-center justify-center p-8 text-center space-y-2">
+                              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#C8A45D]">
+                                Pathway {prog.code || String(idx + 1).padStart(2, '0')}
+                              </span>
+                              <span className="font-editorial text-3xl text-[#FBF9F4]">
+                                {prog.level}
+                              </span>
+                            </div>
+                          )}
                         </div>
                         <figcaption className="flex justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-[#64748B]">
                           <span>PATHWAY {String(idx + 1).padStart(2, '0')}</span>

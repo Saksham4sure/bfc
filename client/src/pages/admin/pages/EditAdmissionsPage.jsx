@@ -167,50 +167,56 @@ export default function EditAdmissionsPage() {
           </h3>
         </div>
 
-        <div className="space-y-3">
-          {applications.map((app) => (
-            <div key={app.id} className="bg-white p-5 rounded-2xl border border-zinc-200 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h4 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-                    <User className="w-3.5 h-3.5 text-zinc-400" />
-                    <span>{app.fullName}</span>
-                  </h4>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500 mt-1">
-                    <span className="flex items-center gap-1">
-                      <Mail className="w-3 h-3 text-zinc-400" />
-                      {app.email}
-                    </span>
-                    <span>&bull;</span>
-                    <span className="flex items-center gap-1">
-                      <Phone className="w-3 h-3 text-zinc-400" />
-                      {app.phone}
-                    </span>
+        {applications.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-zinc-200 p-8 text-center text-xs text-zinc-500">
+            No student admission applications received yet.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {applications.map((app) => (
+              <div key={app.id} className="bg-white p-5 rounded-2xl border border-zinc-200 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                      <User className="w-3.5 h-3.5 text-zinc-400" />
+                      <span>{app.fullName}</span>
+                    </h4>
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500 mt-1">
+                      <span className="flex items-center gap-1">
+                        <Mail className="w-3 h-3 text-zinc-400" />
+                        {app.email}
+                      </span>
+                      <span>&bull;</span>
+                      <span className="flex items-center gap-1">
+                        <Phone className="w-3 h-3 text-zinc-400" />
+                        {app.phone}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={app.status || 'PENDING'}
+                      onChange={(e) => handleStatusChange(app.id, e.target.value)}
+                      className="px-2.5 py-1 rounded-md text-xs font-semibold border border-zinc-200 bg-zinc-50 text-zinc-800"
+                    >
+                      <option value="PENDING">Pending Review</option>
+                      <option value="REVIEWED">Under Review</option>
+                      <option value="ACCEPTED">Accepted</option>
+                      <option value="REJECTED">Declined</option>
+                    </select>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <select
-                    value={app.status || 'PENDING'}
-                    onChange={(e) => handleStatusChange(app.id, e.target.value)}
-                    className="px-2.5 py-1 rounded-md text-xs font-semibold border border-zinc-200 bg-zinc-50 text-zinc-800"
-                  >
-                    <option value="PENDING">Pending Review</option>
-                    <option value="REVIEWED">Under Review</option>
-                    <option value="ACCEPTED">Accepted</option>
-                    <option value="REJECTED">Declined</option>
-                  </select>
+                <div className="bg-zinc-50 p-3 rounded-xl border border-zinc-150 text-xs text-zinc-600">
+                  <span className="font-semibold text-zinc-800">Target Program: {app.program}</span>
+                  {app.gpaScore && <span className="ml-2 font-mono text-zinc-500">(GPA: {app.gpaScore})</span>}
+                  {app.message && <p className="mt-1 text-zinc-500 italic">&ldquo;{app.message}&rdquo;</p>}
                 </div>
               </div>
-
-              <div className="bg-zinc-50 p-3 rounded-xl border border-zinc-150 text-xs text-zinc-600">
-                <span className="font-semibold text-zinc-800">Target Program: {app.program}</span>
-                {app.gpaScore && <span className="ml-2 font-mono text-zinc-500">(GPA: {app.gpaScore})</span>}
-                {app.message && <p className="mt-1 text-zinc-500 italic">&ldquo;{app.message}&rdquo;</p>}
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <ConfirmModal

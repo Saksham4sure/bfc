@@ -3,20 +3,7 @@ import { Plus, Trash2, Image as ImageIcon } from 'lucide-react'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 
 export default function ManageGalleryPage() {
-  const [images, setImages] = useState([
-    {
-      id: '1',
-      title: 'Main Academic Block & Central Courtyard',
-      category: 'Campus',
-      url: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=800&q=80',
-    },
-    {
-      id: '2',
-      title: 'Advanced Science Practical Laboratory',
-      category: 'Laboratory',
-      url: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80',
-    },
-  ])
+  const [images, setImages] = useState([])
   const [deleteTarget, setDeleteTarget] = useState(null)
 
   const handleDelete = (img) => {

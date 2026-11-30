@@ -1,39 +1,47 @@
+import dotenv from 'dotenv'
 import bcrypt from 'bcrypt'
 import prisma from '../config/db.js'
+
+dotenv.config()
 
 async function main() {
   console.log('Seeding initial data for Bright Future School/College...')
 
-  // 1. Seed Super Admin
-  const defaultAdminEmail = 'admin@brightfuture.edu.np'
+  const adminUsername = process.env.ADMIN_USERNAME
+  const adminPassword = process.env.ADMIN_PASSWORD
+
+  if (!adminUsername || !adminPassword) {
+    throw new Error('ADMIN_USERNAME and ADMIN_PASSWORD must be set in environment variables')
+  }
+
   const existingAdmin = await prisma.user.findUnique({
-    where: { email: defaultAdminEmail },
+    where: { email: adminUsername.toLowerCase() },
   })
 
   if (!existingAdmin) {
     const salt = await bcrypt.genSalt(10)
-    const hashedPassword = await bcrypt.hash('admin123', salt)
+    const hashedPassword = await bcrypt.hash(adminPassword, salt)
 
     await prisma.user.create({
       data: {
-        email: defaultAdminEmail,
+        email: adminUsername.toLowerCase(),
         password: hashedPassword,
-        name: 'Super Admin',
+        name: 'Administrator',
         role: 'SUPER_ADMIN',
       },
     })
-    console.log(`Default Super Admin created: ${defaultAdminEmail} (password: admin123)`)
+    console.log(`Super Admin account seeded for username: ${adminUsername}`)
   } else {
     console.log('Admin user already exists.')
   }
 
-  // 2. Seed Default Site Settings
+  // Seed Default Site Settings
   const defaultSettings = [
     { key: 'school_name', value: 'Bright Future School / College' },
     { key: 'school_tagline', value: 'Empowering Young Minds for a Brighter Tomorrow' },
-    { key: 'school_phone', value: '+977-1-4XXXXXX' },
-    { key: 'school_email', value: 'info@brightfuture.edu.np' },
-    { key: 'school_address', value: 'Kathmandu, Nepal' },
+    { key: 'school_phone', value: '01-5434319 / 9851153747' },
+    { key: 'school_email', value: 'info@bfc.edu.np' },
+    { key: 'school_address', value: 'Satdobato, Lalitpur, Nepal' },
     { key: 'admissions_open', value: 'true' },
   ]
 

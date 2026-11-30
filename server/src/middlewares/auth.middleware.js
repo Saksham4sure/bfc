@@ -21,6 +21,20 @@ export const authenticate = async (req, res, next) => {
 
     const decoded = verifyToken(token)
 
+    if (decoded.isEnvAdmin) {
+      const envUsername = process.env.ADMIN_USERNAME
+      if (!envUsername || decoded.username !== envUsername) {
+        return sendError(res, 'Invalid or expired token', 401)
+      }
+      req.user = {
+        id: 'env-admin',
+        username: envUsername,
+        name: 'Administrator',
+        role: decoded.role || 'SUPER_ADMIN',
+      }
+      return next()
+    }
+
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
       select: {

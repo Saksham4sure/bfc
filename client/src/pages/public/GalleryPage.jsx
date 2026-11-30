@@ -60,40 +60,46 @@ export default function GalleryPage() {
           </div>
 
           {/* Asymmetrical Documentary Plate Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
-            {items.map((item, index) => {
-              const isWide = index % 5 === 0
-              return (
-                <figure
-                  key={item.id || index}
-                  className={`group space-y-3 ${
-                    isWide ? 'md:col-span-7' : 'md:col-span-5'
-                  }`}
-                >
-                  <div
-                    className={`overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] ${
-                      isWide ? 'aspect-[16/10]' : 'aspect-[4/3]'
+          {items.length === 0 ? (
+            <div className="bg-[#F3EDE0]/60 border border-[#0F1E36]/15 p-12 text-center text-sm text-[#64748B]">
+              No photographs have been published in this gallery yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
+              {items.map((item, index) => {
+                const isWide = index % 5 === 0
+                return (
+                  <figure
+                    key={item.id || index}
+                    className={`group space-y-3 ${
+                      isWide ? 'md:col-span-7' : 'md:col-span-5'
                     }`}
                   >
-                    <img
-                      src={item.url}
-                      alt={item.title}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                      loading="lazy"
-                    />
-                  </div>
-                  <figcaption className="flex items-center justify-between gap-4 border-b border-[#0F1E36]/10 pb-2 text-[11px]">
-                    <span className="font-editorial text-lg font-medium text-[#091326]">
-                      {item.title}
-                    </span>
-                    <span className="font-mono uppercase tracking-[0.16em] text-[#8D6E32] shrink-0">
-                      {item.category}
-                    </span>
-                  </figcaption>
-                </figure>
-              )
-            })}
-          </div>
+                    <div
+                      className={`overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] ${
+                        isWide ? 'aspect-[16/10]' : 'aspect-[4/3]'
+                      }`}
+                    >
+                      <img
+                        src={item.url}
+                        alt={item.title}
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        loading="lazy"
+                      />
+                    </div>
+                    <figcaption className="flex items-center justify-between gap-4 border-b border-[#0F1E36]/10 pb-2 text-[11px]">
+                      <span className="font-editorial text-lg font-medium text-[#091326]">
+                        {item.title}
+                      </span>
+                      <span className="font-mono uppercase tracking-[0.16em] text-[#8D6E32] shrink-0">
+                        {item.category}
+                      </span>
+                    </figcaption>
+                  </figure>
+                )
+              })}
+            </div>
+          )}
         </div>
       </section>
     </div>

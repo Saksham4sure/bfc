@@ -1,6 +1,7 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import RootLayout from '../layouts/RootLayout'
 import AdminLayout from '../layouts/AdminLayout'
+import { useAuth } from '../context/AuthContext'
 
 // Public Pages
 import HomePage from '../pages/public/HomePage'
@@ -30,6 +31,25 @@ import EditGalleryPage from '../pages/admin/pages/EditGalleryPage'
 import EditFacultyPage from '../pages/admin/pages/EditFacultyPage'
 import EditContactPage from '../pages/admin/pages/EditContactPage'
 
+function RequireAdminAuth({ children }) {
+  const { isAuthenticated, loading } = useAuth()
+  const location = useLocation()
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-zinc-950 text-zinc-400 flex items-center justify-center text-xs font-mono">
+        Verifying admin session...
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/admin/login" state={{ from: location }} replace />
+  }
+
+  return children
+}
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -51,7 +71,14 @@ export default function AppRoutes() {
       <Route path="/admin/login" element={<AdminLoginPage />} />
 
       {/* Admin Panel (Custom Page CMS Portal) */}
-      <Route path="/admin" element={<AdminLayout />}>
+      <Route
+        path="/admin"
+        element={
+          <RequireAdminAuth>
+            <AdminLayout />
+          </RequireAdminAuth>
+        }
+      >
         <Route index element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboardPage />} />
 

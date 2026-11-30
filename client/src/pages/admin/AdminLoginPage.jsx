@@ -1,15 +1,21 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Lock, User, ArrowRight, AlertCircle } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const { login } = useAuth()
+  const { login, isAuthenticated } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  if (isAuthenticated) {
+    const destination = location.state?.from?.pathname || '/admin/dashboard'
+    return <Navigate to={destination} replace />
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -17,12 +23,12 @@ export default function AdminLoginPage() {
     setLoading(true)
 
     try {
-      await login(email, password)
-      navigate('/admin/dashboard')
+      await login(username, password)
+      const destination = location.state?.from?.pathname || '/admin/dashboard'
+      navigate(destination, { replace: true })
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        'Authentication failed. Try admin@brightfuture.edu.np / admin123'
+        err?.data?.message || err?.message || 'Invalid username or password.'
       )
     } finally {
       setLoading(false)
@@ -52,16 +58,17 @@ export default function AdminLoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1.5 uppercase tracking-wider">
-              Email Address
+              Username
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="email"
+                type="text"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@brightfuture.edu.np"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter username"
                 className="w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
               />
             </div>
@@ -76,6 +83,7 @@ export default function AdminLoginPage() {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -93,10 +101,6 @@ export default function AdminLoginPage() {
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
-
-        <div className="mt-8 pt-4 border-t border-zinc-800/80 text-center text-xs text-zinc-500">
-          Default credentials: admin@brightfuture.edu.np / admin123
-        </div>
       </div>
     </div>
   )

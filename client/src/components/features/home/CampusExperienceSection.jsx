@@ -3,55 +3,17 @@ import { ArrowRight } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
 import Reveal from '../../common/Reveal'
 
-const FALLBACK_GALLERY = [
-  {
-    id: 'g-lab',
-    title: 'Physics, Chemistry & Biology Practical Inquiry',
-    category: 'Laboratory',
-    url: '/images/science-lab.jpg',
-  },
-  {
-    id: 'g-lib',
-    title: 'Quiet Reading Tables & Reference Collection',
-    category: 'Library',
-    url: '/images/library-study.jpg',
-  },
-  {
-    id: 'g-sem',
-    title: 'Focused Mathematics & Seminar Dialogue',
-    category: 'Classroom',
-    url: '/images/classroom-seminar.jpg',
-  },
-  {
-    id: 'g-act',
-    title: 'Peer Collaboration & Debate Preparation on Campus Steps',
-    category: 'Student Life',
-    url: '/images/campus-activity.jpg',
-  },
-]
-
 export default function CampusExperienceSection() {
   const { cms } = useCMS()
-  const cmsItems = cms.gallery?.items || []
+  const cmsItems = (cms.gallery?.items || []).filter((item) => item?.url)
 
-  // Ensure curated documentary variety for the 4-frame essay
-  const pickFrame = (idx, preferredFallback) => {
-    const candidate = cmsItems[idx]
-    if (candidate?.url && !candidate.url.includes('campus-hero.jpg')) {
-      return candidate
-    }
-    return preferredFallback
-  }
+  if (cmsItems.length === 0) return null
 
-  const leadFrame = cmsItems.find((i) => i.category === 'Laboratory') || FALLBACK_GALLERY[0]
-  const libraryFrame =
-    cmsItems.find((i) => i.title?.toLowerCase().includes('library')) || FALLBACK_GALLERY[1]
-  const seminarFrame =
-    cmsItems.find((i) => i.url?.includes('classroom-seminar')) ||
-    pickFrame(4, FALLBACK_GALLERY[2])
-  const activityFrame =
-    cmsItems.find((i) => i.url?.includes('campus-activity')) ||
-    pickFrame(5, FALLBACK_GALLERY[3])
+  const leadFrame = cmsItems.find((i) => i.category === 'Laboratory') || cmsItems[0]
+  const remaining = cmsItems.filter((i) => i !== leadFrame)
+  const libraryFrame = remaining[0] || null
+  const seminarFrame = remaining[1] || null
+  const activityFrame = remaining[2] || null
 
   return (
     <section className="py-20 sm:py-28 bg-[#FBF9F4] border-b border-[#0F1E36]/12">
@@ -109,23 +71,25 @@ export default function CampusExperienceSection() {
             </Reveal>
 
             <Reveal delay={90} className="lg:col-span-5 flex flex-col justify-between gap-6">
-              <figure className="group">
-                <div className="overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] aspect-[4/3]">
-                  <img
-                    src={libraryFrame.url}
-                    alt={libraryFrame.title}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <figcaption className="flex items-center justify-between pt-3 text-[11px] font-mono text-[#64748B] border-b border-[#0F1E36]/10 pb-2">
-                  <span className="text-[#091326] font-medium">
-                    FIG. 03 — {libraryFrame.title}
-                  </span>
-                  <span className="uppercase tracking-[0.16em] text-[#8D6E32]">
-                    Reading Hall
-                  </span>
-                </figcaption>
-              </figure>
+              {libraryFrame && (
+                <figure className="group">
+                  <div className="overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] aspect-[4/3]">
+                    <img
+                      src={libraryFrame.url}
+                      alt={libraryFrame.title}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <figcaption className="flex items-center justify-between pt-3 text-[11px] font-mono text-[#64748B] border-b border-[#0F1E36]/10 pb-2">
+                    <span className="text-[#091326] font-medium">
+                      FIG. 03 — {libraryFrame.title}
+                    </span>
+                    <span className="uppercase tracking-[0.16em] text-[#8D6E32]">
+                      {libraryFrame.category || 'Campus'}
+                    </span>
+                  </figcaption>
+                </figure>
+              )}
 
               <div className="bg-[#F3EDE0] border-l-2 border-[#1B4B3A] p-6 space-y-2">
                 <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#1B4B3A]">
@@ -139,47 +103,53 @@ export default function CampusExperienceSection() {
           </div>
 
           {/* Row 2 (Inverted Asymmetry: 5 + 7) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <Reveal className="lg:col-span-5">
-              <figure className="group">
-                <div className="overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] aspect-[4/3]">
-                  <img
-                    src={seminarFrame.url}
-                    alt={seminarFrame.title}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <figcaption className="flex items-center justify-between pt-3 text-[11px] font-mono text-[#64748B] border-b border-[#0F1E36]/10 pb-2">
-                  <span className="text-[#091326] font-medium">
-                    FIG. 04 — {seminarFrame.title}
-                  </span>
-                  <span className="uppercase tracking-[0.16em] text-[#8D6E32]">
-                    Seminar
-                  </span>
-                </figcaption>
-              </figure>
-            </Reveal>
+          {(seminarFrame || activityFrame) && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {seminarFrame && (
+                <Reveal className="lg:col-span-5">
+                  <figure className="group">
+                    <div className="overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] aspect-[4/3]">
+                      <img
+                        src={seminarFrame.url}
+                        alt={seminarFrame.title}
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <figcaption className="flex items-center justify-between pt-3 text-[11px] font-mono text-[#64748B] border-b border-[#0F1E36]/10 pb-2">
+                      <span className="text-[#091326] font-medium">
+                        FIG. 04 — {seminarFrame.title}
+                      </span>
+                      <span className="uppercase tracking-[0.16em] text-[#8D6E32]">
+                        {seminarFrame.category || 'Campus'}
+                      </span>
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              )}
 
-            <Reveal delay={90} className="lg:col-span-7">
-              <figure className="group">
-                <div className="overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] aspect-[16/10]">
-                  <img
-                    src={activityFrame.url}
-                    alt={activityFrame.title}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <figcaption className="flex items-center justify-between pt-3 text-[11px] font-mono text-[#64748B] border-b border-[#0F1E36]/10 pb-2">
-                  <span className="text-[#091326] font-medium">
-                    FIG. 05 — {activityFrame.title}
-                  </span>
-                  <span className="uppercase tracking-[0.16em] text-[#1B4B3A]">
-                    Student Dialogue
-                  </span>
-                </figcaption>
-              </figure>
-            </Reveal>
-          </div>
+              {activityFrame && (
+                <Reveal delay={90} className="lg:col-span-7">
+                  <figure className="group">
+                    <div className="overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] aspect-[16/10]">
+                      <img
+                        src={activityFrame.url}
+                        alt={activityFrame.title}
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <figcaption className="flex items-center justify-between pt-3 text-[11px] font-mono text-[#64748B] border-b border-[#0F1E36]/10 pb-2">
+                      <span className="text-[#091326] font-medium">
+                        FIG. 05 — {activityFrame.title}
+                      </span>
+                      <span className="uppercase tracking-[0.16em] text-[#1B4B3A]">
+                        {activityFrame.category || 'Campus'}
+                      </span>
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>

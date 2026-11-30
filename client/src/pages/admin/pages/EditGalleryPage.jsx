@@ -147,11 +147,11 @@ export default function EditGalleryPage() {
               <div>
                 <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">Image URL *</label>
                 <input
-                  type="url"
+                  type="text"
                   required
                   value={newImage.url}
                   onChange={(e) => setNewImage({ ...newImage, url: e.target.value })}
-                  placeholder="https://images.unsplash.com/..."
+                  placeholder="https://... or /images/..."
                   className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-mono"
                 />
               </div>
@@ -194,29 +194,35 @@ export default function EditGalleryPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {(formData.items || []).map((item) => (
-            <div key={item.id} className="bg-white rounded-xl border border-zinc-200 overflow-hidden group">
-              <div className="aspect-4/3 relative overflow-hidden bg-zinc-950">
-                <img
-                  src={item.url}
-                  alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                />
-                <button
-                  onClick={() => deleteItem(item.id)}
-                  className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-white hover:bg-red-600 transition-colors"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+        {(formData.items || []).length === 0 ? (
+          <div className="bg-white rounded-xl border border-zinc-200 p-8 text-center text-xs text-zinc-500">
+            No gallery photos added yet. Click &ldquo;Add Image&rdquo; to publish your first photo.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {(formData.items || []).map((item) => (
+              <div key={item.id} className="bg-white rounded-xl border border-zinc-200 overflow-hidden group">
+                <div className="aspect-4/3 relative overflow-hidden bg-zinc-950">
+                  <img
+                    src={item.url}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                  />
+                  <button
+                    onClick={() => deleteItem(item.id)}
+                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-white hover:bg-red-600 transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="p-3">
+                  <span className="text-[10px] font-mono uppercase text-zinc-500">{item.category}</span>
+                  <h4 className="text-xs font-bold text-zinc-900 truncate mt-0.5">{item.title}</h4>
+                </div>
               </div>
-              <div className="p-3">
-                <span className="text-[10px] font-mono uppercase text-zinc-500">{item.category}</span>
-                <h4 className="text-xs font-bold text-zinc-900 truncate mt-0.5">{item.title}</h4>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <ConfirmModal

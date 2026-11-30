@@ -3,24 +3,7 @@ import { Plus, Trash2, Mail, Phone } from 'lucide-react'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 
 export default function ManageFacultyPage() {
-  const [faculty, setFaculty] = useState([
-    {
-      id: '1',
-      name: 'Dr. Ramesh Adhikari',
-      designation: 'Principal & Head of Academics',
-      department: 'Administration',
-      email: 'principal@brightfuture.edu.np',
-      phone: '+977 1-4XXXXXX',
-    },
-    {
-      id: '2',
-      name: 'Prof. Sunita Shrestha',
-      designation: 'Senior Faculty & Coordinator',
-      department: 'Science Department',
-      email: 'sunita.s@brightfuture.edu.np',
-      phone: '+977 1-4XXXXXX',
-    },
-  ])
+  const [faculty, setFaculty] = useState([])
   const [deleteTarget, setDeleteTarget] = useState(null)
 
   const handleDelete = (member) => {

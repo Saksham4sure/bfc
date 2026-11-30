@@ -34,30 +34,7 @@ export default function ManageSlidersPage() {
   const [selectedTheme, setSelectedTheme] = useState('awwwards-cinematic')
   const [device, setDevice] = useState('desktop') // 'desktop' | 'mobile'
 
-  const [slides, setSlides] = useState([
-    {
-      id: '1',
-      title: 'Empowering Young Minds For A Brighter Tomorrow',
-      badge: 'Admissions Open 2026/2027',
-      subtitle: 'Nurturing intellectual curiosity and creative potential through comprehensive schooling.',
-      imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80',
-      buttonText: 'Enroll Online Today',
-      buttonLink: '/admissions',
-      order: 0,
-      isActive: true,
-    },
-    {
-      id: '2',
-      title: '+2 Science, Management & Humanities',
-      badge: 'Premier Academic Pathways',
-      subtitle: 'State-of-the-art laboratory facilities and experienced faculty mentors.',
-      imageUrl: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1200&q=80',
-      buttonText: 'Explore Academics',
-      buttonLink: '/academics',
-      order: 1,
-      isActive: true,
-    },
-  ])
+  const [slides, setSlides] = useState([])
 
   const [showModal, setShowModal] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -78,9 +55,7 @@ export default function ManageSlidersPage() {
       {
         id: String(Date.now()),
         ...form,
-        imageUrl:
-          form.imageUrl ||
-          'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80',
+        imageUrl: form.imageUrl || '/images/campus-hero.jpg',
         isActive: true,
       },
     ])
@@ -321,7 +296,7 @@ export default function ManageSlidersPage() {
                   type="url"
                   value={form.imageUrl}
                   onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                  placeholder="https://images.unsplash.com/..."
+                  placeholder="https://... or /images/..."
                   className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-mono"
                 />
               </div>

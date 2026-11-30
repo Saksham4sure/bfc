@@ -3,29 +3,7 @@ import { Plus, Trash2, Edit2, Bell, CheckCircle } from 'lucide-react'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 
 export default function ManageNoticesPage() {
-  const [notices, setNotices] = useState([
-    {
-      id: '1',
-      title: 'Terminal Examination Routine Announced',
-      category: 'Exam Routine',
-      date: '2026-10-15',
-      isPublished: true,
-    },
-    {
-      id: '2',
-      title: 'Admissions Open for Grade XI (Science & Management)',
-      category: 'Admissions',
-      date: '2026-10-12',
-      isPublished: true,
-    },
-    {
-      id: '3',
-      title: 'Annual Sports Meet 2026 Registrations',
-      category: 'Sports',
-      date: '2026-10-08',
-      isPublished: true,
-    },
-  ])
+  const [notices, setNotices] = useState([])
 
   const [showModal, setShowModal] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)

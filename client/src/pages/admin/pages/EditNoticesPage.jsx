@@ -35,9 +35,9 @@ export default function EditNoticesPage() {
   const [newEvent, setNewEvent] = useState({
     title: '',
     category: 'Work',
-    date: '2026-10-15',
-    timeRange: '10 AM - 12 PM',
-    location: 'Main Auditorium',
+    date: new Date().toISOString().split('T')[0],
+    timeRange: '',
+    location: '',
     description: '',
   })
 
@@ -142,9 +142,9 @@ export default function EditNoticesPage() {
     setNewEvent({
       title: '',
       category: 'Work',
-      date: '2026-10-15',
-      timeRange: '10 AM - 12 PM',
-      location: 'Main Auditorium',
+      date: new Date().toISOString().split('T')[0],
+      timeRange: '',
+      location: '',
       description: '',
     })
   }
@@ -320,6 +320,7 @@ export default function EditNoticesPage() {
                     type="text"
                     value={newEvent.location}
                     onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
+                    placeholder="e.g. Main Auditorium"
                     className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs"
                   />
                 </div>
@@ -344,50 +345,59 @@ export default function EditNoticesPage() {
           )}
 
           <div className="space-y-3">
-            {(formData.events || []).map((ev, index) => (
-              <div
-                key={ev.id || index}
-                className="bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200 space-y-2 relative"
-              >
-                <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-100 font-bold text-zinc-700">
-                      {ev.category}
-                    </span>
-                    <span className="text-xs text-zinc-400 font-mono">{ev.date}</span>
-                    <span>&bull;</span>
-                    <span className="text-xs text-zinc-500 font-mono">{ev.timeRange}</span>
-                  </div>
-                  <button
-                    onClick={() => deleteEvent(ev.id)}
-                    className="p-1 text-zinc-400 hover:text-red-600 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <div>
-                    <label className="block text-[10px] font-mono uppercase text-zinc-400">Title</label>
-                    <input
-                      type="text"
-                      value={ev.title}
-                      onChange={(e) => handleEventChange(index, 'title', e.target.value)}
-                      className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs font-bold text-zinc-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-mono uppercase text-zinc-400">Location</label>
-                    <input
-                      type="text"
-                      value={ev.location || ''}
-                      onChange={(e) => handleEventChange(index, 'location', e.target.value)}
-                      className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs text-zinc-700"
-                    />
-                  </div>
-                </div>
+            {(formData.events || []).length === 0 ? (
+              <div className="bg-white p-8 rounded-2xl border border-dashed border-zinc-200 text-center">
+                <p className="text-xs font-medium text-zinc-700">No calendar events scheduled yet.</p>
+                <p className="text-[11px] text-zinc-500 mt-1">
+                  Click &ldquo;Add Calendar Event&rdquo; above to publish upcoming school or college events.
+                </p>
               </div>
-            ))}
+            ) : (
+              (formData.events || []).map((ev, index) => (
+                <div
+                  key={ev.id || index}
+                  className="bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200 space-y-2 relative"
+                >
+                  <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-100 font-bold text-zinc-700">
+                        {ev.category}
+                      </span>
+                      <span className="text-xs text-zinc-400 font-mono">{ev.date}</span>
+                      <span>&bull;</span>
+                      <span className="text-xs text-zinc-500 font-mono">{ev.timeRange}</span>
+                    </div>
+                    <button
+                      onClick={() => deleteEvent(ev.id)}
+                      className="p-1 text-zinc-400 hover:text-red-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase text-zinc-400">Title</label>
+                      <input
+                        type="text"
+                        value={ev.title}
+                        onChange={(e) => handleEventChange(index, 'title', e.target.value)}
+                        className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs font-bold text-zinc-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase text-zinc-400">Location</label>
+                      <input
+                        type="text"
+                        value={ev.location || ''}
+                        onChange={(e) => handleEventChange(index, 'location', e.target.value)}
+                        className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs text-zinc-700"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}
@@ -472,33 +482,42 @@ export default function EditNoticesPage() {
           )}
 
           <div className="space-y-3">
-            {(formData.items || []).map((notice, index) => (
-              <div key={notice.id || index} className="bg-white p-4 rounded-2xl border border-zinc-200 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono bg-zinc-100 px-2 py-0.5 rounded text-zinc-700">
-                    {notice.category}
-                  </span>
-                  <button
-                    onClick={() => deleteNotice(notice.id)}
-                    className="p-1 text-zinc-400 hover:text-red-600 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  value={notice.title}
-                  onChange={(e) => handleNoticeChange(index, 'title', e.target.value)}
-                  className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs font-bold text-zinc-900"
-                />
-                <textarea
-                  rows={2}
-                  value={notice.content}
-                  onChange={(e) => handleNoticeChange(index, 'content', e.target.value)}
-                  className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs text-zinc-600"
-                />
+            {(formData.items || []).length === 0 ? (
+              <div className="bg-white p-8 rounded-2xl border border-dashed border-zinc-200 text-center">
+                <p className="text-xs font-medium text-zinc-700">No official circulars published yet.</p>
+                <p className="text-[11px] text-zinc-500 mt-1">
+                  Click &ldquo;Add Circular&rdquo; above to publish official announcements for students and parents.
+                </p>
               </div>
-            ))}
+            ) : (
+              (formData.items || []).map((notice, index) => (
+                <div key={notice.id || index} className="bg-white p-4 rounded-2xl border border-zinc-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono bg-zinc-100 px-2 py-0.5 rounded text-zinc-700">
+                      {notice.category}
+                    </span>
+                    <button
+                      onClick={() => deleteNotice(notice.id)}
+                      className="p-1 text-zinc-400 hover:text-red-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={notice.title}
+                    onChange={(e) => handleNoticeChange(index, 'title', e.target.value)}
+                    className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs font-bold text-zinc-900"
+                  />
+                  <textarea
+                    rows={2}
+                    value={notice.content}
+                    onChange={(e) => handleNoticeChange(index, 'content', e.target.value)}
+                    className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs text-zinc-600"
+                  />
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}

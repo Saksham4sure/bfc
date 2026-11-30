@@ -198,7 +198,7 @@ export default function ContactPage() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-[2px] border border-[#0F1E36]/20 bg-[#FBF9F4] text-sm focus:outline-none focus:border-[#0F1E36]"
-                      placeholder="your.email@example.com"
+                      placeholder="name@domain.com"
                     />
                   </div>
                 </div>

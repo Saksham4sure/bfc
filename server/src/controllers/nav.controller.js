@@ -1,27 +1,6 @@
 import prisma from '../config/db.js'
 import { sendSuccess, sendError } from '../utils/apiResponse.js'
 
-// Default fallback items if database has not yet been seeded
-export const DEFAULT_NAV_ITEMS = [
-  { label: 'Home', path: '/', order: 0, children: [] },
-  { label: 'About Us', path: '/about', order: 1, children: [] },
-  {
-    label: 'Academics & Programs',
-    path: '/academics',
-    order: 2,
-    children: [
-      { label: 'School (Grades 1 - 10)', path: '/academics#school', order: 0 },
-      { label: '+2 Science Stream', path: '/academics#science', order: 1 },
-      { label: '+2 Management Stream', path: '/academics#management', order: 2 },
-      { label: '+2 Humanities & Law', path: '/academics#humanities', order: 3 },
-    ],
-  },
-  { label: 'Admissions', path: '/admissions', order: 3, children: [] },
-  { label: 'Notices', path: '/notices', order: 4, children: [] },
-  { label: 'Gallery', path: '/gallery', order: 5, children: [] },
-  { label: 'Contact', path: '/contact', order: 6, children: [] },
-]
-
 export const getPublicNavItems = async (req, res, next) => {
   try {
     const items = await prisma.navItem.findMany({
@@ -37,10 +16,6 @@ export const getPublicNavItems = async (req, res, next) => {
       },
       orderBy: { order: 'asc' },
     })
-
-    if (items.length === 0) {
-      return sendSuccess(res, 'Default navigation loaded', { navItems: DEFAULT_NAV_ITEMS })
-    }
 
     return sendSuccess(res, 'Navigation items retrieved successfully', { navItems: items })
   } catch (error) {

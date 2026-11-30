@@ -50,47 +50,8 @@ export default function EventsCalendarView() {
   const rawEvents = cms.notices?.events || []
 
   const calendarEvents = useMemo(() => {
-    const list = [...rawEvents]
-    const defaultList = [
-      {
-        id: 'ev-1',
-        title: 'Terminal Examination Routine & Admit Cards Distribution',
-        category: 'Examination',
-        date: `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-08`,
-        timeRange: '10:00 AM - 01:00 PM',
-        location: 'Department Desks & Exam Cell',
-        description: 'Students of Grade XI & XII verify exam routines and collect admit cards.',
-      },
-      {
-        id: 'ev-2',
-        title: 'Science & Robotics Project Exhibition',
-        category: 'Academic',
-        date: `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-12`,
-        timeRange: '11:00 AM - 03:00 PM',
-        location: 'Auditorium Hall A & Labs',
-        description: 'Interactive STEM exhibits, laboratory demonstrations, and faculty evaluations.',
-      },
-      {
-        id: 'ev-3',
-        title: 'Inter-College Basketball & Athletic Meet',
-        category: 'Sports',
-        date: `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-16`,
-        timeRange: '08:30 AM - 04:00 PM',
-        location: 'Campus Courtyard & Sports Grounds',
-        description: 'Annual track, field, and court tournament.',
-      },
-      {
-        id: 'ev-4',
-        title: 'Parent–Faculty Academic Consultation',
-        category: 'Academic',
-        date: `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-20`,
-        timeRange: '09:00 AM - 02:00 PM',
-        location: 'Classroom Block 2',
-        description: 'One-on-one consultations covering student progress and exam readiness.',
-      },
-    ]
-    return list.length >= 4 ? list : defaultList
-  }, [rawEvents, currentYear, currentMonth])
+    return Array.isArray(rawEvents) ? rawEvents : []
+  }, [rawEvents])
 
   const prevMonth = () => {
     if (currentMonth === 0) {

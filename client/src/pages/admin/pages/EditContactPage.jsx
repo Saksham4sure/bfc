@@ -164,36 +164,42 @@ export default function EditContactPage() {
           </h3>
         </div>
 
-        <div className="space-y-3">
-          {inquiries.map((inq) => (
-            <div
-              key={inq.id}
-              className={`p-4 sm:p-5 rounded-2xl border transition-colors ${
-                inq.isRead ? 'bg-white border-zinc-200' : 'bg-zinc-50 border-zinc-300 font-medium'
-              }`}
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h4 className="text-xs font-bold text-zinc-900">{inq.subject}</h4>
-                  <div className="flex items-center gap-2 text-xs text-zinc-500 mt-0.5">
-                    <span>{inq.name} ({inq.email})</span>
-                    <span>&bull;</span>
-                    <span className="font-mono">{inq.date}</span>
+        {inquiries.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-zinc-200 p-8 text-center text-xs text-zinc-500">
+            No user inquiries received yet.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {inquiries.map((inq) => (
+              <div
+                key={inq.id}
+                className={`p-4 sm:p-5 rounded-2xl border transition-colors ${
+                  inq.isRead ? 'bg-white border-zinc-200' : 'bg-zinc-50 border-zinc-300 font-medium'
+                }`}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-bold text-zinc-900">{inq.subject}</h4>
+                    <div className="flex items-center gap-2 text-xs text-zinc-500 mt-0.5">
+                      <span>{inq.name} ({inq.email})</span>
+                      <span>&bull;</span>
+                      <span className="font-mono">{inq.date}</span>
+                    </div>
                   </div>
+
+                  <button
+                    onClick={() => toggleInquiryRead(inq.id)}
+                    className="px-2.5 py-1 rounded-md text-xs font-medium border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 cursor-pointer self-start sm:self-auto"
+                  >
+                    {inq.isRead ? 'Mark as Unread' : 'Mark as Read'}
+                  </button>
                 </div>
 
-                <button
-                  onClick={() => toggleInquiryRead(inq.id)}
-                  className="px-2.5 py-1 rounded-md text-xs font-medium border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 cursor-pointer self-start sm:self-auto"
-                >
-                  {inq.isRead ? 'Mark as Unread' : 'Mark as Read'}
-                </button>
+                <p className="mt-2 text-xs text-zinc-600 leading-relaxed">{inq.message}</p>
               </div>
-
-              <p className="mt-2 text-xs text-zinc-600 leading-relaxed">{inq.message}</p>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <ConfirmModal

@@ -142,7 +142,7 @@ export default function AdminLayout() {
                 {user?.name || 'Administrator'}
               </div>
               <div className="text-[11px] text-zinc-500 truncate">
-                {user?.email || 'admin@brightfuture.edu.np'}
+                {user?.username || user?.email || 'Admin'}
               </div>
             </div>
             <button
