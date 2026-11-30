@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import gsap from 'gsap'
 import {
-  Menu,
-  X,
   PhoneCall,
   Clock,
   ChevronDown,
@@ -18,6 +17,7 @@ import {
   getProgramSubNavs,
   slugifyText,
 } from '../../utils/academics'
+import MobileNavDrawer from './MobileNavDrawer'
 
 export default function Navbar() {
   const { cms } = useCMS()
@@ -28,6 +28,10 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
   const dropdownRef = useRef(null)
+  const barTopRef = useRef(null)
+  const barMidRef = useRef(null)
+  const barBotRef = useRef(null)
+  const hamburgerMountedRef = useRef(false)
 
   const academicPrograms = cms.academics?.programs || []
   const navItems = STATIC_NAV_LINKS
@@ -54,6 +58,56 @@ export default function Navbar() {
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
+
+  // GSAP hamburger-to-close morph (mobile only)
+  useEffect(() => {
+    const top = barTopRef.current
+    const mid = barMidRef.current
+    const bot = barBotRef.current
+    if (!top || !mid || !bot) return
+
+    if (!hamburgerMountedRef.current) {
+      hamburgerMountedRef.current = true
+      return
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const duration = reducedMotion ? 0 : 0.34
+
+    gsap.killTweensOf([top, mid, bot])
+    if (isOpen) {
+      gsap.to(top, { y: 5.25, rotation: 45, duration, ease: 'power3.inOut' })
+      gsap.to(mid, { scaleX: 0, opacity: 0, duration: reducedMotion ? 0 : 0.2, ease: 'power2.in' })
+      gsap.to(bot, { y: -5.25, rotation: -45, duration, ease: 'power3.inOut' })
+    } else {
+      gsap.to(top, { y: 0, rotation: 0, duration, ease: 'power3.inOut' })
+      gsap.to(mid, { scaleX: 1, opacity: 1, duration: reducedMotion ? 0 : 0.26, delay: reducedMotion ? 0 : 0.08, ease: 'power2.out' })
+      gsap.to(bot, { y: 0, rotation: 0, duration, ease: 'power3.inOut' })
+    }
+  }, [isOpen])
+
+  // Mobile menu body scroll lock, Escape key, and desktop resize cleanup
+  useEffect(() => {
+    if (!isOpen) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsOpen(false)
+    }
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setIsOpen(false)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('resize', onResize)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [isOpen])
 
   const toggleMobileSub = (id) => {
     setMobileExpanded((prev) => ({ ...prev, [id]: !prev[id] }))
@@ -108,7 +162,7 @@ export default function Navbar() {
       {/* Main Masthead Navigation */}
       <nav
         ref={dropdownRef}
-        className="border-b border-[#0F1E36]/12"
+        className="relative border-b border-[#0F1E36]/12"
         aria-label="Primary Navigation"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -290,137 +344,41 @@ export default function Navbar() {
             {/* Mobile Menu Button */}
             <div className="flex lg:hidden">
               <button
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2 border border-[#0F1E36]/15 rounded-[2px] text-[#0F1E36] hover:bg-[#F3EDE0] transition-colors cursor-pointer"
+                className="p-2.5 border border-[#0F1E36]/15 rounded-[2px] text-[#0F1E36] hover:bg-[#F3EDE0] transition-colors cursor-pointer"
                 aria-label="Toggle navigation"
+                aria-expanded={isOpen}
+                aria-controls="mobile-navigation-drawer"
               >
-                {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                <span className="relative block w-5 h-4">
+                  <span
+                    ref={barTopRef}
+                    className="absolute left-0 top-[2px] w-5 h-[1.5px] bg-[#0F1E36] origin-center"
+                  />
+                  <span
+                    ref={barMidRef}
+                    className="absolute right-0 top-[7.25px] w-3.5 h-[1.5px] bg-[#AD8944] origin-right"
+                  />
+                  <span
+                    ref={barBotRef}
+                    className="absolute left-0 top-[12.5px] w-5 h-[1.5px] bg-[#0F1E36] origin-center"
+                  />
+                </span>
               </button>
             </div>
           </div>
-
-          {/* Mobile Drawer */}
-          {isOpen && (
-            <div className="lg:hidden border-t border-[#0F1E36]/12 py-4 space-y-1 bg-[#FBF9F4]">
-              {navItems.map((item) => {
-                const isAcademicsItem = item.path === '/academics'
-                const isExpanded = mobileExpanded[item.id]
-
-                if (isAcademicsItem) {
-                  return (
-                    <div key={item.id} className="border-b border-[#0F1E36]/8 pb-1">
-                      <button
-                        type="button"
-                        onClick={() => toggleMobileSub(item.id)}
-                        className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0F1E36] hover:bg-[#F3EDE0]"
-                      >
-                        <span>{item.label}</span>
-                        <ChevronDown
-                          className={`w-4 h-4 text-[#64748B] transition-transform ${
-                            isExpanded ? 'rotate-180 text-[#AD8944]' : ''
-                          }`}
-                        />
-                      </button>
-
-                      {isExpanded && (
-                        <div className="pl-4 pr-2 py-1.5 space-y-1 border-l border-[#AD8944]/60 ml-3">
-                          <Link
-                            to="/academics"
-                            onClick={() => setIsOpen(false)}
-                            className="block px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-[#8D6E32]"
-                          >
-                            All Academic Programs
-                          </Link>
-
-                          {academicPrograms.map((prog, pIdx) => {
-                            const progKey = prog.id || getProgramSlug(prog) || String(pIdx)
-                            const subNavs = getProgramSubNavs(prog)
-                            const hasSubNavs = subNavs.length > 0
-                            const isSubExpanded = mobileExpanded[`prog-${progKey}`]
-
-                            return (
-                              <div key={progKey} className="space-y-0.5">
-                                <div className="flex items-center justify-between">
-                                  <Link
-                                    to={getProgramPath(prog)}
-                                    onClick={() => setIsOpen(false)}
-                                    className="grow px-2.5 py-1.5 text-xs font-semibold text-[#0F1E36] hover:text-[#1B4B3A]"
-                                  >
-                                    {prog.level}
-                                  </Link>
-                                  {hasSubNavs && (
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleMobileSub(`prog-${progKey}`)}
-                                      className="p-1.5 text-[#64748B] hover:text-[#091326]"
-                                      aria-label={`Toggle ${prog.level} resources`}
-                                    >
-                                      <ChevronDown
-                                        className={`w-3.5 h-3.5 transition-transform ${
-                                          isSubExpanded ? 'rotate-180 text-[#AD8944]' : ''
-                                        }`}
-                                      />
-                                    </button>
-                                  )}
-                                </div>
-
-                                {hasSubNavs && isSubExpanded && (
-                                  <div className="pl-3 ml-2.5 border-l border-[#0F1E36]/15 space-y-0.5 pb-1">
-                                    {subNavs.map((sub) => {
-                                      const sSlug = slugifyText(sub.slug || sub.type)
-                                      return (
-                                        <Link
-                                          key={sub.id || sSlug}
-                                          to={getProgramPath(prog, sSlug)}
-                                          onClick={() => setIsOpen(false)}
-                                          className="block px-2 py-1 text-[11px] font-medium text-[#475569] hover:text-[#091326]"
-                                        >
-                                          {sub.label}
-                                        </Link>
-                                      )
-                                    })}
-                                  </div>
-                                )}
-                              </div>
-                            )
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )
-                }
-
-                return (
-                  <NavLink
-                    key={item.id || item.path}
-                    to={item.path || '/'}
-                    onClick={() => setIsOpen(false)}
-                    className={({ isActive }) =>
-                      `block px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] border-b border-[#0F1E36]/8 ${
-                        isActive
-                          ? 'text-[#091326] bg-[#F3EDE0] border-l-2 border-l-[#AD8944]'
-                          : 'text-[#334155] hover:bg-[#F3EDE0]/60'
-                      }`
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                )
-              })}
-
-              <div className="pt-3 px-2">
-                <Link
-                  to="/admissions"
-                  onClick={() => setIsOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[2px] text-xs font-semibold uppercase tracking-[0.14em] text-[#FBF9F4] bg-[#0F1E36] hover:bg-[#1B4B3A]"
-                >
-                  <span>Apply Now</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A45D]" />
-                </Link>
-              </div>
-            </div>
-          )}
         </div>
+
+        {/* GSAP Editorial Mobile Navigation Drawer */}
+        <MobileNavDrawer
+          isOpen={isOpen}
+          onClose={() => setIsOpen(false)}
+          navItems={navItems}
+          academicPrograms={academicPrograms}
+          mobileExpanded={mobileExpanded}
+          onToggleSub={toggleMobileSub}
+        />
       </nav>
     </header>
   )
