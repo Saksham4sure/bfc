@@ -508,6 +508,7 @@ export const DEFAULT_PAGE_DATA = {
 }
 
 const CMSContext = createContext(null)
+const REMOTE_CMS_ENABLED = Boolean(import.meta.env.VITE_API_BASE_URL)
 
 export function CMSProvider({ children }) {
   const [cms, setCms] = useState(() => {
@@ -526,8 +527,9 @@ export function CMSProvider({ children }) {
     return initial
   })
 
-  // Load any remote CMS data from backend on startup
+  // Load any remote CMS data from backend on startup when an API URL is configured
   useEffect(() => {
+    if (!REMOTE_CMS_ENABLED) return
     let isMounted = true
     async function fetchRemotePages() {
       try {
@@ -573,10 +575,12 @@ export function CMSProvider({ children }) {
       }
     }
 
-    try {
-      await api.put(`/pages/${pageKey}`, pageContent)
-    } catch {
-      // Backend may be offline, localStorage persists the update
+    if (REMOTE_CMS_ENABLED) {
+      try {
+        await api.put(`/pages/${pageKey}`, pageContent)
+      } catch {
+        // Backend may be offline, localStorage persists the update
+      }
     }
   }
 
