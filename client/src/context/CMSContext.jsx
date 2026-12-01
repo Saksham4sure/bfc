@@ -104,6 +104,7 @@ export const EMPTY_PAGE_DATA = {
     info: {
       address: '',
       phone: '',
+      phones: [],
       mobilePhones: [],
       landlines: [],
       email: '',
@@ -136,6 +137,7 @@ export const EMPTY_PAGE_DATA = {
     tagline: '',
     email: '',
     phone: '',
+    phones: [],
     address: '',
     accreditation: '',
     openingHours: '',

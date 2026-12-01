@@ -21,6 +21,8 @@ import {
   slugifyText,
 } from '../../utils/academics'
 import Reveal from '../../components/common/Reveal'
+import ContactPhoneList from '../../components/common/ContactPhoneList'
+import { getContactPhones } from '../../utils/contact'
 
 export default function AcademicProgramDetailPage() {
   const { slug, subSlug } = useParams()
@@ -30,7 +32,7 @@ export default function AcademicProgramDetailPage() {
   const settings = cms.settings || {}
   const deskAddress = contactInfo.address || settings.address || ''
   const deskHours = contactInfo.hours || settings.openingHours || ''
-  const deskPhone = contactInfo.phone || settings.phone || ''
+  const deskPhones = getContactPhones(cms)
 
   const programIndex = programs.findIndex(
     (p) => getProgramSlug(p) === slugifyText(slug) || p.id === slug
@@ -215,7 +217,7 @@ export default function AcademicProgramDetailPage() {
               subNavs={subNavs}
               deskAddress={deskAddress}
               deskHours={deskHours}
-              deskPhone={deskPhone}
+              deskPhones={deskPhones}
             />
           )}
         </div>
@@ -284,7 +286,7 @@ function OverviewContentView({
   subNavs,
   deskAddress,
   deskHours,
-  deskPhone,
+  deskPhones,
 }) {
   return (
     <div className="space-y-16">
@@ -357,8 +359,12 @@ function OverviewContentView({
                 {deskHours && (
                   <div className="font-semibold text-[#091326]">{deskHours}</div>
                 )}
-                {deskPhone && (
-                  <div className="font-mono text-[#475569]">{deskPhone}</div>
+                {deskPhones.length > 0 && (
+                  <ContactPhoneList
+                    phones={deskPhones}
+                    className="font-mono text-[#475569] flex flex-wrap items-center gap-x-2 gap-y-0.5"
+                    linkClassName="hover:text-[#091326] transition-colors"
+                  />
                 )}
               </div>
               <Link

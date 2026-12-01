@@ -3,6 +3,8 @@ import { MapPin, Clock, ArrowUpRight, ShieldCheck } from 'lucide-react'
 import { COLLEGE_INFO, STATIC_NAV_LINKS } from '../../utils/constants'
 import { useCMS } from '../../context/CMSContext'
 import { getProgramPath } from '../../utils/academics'
+import ContactPhoneList from './ContactPhoneList'
+import { getContactPhones } from '../../utils/contact'
 
 export default function Footer() {
   const { cms } = useCMS()
@@ -16,11 +18,9 @@ export default function Footer() {
   const tagline = settings.tagline || ''
   const accreditation = settings.accreditation || ''
   const address = contactInfo.address || settings.address || ''
-  const phone = contactInfo.phone || settings.phone || ''
+  const phones = getContactPhones(cms)
   const email = contactInfo.email || settings.email || ''
   const hours = contactInfo.hours || settings.openingHours || ''
-  const landlines = Array.isArray(contactInfo.landlines) ? contactInfo.landlines : []
-  const mobilePhones = Array.isArray(contactInfo.mobilePhones) ? contactInfo.mobilePhones : []
 
   return (
     <footer className="bg-[#091326] text-[#E5DCC9]/80 border-t-2 border-[#AD8944]">
@@ -168,7 +168,7 @@ export default function Footer() {
               <span>Admissions &amp; Contact Desk</span>
             </h3>
 
-            {!address && !phone && !email && landlines.length === 0 && mobilePhones.length === 0 ? (
+            {!address && phones.length === 0 && !email ? (
               <p className="text-xs text-[#E5DCC9]/55">
                 Contact details have not been published yet.
               </p>
@@ -183,50 +183,17 @@ export default function Footer() {
                   </div>
                 )}
 
-                {phone && landlines.length === 0 && mobilePhones.length === 0 && (
+                {phones.length > 0 && (
                   <div>
                     <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#E5DCC9]/50">
-                      Telephone
+                      {phones.length > 1 ? 'Telephone & Hotlines' : 'Telephone'}
                     </div>
-                    <div className="font-mono text-[#E5DCC9] mt-0.5">{phone}</div>
-                  </div>
-                )}
-
-                {landlines.length > 0 && (
-                  <div>
-                    <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#E5DCC9]/50">
-                      Administration Landlines
-                    </div>
-                    <div className="font-mono text-[#E5DCC9] mt-0.5 flex flex-wrap gap-x-2.5 gap-y-1">
-                      {landlines.map((tel) => (
-                        <a
-                          key={tel}
-                          href={`tel:${tel.replace(/-/g, '')}`}
-                          className="hover:text-[#C8A45D] transition-colors"
-                        >
-                          {tel}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {mobilePhones.length > 0 && (
-                  <div>
-                    <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#E5DCC9]/50">
-                      Admissions Mobile Desk
-                    </div>
-                    <div className="font-mono text-[#E5DCC9] mt-0.5 flex flex-wrap gap-x-2.5 gap-y-1">
-                      {mobilePhones.map((mob) => (
-                        <a
-                          key={mob}
-                          href={`tel:${mob}`}
-                          className="hover:text-[#C8A45D] transition-colors"
-                        >
-                          {mob}
-                        </a>
-                      ))}
-                    </div>
+                    <ContactPhoneList
+                      phones={phones}
+                      className="font-mono text-[#E5DCC9] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1"
+                      linkClassName="hover:text-[#C8A45D] transition-colors"
+                      separatorClassName="text-[#E5DCC9]/35 select-none"
+                    />
                   </div>
                 )}
 

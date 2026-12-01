@@ -18,6 +18,7 @@ import {
   slugifyText,
 } from '../../utils/academics'
 import MobileNavDrawer from './MobileNavDrawer'
+import { getPrimaryContactPhone, getTelHref } from '../../utils/contact'
 
 export default function Navbar() {
   const { cms } = useCMS()
@@ -40,7 +41,7 @@ export default function Navbar() {
   const admissionsHeader = cms.admissions?.header || {}
 
   const topAddress = contactInfo.address || settings.address || ''
-  const topPhone = contactInfo.phone || settings.phone || ''
+  const topPhone = getPrimaryContactPhone(cms)
   const topHours = contactInfo.hours || settings.openingHours || ''
   const showAdmissionsBadge =
     admissionsHeader.isOpen !== false &&
@@ -146,7 +147,7 @@ export default function Navbar() {
               {topAddress && topPhone && <span className="hidden sm:inline text-[#FBF9F4]/20">|</span>}
               {topPhone && (
                 <a
-                  href={`tel:${topPhone.replace(/[^0-9+]/g, '')}`}
+                  href={getTelHref(topPhone)}
                   className="flex items-center gap-1.5 hover:text-[#FBF9F4] transition-colors font-mono text-[11px]"
                 >
                   <PhoneCall className="w-3 h-3 text-[#C8A45D]" />

@@ -2,6 +2,8 @@ import { Save, RotateCcw } from 'lucide-react'
 import { useCMSEditor } from '../../hooks/useCMSEditor'
 import SaveStatusBanner from '../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../components/admin/ConfirmModal'
+import PhoneNumbersInput from '../../components/admin/PhoneNumbersInput'
+import { normalizeSettingsPage, sanitizePhoneList } from '../../utils/contact'
 
 export default function ManageSettingsPage() {
   const {
@@ -14,11 +16,26 @@ export default function ManageSettingsPage() {
     requestReset,
     confirmDialog,
     setConfirmDialog,
-  } = useCMSEditor('settings')
+  } = useCMSEditor('settings', normalizeSettingsPage)
+
+  const handlePhonesChange = (nextPhones) => {
+    const cleaned = sanitizePhoneList(nextPhones)
+    setSettings((prev) => ({
+      ...prev,
+      phones: nextPhones,
+      phone: cleaned[0] || '',
+    }))
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    await saveContent(settings, 'Site settings saved to database.')
+    const cleanedPhones = sanitizePhoneList(settings.phones)
+    const payload = {
+      ...settings,
+      phones: cleanedPhones,
+      phone: cleanedPhones[0] || '',
+    }
+    await saveContent(payload, 'Site settings saved to database.')
   }
 
   const handleReset = () => {
@@ -79,6 +96,9 @@ export default function ManageSettingsPage() {
                 className="w-full px-3.5 py-2 border border-zinc-200 rounded-lg text-sm"
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1.5">
                 Official Email
@@ -93,21 +113,6 @@ export default function ManageSettingsPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1.5">
-                Phone Number
-              </label>
-              <input
-                type="text"
-                value={settings.phone || ''}
-                onChange={(e) => setSettings((prev) => ({ ...prev, phone: e.target.value }))}
-                placeholder="Official phone number"
-                className="w-full px-3.5 py-2 border border-zinc-200 rounded-lg text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1.5">
                 Physical Address
               </label>
               <input
@@ -118,6 +123,9 @@ export default function ManageSettingsPage() {
                 className="w-full px-3.5 py-2 border border-zinc-200 rounded-lg text-sm"
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1.5">
                 Opening Hours
@@ -130,18 +138,28 @@ export default function ManageSettingsPage() {
                 className="w-full px-3.5 py-2 border border-zinc-200 rounded-lg text-sm"
               />
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1.5">
+                Accreditation &amp; Affiliation
+              </label>
+              <input
+                type="text"
+                value={settings.accreditation || ''}
+                onChange={(e) => setSettings((prev) => ({ ...prev, accreditation: e.target.value }))}
+                placeholder="e.g. Affiliated with National Examination Board (NEB)"
+                className="w-full px-3.5 py-2 border border-zinc-200 rounded-lg text-sm"
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1.5">
-              Accreditation &amp; Affiliation
-            </label>
-            <input
-              type="text"
-              value={settings.accreditation || ''}
-              onChange={(e) => setSettings((prev) => ({ ...prev, accreditation: e.target.value }))}
-              placeholder="e.g. Affiliated with National Examination Board (NEB)"
-              className="w-full px-3.5 py-2 border border-zinc-200 rounded-lg text-sm"
+          <div className="pt-2 border-t border-zinc-100">
+            <PhoneNumbersInput
+              label="Phone Numbers"
+              values={settings.phones || []}
+              onChange={handlePhonesChange}
+              placeholder="Official phone number"
+              inputClassName="text-sm"
+              helperText="First number appears in the top bar above the navbar (when not overridden in Contact Page); all numbers appear across Contact, Footer, and Admissions sections."
             />
           </div>
 

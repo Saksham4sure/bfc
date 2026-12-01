@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, PhoneCall, Clock, MapPin } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
 import Reveal from '../../common/Reveal'
+import ContactPhoneList from '../../common/ContactPhoneList'
+import { getContactPhones } from '../../../utils/contact'
 
 const ADMISSION_STAGES = [
   {
@@ -37,7 +39,7 @@ export default function AdmissionsProcessSection() {
 
   const address = contactInfo.address || settings.address || ''
   const hours = contactInfo.hours || settings.openingHours || ''
-  const phone = contactInfo.phone || settings.phone || ''
+  const phones = getContactPhones(cms)
   const isOpen = header.isOpen !== false
 
   if (!header.title && !header.description && !header.badge && programs.length === 0) {
@@ -103,7 +105,7 @@ export default function AdmissionsProcessSection() {
             )}
 
             {/* Direct Counseling Contact */}
-            {(address || hours || phone) && (
+            {(address || hours || phones.length > 0) && (
               <div className="bg-[#FBF9F4] border border-[#0F1E36]/15 p-5 space-y-3 text-xs">
                 {address && (
                   <div className="flex items-center gap-2.5 text-[#091326] font-semibold">
@@ -117,10 +119,13 @@ export default function AdmissionsProcessSection() {
                     <span>{hours}</span>
                   </div>
                 )}
-                {phone && (
-                  <div className="flex items-center gap-2.5 text-[#334155] font-mono">
-                    <PhoneCall className="w-4 h-4 text-[#AD8944]" />
-                    <span>{phone}</span>
+                {phones.length > 0 && (
+                  <div className="flex items-start gap-2.5 text-[#334155] font-mono">
+                    <PhoneCall className="w-4 h-4 text-[#AD8944] shrink-0 mt-0.5" />
+                    <ContactPhoneList
+                      phones={phones}
+                      linkClassName="hover:text-[#091326] transition-colors"
+                    />
                   </div>
                 )}
               </div>

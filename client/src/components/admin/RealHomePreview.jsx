@@ -10,6 +10,7 @@ import NoticesAndEventsSection from '../features/home/NoticesAndEventsSection'
 import TestimonialsSection from '../features/home/TestimonialsSection'
 import { useCMS } from '../../context/CMSContext'
 import { COLLEGE_INFO, STATIC_NAV_LINKS } from '../../utils/constants'
+import { getContactPhones, getPrimaryContactPhone } from '../../utils/contact'
 
 /**
  * RealHomePreview renders the live editorial Home Page components
@@ -25,7 +26,8 @@ export default function RealHomePreview({ data = {} }) {
   const settings = cms.settings || {}
   const contactInfo = cms.contact?.info || {}
   const topAddress = contactInfo.address || settings.address || ''
-  const topPhone = contactInfo.phone || settings.phone || ''
+  const topPhone = getPrimaryContactPhone(cms)
+  const contactPhones = getContactPhones(cms)
   const topHours = contactInfo.hours || settings.openingHours || ''
   const brandName = settings.name || COLLEGE_INFO.shortName
   const fullName = settings.name || COLLEGE_INFO.name
@@ -157,9 +159,9 @@ export default function RealHomePreview({ data = {} }) {
             <img src="/bfc.png" alt="Logo" className="w-6 h-6 object-contain bg-[#FBF9F4] p-0.5" />
             <span>&copy; {new Date().getFullYear()} {fullName}. All rights reserved.</span>
           </div>
-          {(topAddress || topPhone) && (
+          {(topAddress || contactPhones.length > 0) && (
             <div className="font-mono text-[11px] text-[#C8A45D]">
-              {[topAddress, topPhone].filter(Boolean).join(' · ')}
+              {[topAddress, ...contactPhones].filter(Boolean).join(' · ')}
             </div>
           )}
         </div>

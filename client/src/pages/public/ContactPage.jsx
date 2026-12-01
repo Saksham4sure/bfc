@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, Smartphone } from 'lucide-react'
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from 'lucide-react'
 import { useCMS } from '../../context/CMSContext'
+import ContactPhoneList from '../../components/common/ContactPhoneList'
+import { getContactPhones } from '../../utils/contact'
 
 export default function ContactPage() {
   const { cms, submitContactInquiry } = useCMS()
@@ -10,14 +12,12 @@ export default function ContactPage() {
   const settings = cms.settings || {}
 
   const address = info.address || settings.address || ''
-  const phone = info.phone || settings.phone || ''
+  const phones = getContactPhones(cms)
   const email = info.email || settings.email || ''
   const hours = info.hours || settings.openingHours || ''
   const saturday = info.saturday || ''
-  const landlines = Array.isArray(info.landlines) ? info.landlines : []
-  const mobilePhones = Array.isArray(info.mobilePhones) ? info.mobilePhones : []
   const hasContactDetails = Boolean(
-    address || phone || email || hours || landlines.length > 0 || mobilePhones.length > 0
+    address || phones.length > 0 || email || hours || saturday
   )
 
   const [sent, setSent] = useState(false)
@@ -100,58 +100,19 @@ export default function ContactPage() {
                   </div>
                 )}
 
-                {phone && landlines.length === 0 && (
+                {phones.length > 0 && (
                   <div className="flex items-start gap-3.5">
                     <Phone className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
                     <div>
                       <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
-                        Phone Desk
+                        {phones.length > 1 ? 'Phone Desk & Hotlines' : 'Phone Desk'}
                       </h3>
-                      <p className="text-sm font-mono text-[#091326] mt-0.5">{phone}</p>
-                    </div>
-                  </div>
-                )}
-
-                {landlines.length > 0 && (
-                  <div className="flex items-start gap-3.5">
-                    <Phone className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
-                    <div>
-                      <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
-                        Administration Landlines
-                      </h3>
-                      <div className="flex flex-wrap gap-2 mt-1.5 font-mono">
-                        {landlines.map((tel) => (
-                          <a
-                            key={tel}
-                            href={`tel:${tel.replace(/-/g, '')}`}
-                            className="text-xs text-[#091326] hover:text-[#1B4B3A] bg-[#FBF9F4] border border-[#0F1E36]/15 px-2.5 py-1 transition-colors"
-                          >
-                            {tel}
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {mobilePhones.length > 0 && (
-                  <div className="flex items-start gap-3.5">
-                    <Smartphone className="w-4 h-4 text-[#1B4B3A] shrink-0 mt-0.5" />
-                    <div>
-                      <h3 className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#64748B]">
-                        Mobile Hotlines
-                      </h3>
-                      <div className="flex flex-wrap gap-2 mt-1.5 font-mono">
-                        {mobilePhones.map((mob) => (
-                          <a
-                            key={mob}
-                            href={`tel:${mob}`}
-                            className="text-xs text-[#091326] hover:text-[#1B4B3A] bg-[#FBF9F4] border border-[#0F1E36]/15 px-2.5 py-1 transition-colors"
-                          >
-                            {mob}
-                          </a>
-                        ))}
-                      </div>
+                      <ContactPhoneList
+                        phones={phones}
+                        className="flex flex-wrap gap-2 mt-1.5 font-mono"
+                        linkClassName="inline-block text-xs text-[#091326] hover:text-[#1B4B3A] bg-[#FBF9F4] border border-[#0F1E36]/15 px-2.5 py-1 transition-colors"
+                        showSeparator={false}
+                      />
                     </div>
                   </div>
                 )}

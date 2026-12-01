@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Send, CheckCircle2, AlertCircle, PhoneCall, Clock, MapPin } from 'lucide-react'
 import { useCMS } from '../../context/CMSContext'
+import ContactPhoneList from '../../components/common/ContactPhoneList'
+import { getContactPhones } from '../../utils/contact'
 
 const STAGES = [
   { step: '01', title: 'Application Submission', note: 'Submit digital form or visit the admissions desk.' },
@@ -21,7 +23,7 @@ export default function AdmissionsPage() {
   const settings = cms.settings || {}
   const address = contactInfo.address || settings.address || ''
   const openingHours = contactInfo.hours || settings.openingHours || ''
-  const phone = contactInfo.phone || settings.phone || ''
+  const phones = getContactPhones(cms)
 
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -108,7 +110,7 @@ export default function AdmissionsPage() {
               </div>
             </div>
 
-            {(address || openingHours || phone) && (
+            {(address || openingHours || phones.length > 0) && (
               <div className="bg-[#F3EDE0] border border-[#0F1E36]/15 p-6 space-y-3.5 text-xs">
                 <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#1B4B3A]">
                   Admissions Counseling Desk
@@ -125,10 +127,13 @@ export default function AdmissionsPage() {
                     <span>{openingHours}</span>
                   </div>
                 )}
-                {phone && (
-                  <div className="flex items-center gap-2.5 text-[#334155] font-mono">
-                    <PhoneCall className="w-4 h-4 text-[#AD8944]" />
-                    <span>{phone}</span>
+                {phones.length > 0 && (
+                  <div className="flex items-start gap-2.5 text-[#334155] font-mono">
+                    <PhoneCall className="w-4 h-4 text-[#AD8944] shrink-0 mt-0.5" />
+                    <ContactPhoneList
+                      phones={phones}
+                      linkClassName="hover:text-[#091326] transition-colors"
+                    />
                   </div>
                 )}
               </div>

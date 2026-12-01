@@ -9,6 +9,8 @@ import { useCMS } from '../../../context/CMSContext'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
 import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
+import PhoneNumbersInput from '../../../components/admin/PhoneNumbersInput'
+import { normalizeContactPage, sanitizePhoneList } from '../../../utils/contact'
 
 export default function EditContactPage() {
   const { toggleInquiryReadStatus } = useCMS()
@@ -23,10 +25,22 @@ export default function EditContactPage() {
     requestReset,
     confirmDialog,
     setConfirmDialog,
-  } = useCMSEditor('contact')
+  } = useCMSEditor('contact', normalizeContactPage)
 
   const handleSave = async () => {
-    await saveContent(formData, 'Contact info updated successfully.')
+    const info = formData.info || {}
+    const cleanedPhones = sanitizePhoneList(info.phones)
+    const payload = {
+      ...formData,
+      info: {
+        ...info,
+        phones: cleanedPhones,
+        phone: cleanedPhones[0] || '',
+        landlines: [],
+        mobilePhones: [],
+      },
+    }
+    await saveContent(payload, 'Contact info updated successfully.')
   }
 
   const handleReset = () => {
@@ -39,10 +53,22 @@ export default function EditContactPage() {
   }
 
   const handleInfoChange = (field, value) => {
-    setFormData({
-      ...formData,
-      info: { ...(formData.info || {}), [field]: value },
-    })
+    setFormData((prev) => ({
+      ...prev,
+      info: { ...(prev.info || {}), [field]: value },
+    }))
+  }
+
+  const handlePhonesChange = (nextPhones) => {
+    const cleaned = sanitizePhoneList(nextPhones)
+    setFormData((prev) => ({
+      ...prev,
+      info: {
+        ...(prev.info || {}),
+        phones: nextPhones,
+        phone: cleaned[0] || '',
+      },
+    }))
   }
 
   const toggleInquiryRead = async (id) => {
@@ -117,7 +143,7 @@ export default function EditContactPage() {
           Campus Location &amp; Hotlines
         </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1">Address</label>
             <input
@@ -137,15 +163,6 @@ export default function EditContactPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1">Phone Desk</label>
-            <input
-              type="text"
-              value={formData.info?.phone || ''}
-              onChange={(e) => handleInfoChange('phone', e.target.value)}
-              className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs"
-            />
-          </div>
-          <div>
             <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1">Office Hours</label>
             <input
               type="text"
@@ -154,6 +171,14 @@ export default function EditContactPage() {
               className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs"
             />
           </div>
+        </div>
+
+        <div className="pt-2 border-t border-zinc-100">
+          <PhoneNumbersInput
+            label="Phone Desk Numbers"
+            values={formData.info?.phones || []}
+            onChange={handlePhonesChange}
+          />
         </div>
       </div>
 
