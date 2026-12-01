@@ -1,6 +1,5 @@
 import { Save, RotateCcw } from 'lucide-react'
 import { useCMSEditor } from '../../hooks/useCMSEditor'
-import SaveStatusBanner from '../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 import PhoneNumbersInput from '../../components/admin/PhoneNumbersInput'
 import { normalizeSettingsPage, sanitizePhoneList } from '../../utils/contact'
@@ -10,8 +9,6 @@ export default function ManageSettingsPage() {
     formData: settings,
     setFormData: setSettings,
     isSaving,
-    saveMessage,
-    saveError,
     saveContent,
     requestReset,
     confirmDialog,
@@ -66,8 +63,6 @@ export default function ManageSettingsPage() {
           <span>Clear</span>
         </button>
       </div>
-
-      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       <div className="bg-white p-6 sm:p-8 rounded-2xl border border-zinc-200">
         <form onSubmit={handleSubmit} className="space-y-5">

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useCMS, EMPTY_PAGE_DATA } from '../context/CMSContext'
+import { useSnackbar } from '../context/SnackbarContext'
 
 function normalizeValue(raw, normalize) {
   const base = raw || {}
@@ -12,12 +13,13 @@ function normalizeValue(raw, normalize) {
  */
 export function useCMSEditor(pageKey, normalize) {
   const { cms, updatePage, resetPage } = useCMS()
+  const { showSuccess, showError } = useSnackbar()
 
   const [formData, setFormDataState] = useState(() =>
     normalizeValue(cms[pageKey] || EMPTY_PAGE_DATA[pageKey], normalize)
   )
   const [saveMessage, setSaveMessage] = useState('')
-  const [saveError, setSaveError] = useState('')
+  const [saveError, setSaveErrorState] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [confirmDialog, setConfirmDialog] = useState(null)
 
@@ -37,12 +39,28 @@ export function useCMSEditor(pageKey, normalize) {
     }
   }, [])
 
-  const flashSuccess = useCallback((message) => {
-    setSaveError('')
-    setSaveMessage(message)
-    if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => setSaveMessage(''), 3200)
-  }, [])
+  const flashSuccess = useCallback(
+    (message, eyebrow = 'CMS · Saved') => {
+      setSaveErrorState('')
+      setSaveMessage(message)
+      if (message) {
+        showSuccess(message, { eyebrow })
+      }
+      if (timerRef.current) clearTimeout(timerRef.current)
+      timerRef.current = setTimeout(() => setSaveMessage(''), 3200)
+    },
+    [showSuccess]
+  )
+
+  const setSaveError = useCallback(
+    (message) => {
+      setSaveErrorState(message || '')
+      if (message) {
+        showError(message, { eyebrow: 'Alert · Action Failed' })
+      }
+    },
+    [showError]
+  )
 
   const setFormData = useCallback((updater) => {
     isDirtyRef.current = true
@@ -52,21 +70,23 @@ export function useCMSEditor(pageKey, normalize) {
   const saveContent = useCallback(
     async (dataToSave, successText = 'Changes saved successfully.') => {
       setIsSaving(true)
-      setSaveError('')
+      setSaveErrorState('')
       try {
         await updatePage(pageKey, dataToSave)
         isDirtyRef.current = false
-        flashSuccess(successText)
+        flashSuccess(successText, 'CMS · Saved')
         return true
       } catch (err) {
+        const message = err?.message || 'Failed to save changes to database.'
         setSaveMessage('')
-        setSaveError(err?.message || 'Failed to save changes to database.')
+        setSaveErrorState(message)
+        showError(message, { eyebrow: 'Save Failed' })
         return false
       } finally {
         setIsSaving(false)
       }
     },
-    [pageKey, updatePage, flashSuccess]
+    [pageKey, updatePage, flashSuccess, showError]
   )
 
   const requestReset = useCallback(
@@ -77,23 +97,25 @@ export function useCMSEditor(pageKey, normalize) {
         confirmLabel,
         onConfirm: async () => {
           setIsSaving(true)
-          setSaveError('')
+          setSaveErrorState('')
           try {
             await resetPage(pageKey)
             isDirtyRef.current = false
             setFormDataState(normalizeValue(EMPTY_PAGE_DATA[pageKey], normalize))
             setConfirmDialog(null)
-            flashSuccess(successText)
+            flashSuccess(successText, 'CMS · Cleared')
           } catch (err) {
+            const errMessage = err?.message || 'Failed to reset page content.'
             setConfirmDialog(null)
-            setSaveError(err?.message || 'Failed to reset page content.')
+            setSaveErrorState(errMessage)
+            showError(errMessage, { eyebrow: 'Reset Failed' })
           } finally {
             setIsSaving(false)
           }
         },
       })
     },
-    [pageKey, resetPage, normalize, flashSuccess]
+    [pageKey, resetPage, normalize, flashSuccess, showError]
   )
 
   return {

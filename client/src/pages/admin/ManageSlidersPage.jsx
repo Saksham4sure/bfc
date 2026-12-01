@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Plus, Trash2, Eye, EyeOff, Layers, Palette, Film, Layout, AlignLeft, Sparkles, Monitor, Smartphone } from 'lucide-react'
 import HeroSlider from '../../components/features/home/HeroSlider'
 import ConfirmModal from '../../components/admin/ConfirmModal'
+import ImageUploadField from '../../components/admin/ImageUploadField'
+import { useSnackbar } from '../../context/SnackbarContext'
 
 const SLIDER_THEMES = [
   {
@@ -31,6 +33,7 @@ const SLIDER_THEMES = [
 ]
 
 export default function ManageSlidersPage() {
+  const { showSuccess } = useSnackbar()
   const [selectedTheme, setSelectedTheme] = useState('awwwards-cinematic')
   const [device, setDevice] = useState('desktop') // 'desktop' | 'mobile'
 
@@ -69,6 +72,7 @@ export default function ManageSlidersPage() {
       buttonLink: '/admissions',
       order: 0,
     })
+    showSuccess('Hero slide added.', { eyebrow: 'Slide · Added' })
   }
 
   const handleDelete = (slide) => {
@@ -79,6 +83,7 @@ export default function ManageSlidersPage() {
     if (!deleteTarget) return
     setSlides((prev) => prev.filter((s) => s.id !== deleteTarget.id))
     setDeleteTarget(null)
+    showSuccess('Hero slide removed.', { eyebrow: 'Slide · Removed' })
   }
 
   const toggleActive = (id) => {
@@ -288,18 +293,13 @@ export default function ManageSlidersPage() {
                 />
               </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold uppercase text-zinc-700 mb-1">
-                  Image URL
-                </label>
-                <input
-                  type="url"
-                  value={form.imageUrl}
-                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                  placeholder="https://... or /images/..."
-                  className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-mono"
-                />
-              </div>
+              <ImageUploadField
+                label="Slide Image"
+                value={form.imageUrl}
+                onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+                folder="bright-future/sliders"
+                compact={true}
+              />
 
               <div className="flex justify-end gap-2 pt-3 border-t border-zinc-100">
                 <button

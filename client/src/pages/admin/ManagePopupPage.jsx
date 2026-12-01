@@ -9,18 +9,18 @@ import {
   Image as ImageIcon,
 } from 'lucide-react'
 import { useCMSEditor } from '../../hooks/useCMSEditor'
-import SaveStatusBanner from '../../components/admin/SaveStatusBanner'
+import { useSnackbar } from '../../context/SnackbarContext'
 import ConfirmModal from '../../components/admin/ConfirmModal'
+import ImageUploadField from '../../components/admin/ImageUploadField'
 import { VisitorPopupCard } from '../../components/common/VisitorPopup'
 
 export default function ManagePopupPage() {
+  const { showSuccess } = useSnackbar()
   const {
     cms,
     formData,
     setFormData,
     isSaving,
-    saveMessage,
-    saveError,
     saveContent,
     requestReset,
     confirmDialog,
@@ -71,6 +71,9 @@ export default function ManagePopupPage() {
       eventTime: ev.timeRange || prev.eventTime,
       eventLocation: ev.location || prev.eventLocation,
     }))
+    showSuccess(`Imported "${ev.title}" into popup draft.`, {
+      eyebrow: 'Popup · Imported',
+    })
   }
 
   return (
@@ -122,8 +125,6 @@ export default function ManagePopupPage() {
           </button>
         </div>
       </div>
-
-      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Visibility & Display Controls */}
       <div className="bg-white p-5 sm:p-6 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -374,18 +375,12 @@ export default function ManagePopupPage() {
               <span>Banner Image &amp; Action Buttons</span>
             </h3>
 
-            <div>
-              <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
-                Image URL (leave blank for text-only layout)
-              </label>
-              <input
-                type="text"
-                value={formData.imageUrl || ''}
-                onChange={(e) => updateField('imageUrl', e.target.value)}
-                placeholder="https://... or /images/..."
-                className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
-              />
-            </div>
+            <ImageUploadField
+              label="Banner Image (leave blank for text-only layout)"
+              value={formData.imageUrl || ''}
+              onChange={(url) => updateField('imageUrl', url)}
+              folder="bright-future/popup"
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-zinc-100">
               <div>

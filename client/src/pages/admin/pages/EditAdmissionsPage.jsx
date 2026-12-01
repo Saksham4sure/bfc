@@ -9,18 +9,16 @@ import {
 } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
-import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
+import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditAdmissionsPage() {
   const { updateAdmissionApplicationStatus } = useCMS()
+  const { showSuccess, showError } = useSnackbar()
   const {
     formData,
     setFormData,
     isSaving,
-    saveMessage,
-    saveError,
-    setSaveError,
     saveContent,
     requestReset,
     confirmDialog,
@@ -49,8 +47,13 @@ export default function EditAdmissionsPage() {
           app.id === appId ? { ...app, status: newStatus } : app
         ),
       }))
+      showSuccess(`Application status updated to ${newStatus}.`, {
+        eyebrow: 'Admissions · Updated',
+      })
     } catch (err) {
-      setSaveError(err?.message || 'Failed to update application status.')
+      showError(err?.message || 'Failed to update application status.', {
+        eyebrow: 'Update Failed',
+      })
     }
   }
 
@@ -103,8 +106,6 @@ export default function EditAdmissionsPage() {
           </button>
         </div>
       </div>
-
-      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Header Settings */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">

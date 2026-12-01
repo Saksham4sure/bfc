@@ -24,9 +24,10 @@ import {
   Film,
 } from 'lucide-react'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import { useSnackbar } from '../../../context/SnackbarContext'
 import LivePreviewPane from '../../../components/admin/LivePreviewPane'
-import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
+import ImageUploadField from '../../../components/admin/ImageUploadField'
 
 const SLIDER_THEMES = [
   {
@@ -58,6 +59,7 @@ const STORY_THEMES = [
 ]
 
 export default function EditHomePage() {
+  const { showSuccess, showError } = useSnackbar()
   const normalizeHome = useCallback(
     (d) => ({
       heroSliderTheme: 'editorial-broadsheet',
@@ -69,8 +71,6 @@ export default function EditHomePage() {
     formData,
     setFormData,
     isSaving,
-    saveMessage,
-    saveError,
     saveContent,
     requestReset,
     confirmDialog,
@@ -151,6 +151,9 @@ export default function EditHomePage() {
           heroSlides: (prev.heroSlides || []).filter((s) => s.id !== id),
         }))
         setConfirmDialog(null)
+        showSuccess('Hero slide removed. Save changes to publish.', {
+          eyebrow: 'Slide · Removed',
+        })
       },
     })
   }
@@ -167,7 +170,12 @@ export default function EditHomePage() {
 
   const handleAddSlide = (e) => {
     e.preventDefault()
-    if (!newSlide.title) return
+    if (!newSlide.title?.trim()) {
+      showError('Slide headline title is required.', {
+        eyebrow: 'Validation Error',
+      })
+      return
+    }
     const slideToAdd = {
       id: `s-${Date.now()}`,
       ...newSlide,
@@ -185,6 +193,9 @@ export default function EditHomePage() {
       buttonText: '',
       buttonLink: '/academics',
       isActive: true,
+    })
+    showSuccess('Hero slide added. Save changes to publish.', {
+      eyebrow: 'Slide · Added',
     })
   }
 
@@ -211,6 +222,9 @@ export default function EditHomePage() {
           welcomeStories: (prev.welcomeStories || []).filter((s) => s.id !== id),
         }))
         setConfirmDialog(null)
+        showSuccess('Welcome story removed. Save changes to publish.', {
+          eyebrow: 'Story · Removed',
+        })
       },
     })
   }
@@ -227,7 +241,12 @@ export default function EditHomePage() {
 
   const handleAddStory = (e) => {
     e.preventDefault()
-    if (!newStory.title) return
+    if (!newStory.title?.trim()) {
+      showError('Story title is required.', {
+        eyebrow: 'Validation Error',
+      })
+      return
+    }
     const paragraphsArray =
       typeof newStory.paragraphs === 'string'
         ? newStory.paragraphs.split('\n\n').filter(Boolean)
@@ -253,6 +272,9 @@ export default function EditHomePage() {
       buttonText: '',
       buttonLink: '/about',
     })
+    showSuccess('Welcome story added. Save changes to publish.', {
+      eyebrow: 'Story · Added',
+    })
   }
 
   // --- Stats Actions ---
@@ -268,6 +290,9 @@ export default function EditHomePage() {
       { id: `stat-${Date.now()}`, number: '', label: '' },
     ]
     setFormData({ ...formData, stats: updated })
+    showSuccess('Statistic counter added.', {
+      eyebrow: 'Metrics · Added',
+    })
   }
 
   const deleteStat = (index) => {
@@ -282,6 +307,9 @@ export default function EditHomePage() {
           stats: (prev.stats || []).filter((_, i) => i !== index),
         }))
         setConfirmDialog(null)
+        showSuccess('Statistic counter removed.', {
+          eyebrow: 'Metrics · Removed',
+        })
       },
     })
   }
@@ -310,6 +338,9 @@ export default function EditHomePage() {
       ...formData,
       aboutSection: { ...formData.aboutSection, pillars: updated },
     })
+    showSuccess('Academic pillar added.', {
+      eyebrow: 'Pillar · Added',
+    })
   }
 
   const deletePillar = (index) => {
@@ -327,6 +358,9 @@ export default function EditHomePage() {
           },
         }))
         setConfirmDialog(null)
+        showSuccess('Academic pillar removed.', {
+          eyebrow: 'Pillar · Removed',
+        })
       },
     })
   }
@@ -344,6 +378,9 @@ export default function EditHomePage() {
       },
     ]
     setFormData({ ...formData, testimonials: updated })
+    showSuccess('Student voice added.', {
+      eyebrow: 'Voices · Added',
+    })
   }
 
   const handleTestimonialChange = (index, field, value) => {
@@ -364,6 +401,9 @@ export default function EditHomePage() {
           testimonials: (prev.testimonials || []).filter((_, i) => i !== index),
         }))
         setConfirmDialog(null)
+        showSuccess('Student voice removed.', {
+          eyebrow: 'Voices · Removed',
+        })
       },
     })
   }
@@ -427,9 +467,6 @@ export default function EditHomePage() {
           </button>
         </div>
       </div>
-
-      {/* Save Status Alert */}
-      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Section Tabs & Layout Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-2">
@@ -641,18 +678,12 @@ export default function EditHomePage() {
                       />
                     </div>
 
-                    <div>
-                      <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
-                        Image URL
-                      </label>
-                      <input
-                        type="text"
-                        value={newSlide.imageUrl}
-                        onChange={(e) => setNewSlide({ ...newSlide, imageUrl: e.target.value })}
-                        placeholder="https://... or /images/..."
-                        className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
-                      />
-                    </div>
+                    <ImageUploadField
+                      label="Slide Background Image"
+                      value={newSlide.imageUrl}
+                      onChange={(url) => setNewSlide((prev) => ({ ...prev, imageUrl: url }))}
+                      folder="bright-future/sliders"
+                    />
 
                     <div className="pt-2 flex justify-end gap-2">
                       <button
@@ -785,17 +816,13 @@ export default function EditHomePage() {
                         />
                       </div>
 
-                      <div>
-                        <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
-                          Image URL
-                        </label>
-                        <input
-                          type="text"
-                          value={slide.imageUrl || ''}
-                          onChange={(e) => handleSlideChange(index, 'imageUrl', e.target.value)}
-                          className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-mono"
-                        />
-                      </div>
+                      <ImageUploadField
+                        label="Slide Image"
+                        value={slide.imageUrl || ''}
+                        onChange={(url) => handleSlideChange(index, 'imageUrl', url)}
+                        folder="bright-future/sliders"
+                        compact={true}
+                      />
                     </div>
                   </div>
                   ))}
@@ -895,18 +922,12 @@ export default function EditHomePage() {
                       </select>
                     </div>
 
-                    <div>
-                      <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
-                        Image URL
-                      </label>
-                      <input
-                        type="text"
-                        value={newStory.imageUrl}
-                        onChange={(e) => setNewStory({ ...newStory, imageUrl: e.target.value })}
-                        placeholder="https://... or /images/..."
-                        className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
-                      />
-                    </div>
+                    <ImageUploadField
+                      label="Story Image"
+                      value={newStory.imageUrl}
+                      onChange={(url) => setNewStory((prev) => ({ ...prev, imageUrl: url }))}
+                      folder="bright-future/stories"
+                    />
 
                     <div className="pt-2 flex justify-end gap-2">
                       <button
@@ -1010,18 +1031,7 @@ export default function EditHomePage() {
                           />
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
-                            <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
-                              Image URL
-                            </label>
-                            <input
-                              type="text"
-                              value={story.imageUrl}
-                              onChange={(e) => handleStoryChange(index, 'imageUrl', e.target.value)}
-                              className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-mono"
-                            />
-                          </div>
+                        <div className="space-y-3">
                           <div>
                             <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
                               Layout Theme
@@ -1038,6 +1048,14 @@ export default function EditHomePage() {
                               ))}
                             </select>
                           </div>
+
+                          <ImageUploadField
+                            label="Story Image"
+                            value={story.imageUrl || ''}
+                            onChange={(url) => handleStoryChange(index, 'imageUrl', url)}
+                            folder="bright-future/stories"
+                            compact={true}
+                          />
                         </div>
                       </div>
                     </div>
@@ -1312,6 +1330,13 @@ export default function EditHomePage() {
                           className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs text-zinc-700"
                         />
                       </div>
+                      <ImageUploadField
+                        label="Student Photo (Optional)"
+                        value={t.imageUrl || ''}
+                        onChange={(url) => handleTestimonialChange(i, 'imageUrl', url)}
+                        folder="bright-future/testimonials"
+                        compact={true}
+                      />
                     </div>
                   ))}
                 </div>

@@ -8,16 +8,15 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
-import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
+import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditAboutPage() {
+  const { showSuccess } = useSnackbar()
   const {
     formData,
     setFormData,
     isSaving,
-    saveMessage,
-    saveError,
     saveContent,
     requestReset,
     confirmDialog,
@@ -53,6 +52,7 @@ export default function EditAboutPage() {
       },
     ]
     setFormData({ ...formData, coreValues: updated })
+    showSuccess('Core value added.', { eyebrow: 'About · Added' })
   }
 
   const deleteValue = (index) => {
@@ -67,6 +67,7 @@ export default function EditAboutPage() {
           coreValues: (prev.coreValues || []).filter((_, i) => i !== index),
         }))
         setConfirmDialog(null)
+        showSuccess('Core value removed.', { eyebrow: 'About · Removed' })
       },
     })
   }
@@ -118,8 +119,6 @@ export default function EditAboutPage() {
           </button>
         </div>
       </div>
-
-      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Section 1: Page Header & Intro */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">

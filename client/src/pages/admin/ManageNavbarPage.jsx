@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
-import { Plus, Trash2, Edit2, GripVertical, Check, X, Menu, CornerDownRight } from 'lucide-react'
+import { Plus, Trash2, Edit2, CornerDownRight, Menu } from 'lucide-react'
 import api from '../../services/api'
 import ConfirmModal from '../../components/admin/ConfirmModal'
+import { useSnackbar } from '../../context/SnackbarContext'
 
 export default function ManageNavbarPage() {
+  const { showSuccess, showError } = useSnackbar()
   const [navItems, setNavItems] = useState([])
   const [editingItem, setEditingItem] = useState(null)
   const [showAddModal, setShowAddModal] = useState(false)
@@ -37,8 +39,9 @@ export default function ManageNavbarPage() {
       setShowAddModal(false)
       setParentForChild(null)
       setFormData({ label: '', path: '', order: 0 })
+      showSuccess('Navigation link added.', { eyebrow: 'Navbar · Added' })
     } catch (err) {
-      alert('Error saving navigation link: ' + (err.response?.data?.message || err.message))
+      showError(err?.data?.message || err?.message || 'Error saving navigation link.')
     }
   }
 
@@ -48,8 +51,9 @@ export default function ManageNavbarPage() {
       await api.put(`/nav/${editingItem.id}`, formData)
       fetchNav()
       setEditingItem(null)
+      showSuccess('Navigation link updated.', { eyebrow: 'Navbar · Updated' })
     } catch (err) {
-      alert('Error updating navigation link: ' + (err.response?.data?.message || err.message))
+      showError(err?.data?.message || err?.message || 'Error updating navigation link.')
     }
   }
 
@@ -64,8 +68,9 @@ export default function ManageNavbarPage() {
       await api.delete(`/nav/${deleteTarget.id}`)
       setDeleteTarget(null)
       fetchNav()
+      showSuccess('Navigation item removed.', { eyebrow: 'Navbar · Removed' })
     } catch (err) {
-      alert('Error deleting navigation link: ' + (err.response?.data?.message || err.message))
+      showError(err?.data?.message || err?.message || 'Error deleting navigation link.')
     } finally {
       setIsDeleting(false)
     }

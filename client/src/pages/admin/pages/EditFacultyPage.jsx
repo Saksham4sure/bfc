@@ -7,16 +7,16 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
-import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
+import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
+import ImageUploadField from '../../../components/admin/ImageUploadField'
 
 export default function EditFacultyPage() {
+  const { showSuccess, showError } = useSnackbar()
   const {
     formData,
     setFormData,
     isSaving,
-    saveMessage,
-    saveError,
     saveContent,
     requestReset,
     confirmDialog,
@@ -29,6 +29,7 @@ export default function EditFacultyPage() {
     department: 'Science',
     email: '',
     phone: '',
+    imageUrl: '',
     bio: '',
   })
 
@@ -57,13 +58,28 @@ export default function EditFacultyPage() {
           items: (prev.items || []).filter((f) => f.id !== id),
         }))
         setConfirmDialog(null)
+        showSuccess('Faculty member removed. Save changes to publish.', {
+          eyebrow: 'Faculty · Removed',
+        })
       },
     })
   }
 
+  const handleFacultyImageChange = (id, imageUrl) => {
+    setFormData((prev) => ({
+      ...prev,
+      items: (prev.items || []).map((f) => (f.id === id ? { ...f, imageUrl } : f)),
+    }))
+  }
+
   const handleAdd = (e) => {
     e.preventDefault()
-    if (!newFaculty.name) return
+    if (!newFaculty.name?.trim()) {
+      showError('Faculty member full name is required.', {
+        eyebrow: 'Validation Error',
+      })
+      return
+    }
     const facultyToAdd = {
       id: `fac-${Date.now()}`,
       ...newFaculty,
@@ -79,7 +95,11 @@ export default function EditFacultyPage() {
       department: 'Science',
       email: '',
       phone: '',
+      imageUrl: '',
       bio: '',
+    })
+    showSuccess('Faculty member added. Save changes to publish.', {
+      eyebrow: 'Faculty · Added',
     })
   }
 
@@ -129,8 +149,6 @@ export default function EditFacultyPage() {
           </button>
         </div>
       </div>
-
-      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Faculty List */}
       <div className="space-y-4">
@@ -193,6 +211,14 @@ export default function EditFacultyPage() {
                 </div>
               </div>
 
+              <ImageUploadField
+                label="Portrait Photo"
+                value={newFaculty.imageUrl}
+                onChange={(url) => setNewFaculty((prev) => ({ ...prev, imageUrl: url }))}
+                folder="bright-future/faculty"
+                compact={true}
+              />
+
               <div>
                 <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">Bio</label>
                 <textarea
@@ -229,7 +255,7 @@ export default function EditFacultyPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {(formData.items || []).map((fac) => (
-              <div key={fac.id} className="bg-white rounded-xl border border-zinc-200 p-4 space-y-2 relative">
+              <div key={fac.id} className="bg-white rounded-xl border border-zinc-200 p-4 space-y-3 relative">
                 <button
                   onClick={() => deleteFaculty(fac.id)}
                   className="absolute top-3 right-3 text-zinc-400 hover:text-red-500 cursor-pointer"
@@ -242,6 +268,13 @@ export default function EditFacultyPage() {
                   <p className="text-xs text-zinc-600 font-medium">{fac.designation}</p>
                 </div>
                 {fac.bio && <p className="text-xs text-zinc-500 line-clamp-2">{fac.bio}</p>}
+                <ImageUploadField
+                  label="Portrait Photo"
+                  value={fac.imageUrl || ''}
+                  onChange={(url) => handleFacultyImageChange(fac.id, url)}
+                  folder="bright-future/faculty"
+                  compact={true}
+                />
               </div>
             ))}
           </div>

@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Plus, Trash2, Calendar, MapPin } from 'lucide-react'
 import ConfirmModal from '../../components/admin/ConfirmModal'
+import { useSnackbar } from '../../context/SnackbarContext'
 
 export default function ManageEventsPage() {
+  const { showSuccess } = useSnackbar()
   const [events, setEvents] = useState([])
   const [deleteTarget, setDeleteTarget] = useState(null)
 
@@ -14,6 +16,7 @@ export default function ManageEventsPage() {
     if (!deleteTarget) return
     setEvents((prev) => prev.filter((e) => e.id !== deleteTarget.id))
     setDeleteTarget(null)
+    showSuccess('Event removed.', { eyebrow: 'Event · Removed' })
   }
 
   return (

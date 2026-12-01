@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Plus, Trash2, Edit2, Bell, CheckCircle } from 'lucide-react'
 import ConfirmModal from '../../components/admin/ConfirmModal'
+import { useSnackbar } from '../../context/SnackbarContext'
 
 export default function ManageNoticesPage() {
+  const { showSuccess } = useSnackbar()
   const [notices, setNotices] = useState([])
 
   const [showModal, setShowModal] = useState(false)
@@ -27,6 +29,7 @@ export default function ManageNoticesPage() {
     ])
     setShowModal(false)
     setForm({ title: '', category: 'General', content: '' })
+    showSuccess('Notice added.', { eyebrow: 'Notice · Added' })
   }
 
   const handleDelete = (notice) => {
@@ -37,6 +40,7 @@ export default function ManageNoticesPage() {
     if (!deleteTarget) return
     setNotices((prev) => prev.filter((n) => n.id !== deleteTarget.id))
     setDeleteTarget(null)
+    showSuccess('Notice removed.', { eyebrow: 'Notice · Removed' })
   }
 
   return (

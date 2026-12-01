@@ -17,8 +17,9 @@ import {
   ChevronUp,
 } from 'lucide-react'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
-import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
+import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
+import ImageUploadField from '../../../components/admin/ImageUploadField'
 import {
   SUB_NAV_PRESETS,
   createEmptySubNav,
@@ -28,12 +29,11 @@ import {
 } from '../../../utils/academics'
 
 export default function EditAcademicsPage() {
+  const { showSuccess } = useSnackbar()
   const {
     formData,
     setFormData,
     isSaving,
-    saveMessage,
-    saveError,
     saveContent,
     requestReset,
     confirmDialog,
@@ -87,6 +87,7 @@ export default function EditAcademicsPage() {
       updated[progIndex] = { ...updated[progIndex], features }
       return { ...prev, programs: updated }
     })
+    showSuccess('Course highlight added.', { eyebrow: 'Academics · Added' })
   }
 
   const deleteFeature = (progIndex, featureIndex) => {
@@ -104,6 +105,7 @@ export default function EditAcademicsPage() {
           return { ...prev, programs: updated }
         })
         setConfirmDialog(null)
+        showSuccess('Course highlight removed.', { eyebrow: 'Academics · Removed' })
       },
     })
   }
@@ -127,6 +129,9 @@ export default function EditAcademicsPage() {
       ]
       return { ...prev, programs: updated }
     })
+    showSuccess('Academic program added. Save changes to publish.', {
+      eyebrow: 'Program · Added',
+    })
   }
 
   const deleteProgram = (index) => {
@@ -142,6 +147,9 @@ export default function EditAcademicsPage() {
           programs: (prev.programs || []).filter((_, i) => i !== index),
         }))
         setConfirmDialog(null)
+        showSuccess('Academic program removed. Save changes to publish.', {
+          eyebrow: 'Program · Removed',
+        })
       },
     })
   }
@@ -163,6 +171,7 @@ export default function EditAcademicsPage() {
       return { ...prev, programs: updated }
     })
     setExpandedSubNav((prev) => ({ ...prev, [created.id]: true }))
+    showSuccess(`${created.label} section added.`, { eyebrow: 'Sub-Nav · Added' })
   }
 
   const updateSubNav = (progIndex, subIndex, updater) => {
@@ -197,6 +206,7 @@ export default function EditAcademicsPage() {
           return { ...prev, programs: updated }
         })
         setConfirmDialog(null)
+        showSuccess('Sub-navigation section removed.', { eyebrow: 'Sub-Nav · Removed' })
       },
     })
   }
@@ -252,8 +262,6 @@ export default function EditAcademicsPage() {
           </button>
         </div>
       </div>
-
-      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Header Info */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
@@ -410,7 +418,7 @@ export default function EditAcademicsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1">
                       Subtitle
@@ -423,18 +431,13 @@ export default function EditAcademicsPage() {
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 uppercase mb-1">
-                      Cover Image URL
-                    </label>
-                    <input
-                      type="text"
-                      value={prog.imageUrl || ''}
-                      onChange={(e) => handleProgramChange(index, 'imageUrl', e.target.value)}
-                      placeholder="https://... or /images/..."
-                      className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono"
-                    />
-                  </div>
+                  <ImageUploadField
+                    label="Cover Image"
+                    value={prog.imageUrl || ''}
+                    onChange={(url) => handleProgramChange(index, 'imageUrl', url)}
+                    folder="bright-future/academics"
+                    compact={true}
+                  />
                 </div>
 
                 <div>
@@ -580,6 +583,7 @@ function SubNavEditorCard({
   onDelete,
   onRequestConfirm,
 }) {
+  const { showSuccess } = useSnackbar()
   const Icon =
     sub.type === 'syllabus'
       ? Layers
@@ -724,12 +728,13 @@ function SubNavEditorCard({
                   </span>
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
                       onChange((cur) => ({
                         ...cur,
                         subjects: [...(cur.subjects || []), 'New Subject'],
                       }))
-                    }
+                      showSuccess('Subject added.', { eyebrow: 'Subject · Added' })
+                    }}
                     className="text-[11px] font-medium text-zinc-700 hover:text-zinc-900 flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3 h-3" /> Add Subject
@@ -763,6 +768,7 @@ function SubNavEditorCard({
                                 subjects: (cur.subjects || []).filter((_, i) => i !== sIdx),
                               }))
                               onRequestConfirm(null)
+                              showSuccess('Subject removed.', { eyebrow: 'Subject · Removed' })
                             },
                           })
                         }
@@ -827,7 +833,7 @@ function SubNavEditorCard({
                   </span>
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
                       onChange((cur) => ({
                         ...cur,
                         units: [
@@ -835,7 +841,8 @@ function SubNavEditorCard({
                           { id: `u-${Date.now()}`, title: '', topics: '', hours: '' },
                         ],
                       }))
-                    }
+                      showSuccess('Syllabus unit added.', { eyebrow: 'Syllabus · Added' })
+                    }}
                     className="text-[11px] font-medium text-zinc-700 hover:text-zinc-900 flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3 h-3" /> Add Unit
@@ -860,6 +867,7 @@ function SubNavEditorCard({
                               units: (cur.units || []).filter((_, i) => i !== uIdx),
                             }))
                             onRequestConfirm(null)
+                            showSuccess('Syllabus unit removed.', { eyebrow: 'Syllabus · Removed' })
                           },
                         })
                       }
@@ -923,7 +931,7 @@ function SubNavEditorCard({
                 </span>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
                     onChange((cur) => ({
                       ...cur,
                       materials: [
@@ -931,7 +939,8 @@ function SubNavEditorCard({
                         { id: `note-${Date.now()}`, title: '', subject: '', summary: '', url: '' },
                       ],
                     }))
-                  }
+                    showSuccess('Note resource added.', { eyebrow: 'Notes · Added' })
+                  }}
                   className="text-[11px] font-medium text-zinc-700 hover:text-zinc-900 flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3 h-3" /> Add Note Resource
@@ -956,6 +965,7 @@ function SubNavEditorCard({
                             materials: (cur.materials || []).filter((_, i) => i !== mIdx),
                           }))
                           onRequestConfirm(null)
+                          showSuccess('Note resource removed.', { eyebrow: 'Notes · Removed' })
                         },
                       })
                     }

@@ -9,16 +9,15 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
-import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
+import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditNoticesPage() {
+  const { showSuccess, showError } = useSnackbar()
   const {
     formData,
     setFormData,
     isSaving,
-    saveMessage,
-    saveError,
     saveContent,
     requestReset,
     confirmDialog,
@@ -77,13 +76,19 @@ export default function EditNoticesPage() {
           items: (prev.items || []).filter((n) => n.id !== id),
         }))
         setConfirmDialog(null)
+        showSuccess('Official circular removed. Save changes to publish.', {
+          eyebrow: 'Circular · Removed',
+        })
       },
     })
   }
 
   const handleAddNotice = (e) => {
     e.preventDefault()
-    if (!newNotice.title) return
+    if (!newNotice.title?.trim()) {
+      showError('Circular title is required.', { eyebrow: 'Validation Error' })
+      return
+    }
     const noticeToAdd = {
       id: `not-${Date.now()}`,
       ...newNotice,
@@ -99,6 +104,9 @@ export default function EditNoticesPage() {
       content: '',
       important: false,
       createdAt: new Date().toISOString().split('T')[0],
+    })
+    showSuccess('Official circular added. Save changes to publish.', {
+      eyebrow: 'Circular · Added',
     })
   }
 
@@ -121,13 +129,19 @@ export default function EditNoticesPage() {
           events: (prev.events || []).filter((e) => e.id !== id),
         }))
         setConfirmDialog(null)
+        showSuccess('Calendar event removed. Save changes to publish.', {
+          eyebrow: 'Event · Removed',
+        })
       },
     })
   }
 
   const handleAddEvent = (e) => {
     e.preventDefault()
-    if (!newEvent.title) return
+    if (!newEvent.title?.trim()) {
+      showError('Event title is required.', { eyebrow: 'Validation Error' })
+      return
+    }
     const eventToAdd = {
       id: `ev-${Date.now()}`,
       ...newEvent,
@@ -144,6 +158,9 @@ export default function EditNoticesPage() {
       timeRange: '',
       location: '',
       description: '',
+    })
+    showSuccess('Calendar event added. Save changes to publish.', {
+      eyebrow: 'Event · Added',
     })
   }
 
@@ -194,8 +211,6 @@ export default function EditNoticesPage() {
           </button>
         </div>
       </div>
-
-      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-zinc-200 pb-2">

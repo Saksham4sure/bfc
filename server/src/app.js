@@ -14,6 +14,7 @@ import settingsRoutes from './routes/settings.routes.js'
 import navRoutes from './routes/nav.routes.js'
 import sliderRoutes from './routes/slider.routes.js'
 import pagesRoutes from './routes/pages.routes.js'
+import uploadRoutes from './routes/upload.routes.js'
 
 // Middlewares
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware.js'
@@ -52,6 +53,7 @@ app.use('/api/settings', settingsRoutes)
 app.use('/api/nav', navRoutes)
 app.use('/api/sliders', sliderRoutes)
 app.use('/api/pages', pagesRoutes)
+app.use('/api/upload', uploadRoutes)
 
 // 404 & Centralized Error Handlers
 app.use(notFoundHandler)

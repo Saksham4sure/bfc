@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Plus, Trash2, Mail, Phone } from 'lucide-react'
 import ConfirmModal from '../../components/admin/ConfirmModal'
+import { useSnackbar } from '../../context/SnackbarContext'
 
 export default function ManageFacultyPage() {
+  const { showSuccess } = useSnackbar()
   const [faculty, setFaculty] = useState([])
   const [deleteTarget, setDeleteTarget] = useState(null)
 
@@ -14,6 +16,7 @@ export default function ManageFacultyPage() {
     if (!deleteTarget) return
     setFaculty((prev) => prev.filter((f) => f.id !== deleteTarget.id))
     setDeleteTarget(null)
+    showSuccess('Faculty member removed.', { eyebrow: 'Faculty · Removed' })
   }
 
   return (

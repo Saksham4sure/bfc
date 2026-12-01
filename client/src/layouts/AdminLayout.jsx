@@ -18,6 +18,7 @@ import {
   Shield,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useSnackbar } from '../context/SnackbarContext'
 
 const MENU_GROUPS = [
   {
@@ -50,11 +51,15 @@ const MENU_GROUPS = [
 
 export default function AdminLayout() {
   const { user, logout } = useAuth()
+  const { showInfo } = useSnackbar()
   const navigate = useNavigate()
   const location = useLocation()
 
   const handleLogout = () => {
     logout()
+    showInfo('You have been signed out of the Admin Portal.', {
+      eyebrow: 'Session · Ended',
+    })
     navigate('/admin/login')
   }
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Lock, User, ArrowRight, AlertCircle } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useSnackbar } from '../../context/SnackbarContext'
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState('')
@@ -9,6 +10,7 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const { login, isAuthenticated } = useAuth()
+  const { showSuccess, showError } = useSnackbar()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -24,12 +26,15 @@ export default function AdminLoginPage() {
 
     try {
       await login(username, password)
+      showSuccess('Signed in to Bright Future CMS.', {
+        eyebrow: 'Session · Verified',
+      })
       const destination = location.state?.from?.pathname || '/admin/dashboard'
       navigate(destination, { replace: true })
     } catch (err) {
-      setError(
-        err?.data?.message || err?.message || 'Invalid username or password.'
-      )
+      const msg = err?.data?.message || err?.message || 'Invalid username or password.'
+      setError(msg)
+      showError(msg, { eyebrow: 'Auth · Denied' })
     } finally {
       setLoading(false)
     }

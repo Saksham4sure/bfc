@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Plus, Trash2, Image as ImageIcon } from 'lucide-react'
 import ConfirmModal from '../../components/admin/ConfirmModal'
+import { useSnackbar } from '../../context/SnackbarContext'
 
 export default function ManageGalleryPage() {
+  const { showSuccess } = useSnackbar()
   const [images, setImages] = useState([])
   const [deleteTarget, setDeleteTarget] = useState(null)
 
@@ -14,6 +16,7 @@ export default function ManageGalleryPage() {
     if (!deleteTarget) return
     setImages((prev) => prev.filter((img) => img.id !== deleteTarget.id))
     setDeleteTarget(null)
+    showSuccess('Photo removed from gallery.', { eyebrow: 'Gallery · Removed' })
   }
 
   return (

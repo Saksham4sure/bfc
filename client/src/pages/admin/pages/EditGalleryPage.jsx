@@ -7,16 +7,16 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
-import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
+import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
+import ImageUploadField from '../../../components/admin/ImageUploadField'
 
 export default function EditGalleryPage() {
+  const { showSuccess, showError } = useSnackbar()
   const {
     formData,
     setFormData,
     isSaving,
-    saveMessage,
-    saveError,
     saveContent,
     requestReset,
     confirmDialog,
@@ -54,16 +54,25 @@ export default function EditGalleryPage() {
           items: (prev.items || []).filter((item) => item.id !== id),
         }))
         setConfirmDialog(null)
+        showSuccess('Photo removed from gallery. Save changes to publish.', {
+          eyebrow: 'Gallery · Removed',
+        })
       },
     })
   }
 
   const handleAdd = (e) => {
     e.preventDefault()
-    if (!newImage.url) return
+    if (!newImage.url?.trim()) {
+      showError('Please upload an image or enter an image URL.', {
+        eyebrow: 'Image Required',
+      })
+      return
+    }
     const itemToAdd = {
       id: `img-${Date.now()}`,
       ...newImage,
+      url: newImage.url.trim(),
     }
     setFormData({
       ...formData,
@@ -71,6 +80,9 @@ export default function EditGalleryPage() {
     })
     setShowAddModal(false)
     setNewImage({ title: '', category: 'Campus', url: '' })
+    showSuccess('Photo added to gallery. Save changes to publish.', {
+      eyebrow: 'Gallery · Added',
+    })
   }
 
   return (
@@ -120,8 +132,6 @@ export default function EditGalleryPage() {
         </div>
       </div>
 
-      <SaveStatusBanner message={saveMessage} error={saveError} />
-
       {/* Gallery Grid */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -140,17 +150,12 @@ export default function EditGalleryPage() {
           <div className="bg-white p-5 rounded-2xl border border-zinc-300 space-y-3">
             <h4 className="text-xs font-bold uppercase text-zinc-900">Add Photo Item</h4>
             <form onSubmit={handleAdd} className="space-y-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">Image URL *</label>
-                <input
-                  type="text"
-                  required
-                  value={newImage.url}
-                  onChange={(e) => setNewImage({ ...newImage, url: e.target.value })}
-                  placeholder="https://... or /images/..."
-                  className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-mono"
-                />
-              </div>
+              <ImageUploadField
+                label="Photo Image *"
+                value={newImage.url}
+                onChange={(url) => setNewImage((prev) => ({ ...prev, url }))}
+                folder="bright-future/gallery"
+              />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">Caption / Title</label>

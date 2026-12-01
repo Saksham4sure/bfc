@@ -7,20 +7,18 @@ import {
 } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
-import SaveStatusBanner from '../../../components/admin/SaveStatusBanner'
+import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 import PhoneNumbersInput from '../../../components/admin/PhoneNumbersInput'
 import { normalizeContactPage, sanitizePhoneList } from '../../../utils/contact'
 
 export default function EditContactPage() {
   const { toggleInquiryReadStatus } = useCMS()
+  const { showSuccess, showError } = useSnackbar()
   const {
     formData,
     setFormData,
     isSaving,
-    saveMessage,
-    saveError,
-    setSaveError,
     saveContent,
     requestReset,
     confirmDialog,
@@ -80,8 +78,13 @@ export default function EditContactPage() {
           inq.id === id ? { ...inq, isRead: true } : inq
         ),
       }))
+      showSuccess('Inquiry marked as read.', {
+        eyebrow: 'Inbox · Updated',
+      })
     } catch (err) {
-      setSaveError(err?.message || 'Failed to update inquiry status.')
+      showError(err?.message || 'Failed to update inquiry status.', {
+        eyebrow: 'Update Failed',
+      })
     }
   }
 
@@ -133,8 +136,6 @@ export default function EditContactPage() {
           </button>
         </div>
       </div>
-
-      <SaveStatusBanner message={saveMessage} error={saveError} />
 
       {/* Campus Info Configuration */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
