@@ -1,10 +1,6 @@
 import { useState, useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
-  Layers,
-  BarChart3,
-  BookOpen,
-  Bell,
-  Sparkles,
   Plus,
   Trash2,
   Save,
@@ -25,6 +21,7 @@ import {
 } from 'lucide-react'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
 import { useSnackbar } from '../../../context/SnackbarContext'
+import { HOME_SECTIONS, VALID_HOME_SECTIONS } from '../../../utils/adminNav'
 import LivePreviewPane from '../../../components/admin/LivePreviewPane'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 import ImageUploadField from '../../../components/admin/ImageUploadField'
@@ -77,7 +74,13 @@ export default function EditHomePage() {
     setConfirmDialog,
   } = useCMSEditor('home', normalizeHome)
 
-  const [activeTab, setActiveTab] = useState('sliders')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const sectionParam = searchParams.get('section')
+  const activeTab = VALID_HOME_SECTIONS.has(sectionParam) ? sectionParam : 'sliders'
+  const handleTabChange = (tabId) => {
+    if (!VALID_HOME_SECTIONS.has(tabId)) return
+    setSearchParams({ section: tabId }, { replace: true })
+  }
   const [layoutMode, setLayoutMode] = useState('wide') // 'wide' | 'split'
   const [showAddSlide, setShowAddSlide] = useState(false)
   const [showAddStory, setShowAddStory] = useState(false)
@@ -471,21 +474,14 @@ export default function EditHomePage() {
       {/* Section Tabs & Layout Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-2">
         <div className="flex flex-wrap gap-1.5">
-          {[
-            { id: 'sliders', label: 'Hero Sliders', icon: Layers, count: formData.heroSlides?.length },
-            { id: 'stories', label: 'Welcome Stories', icon: Sparkles, count: formData.welcomeStories?.length },
-            { id: 'stats', label: 'Key Statistics', icon: BarChart3, count: formData.stats?.length },
-            { id: 'pillars', label: 'Academic Pillars', icon: BookOpen, count: formData.aboutSection?.pillars?.length },
-            { id: 'notices', label: 'Notices Feed', icon: Bell },
-            { id: 'testimonials', label: 'Student Voices', icon: Quote, count: formData.testimonials?.length || 0 },
-            { id: 'cta', label: 'CTA Banner', icon: Sparkles },
-          ].map((tab) => {
+          {HOME_SECTIONS.map((tab) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
+            const count = tab.getCount ? tab.getCount(formData) : undefined
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleTabChange(tab.id)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-zinc-900 text-white'
@@ -494,13 +490,13 @@ export default function EditHomePage() {
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{tab.label}</span>
-                {tab.count !== undefined && (
+                {count !== undefined && (
                   <span
                     className={`px-1.5 py-0.2 rounded text-[10px] ${
                       isActive ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-600'
                     }`}
                   >
-                    {tab.count}
+                    {count}
                   </span>
                 )}
               </button>
@@ -539,7 +535,7 @@ export default function EditHomePage() {
           <LivePreviewPane
             data={formData}
             activeSection={previewSectionMap[activeTab] || 'hero'}
-            onSectionChange={(tabKey) => setActiveTab(tabKey)}
+            onSectionChange={handleTabChange}
           />
         </div>
       )}
@@ -1408,7 +1404,7 @@ export default function EditHomePage() {
             <LivePreviewPane
               data={formData}
               activeSection={previewSectionMap[activeTab] || 'hero'}
-              onSectionChange={(tabKey) => setActiveTab(tabKey)}
+              onSectionChange={handleTabChange}
             />
           </div>
         )}

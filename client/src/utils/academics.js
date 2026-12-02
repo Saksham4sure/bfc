@@ -51,6 +51,10 @@ export function getProgramPath(program, subSlug = '') {
   return subSlug ? `${base}/${slugifyText(subSlug)}` : base
 }
 
+export function getProgramSectionKey(program, index = 0) {
+  return `program-${program?.id || getProgramSlug(program) || index}`
+}
+
 export function getProgramSubNavs(program) {
   if (!Array.isArray(program?.subNavs)) return []
   return program.subNavs.filter(

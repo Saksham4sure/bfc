@@ -98,12 +98,12 @@ export default function AppRoutes() {
         <Route path="settings" element={<ManageSettingsPage />} />
 
         {/* Backward-compatible redirects */}
-        <Route path="sliders" element={<Navigate to="/admin/pages/home" replace />} />
-        <Route path="notices" element={<Navigate to="/admin/pages/notices" replace />} />
-        <Route path="events" element={<Navigate to="/admin/pages/notices" replace />} />
+        <Route path="sliders" element={<Navigate to="/admin/pages/home?section=sliders" replace />} />
+        <Route path="notices" element={<Navigate to="/admin/pages/notices?section=notices" replace />} />
+        <Route path="events" element={<Navigate to="/admin/pages/notices?section=events" replace />} />
         <Route path="gallery" element={<Navigate to="/admin/pages/gallery" replace />} />
         <Route path="faculty" element={<Navigate to="/admin/pages/faculty" replace />} />
-        <Route path="inquiries" element={<Navigate to="/admin/pages/contact" replace />} />
+        <Route path="inquiries" element={<Navigate to="/admin/pages/contact?section=inquiries" replace />} />
       </Route>
 
       {/* Fallback 404 */}

@@ -151,13 +151,13 @@ export default function AdminDashboardPage() {
   const importantShortcuts = [
     {
       name: 'Review Admissions',
-      path: '/admin/pages/admissions',
+      path: '/admin/pages/admissions?section=applications',
       icon: FileCheck,
       stat: `${statusCounts.PENDING} pending review`,
     },
     {
       name: 'Inquiries Inbox',
-      path: '/admin/pages/contact',
+      path: '/admin/pages/contact?section=inquiries',
       icon: Inbox,
       stat: `${unreadInquiries} unread ${unreadInquiries === 1 ? 'message' : 'messages'}`,
     },
@@ -169,7 +169,7 @@ export default function AdminDashboardPage() {
     },
     {
       name: 'Home & Hero Sliders',
-      path: '/admin/pages/home',
+      path: '/admin/pages/home?section=sliders',
       icon: Home,
       stat: `${activeSlides} active ${activeSlides === 1 ? 'slide' : 'slides'}`,
     },

@@ -7,12 +7,14 @@ import {
 } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import { useAdminSectionScroll } from '../../../hooks/useAdminSectionScroll'
 import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 import PhoneNumbersInput from '../../../components/admin/PhoneNumbersInput'
 import { normalizeContactPage, sanitizePhoneList } from '../../../utils/contact'
 
 export default function EditContactPage() {
+  useAdminSectionScroll()
   const { toggleInquiryReadStatus } = useCMS()
   const { showSuccess, showError } = useSnackbar()
   const {
@@ -138,7 +140,7 @@ export default function EditContactPage() {
       </div>
 
       {/* Campus Info Configuration */}
-      <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
+      <div id="section-info" className="scroll-mt-6 bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
         <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
           <MapPin className="w-4 h-4 text-zinc-600" />
           Campus Location &amp; Hotlines
@@ -184,7 +186,7 @@ export default function EditContactPage() {
       </div>
 
       {/* Inquiries Inbox */}
-      <div className="space-y-4">
+      <div id="section-inquiries" className="scroll-mt-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
             <Inbox className="w-4 h-4 text-zinc-600" />

@@ -1,7 +1,6 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
-  Bell,
-  Calendar,
   Plus,
   Trash2,
   Save,
@@ -10,6 +9,7 @@ import {
 } from 'lucide-react'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
 import { useSnackbar } from '../../../context/SnackbarContext'
+import { NOTICE_SECTIONS, VALID_NOTICE_SECTIONS } from '../../../utils/adminNav'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditNoticesPage() {
@@ -23,7 +23,13 @@ export default function EditNoticesPage() {
     confirmDialog,
     setConfirmDialog,
   } = useCMSEditor('notices')
-  const [activeTab, setActiveTab] = useState('events') // 'events' | 'notices'
+  const [searchParams, setSearchParams] = useSearchParams()
+  const sectionParam = searchParams.get('section')
+  const activeTab = VALID_NOTICE_SECTIONS.has(sectionParam) ? sectionParam : 'events'
+  const handleTabChange = (tabId) => {
+    if (!VALID_NOTICE_SECTIONS.has(tabId)) return
+    setSearchParams({ section: tabId }, { replace: true })
+  }
   const [showAddNotice, setShowAddNotice] = useState(false)
   const [showAddEvent, setShowAddEvent] = useState(false)
 
@@ -214,29 +220,28 @@ export default function EditNoticesPage() {
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-zinc-200 pb-2">
-        <button
-          onClick={() => setActiveTab('events')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-            activeTab === 'events'
-              ? 'bg-zinc-900 text-white'
-              : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
-          }`}
-        >
-          <Calendar className="w-3.5 h-3.5" />
-          <span>Calendar Events ({(formData.events || []).length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('notices')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-            activeTab === 'notices'
-              ? 'bg-zinc-900 text-white'
-              : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
-          }`}
-        >
-          <Bell className="w-3.5 h-3.5" />
-          <span>Official Circulars ({(formData.items || []).length})</span>
-        </button>
+        {NOTICE_SECTIONS.map((tab) => {
+          const Icon = tab.icon
+          const isActive = activeTab === tab.id
+          const count = tab.getCount ? tab.getCount(formData) : undefined
+          return (
+            <button
+              key={tab.id}
+              onClick={() => handleTabChange(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                isActive
+                  ? 'bg-zinc-900 text-white'
+                  : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>
+                {tab.label}
+                {count !== undefined ? ` (${count})` : ''}
+              </span>
+            </button>
+          )
+        })}
       </div>
 
       {/* =========================================================

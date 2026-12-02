@@ -8,10 +8,12 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import { useAdminSectionScroll } from '../../../hooks/useAdminSectionScroll'
 import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditAboutPage() {
+  useAdminSectionScroll()
   const { showSuccess } = useSnackbar()
   const {
     formData,
@@ -121,7 +123,7 @@ export default function EditAboutPage() {
       </div>
 
       {/* Section 1: Page Header & Intro */}
-      <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
+      <div id="section-header" className="scroll-mt-6 bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
         <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
           <Info className="w-4 h-4 text-zinc-600" />
           Header &amp; Institution Introduction
@@ -182,7 +184,7 @@ export default function EditAboutPage() {
       </div>
 
       {/* Section 2: Vision & Mission */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div id="section-vision-mission" className="scroll-mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Vision */}
         <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
           <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
@@ -257,7 +259,7 @@ export default function EditAboutPage() {
       </div>
 
       {/* Section 3: Core Values List */}
-      <div className="space-y-4">
+      <div id="section-core-values" className="scroll-mt-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-zinc-900">Institutional Core Values</h3>

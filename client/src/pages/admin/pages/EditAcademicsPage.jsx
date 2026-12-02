@@ -17,6 +17,7 @@ import {
   ChevronUp,
 } from 'lucide-react'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import { useAdminSectionScroll } from '../../../hooks/useAdminSectionScroll'
 import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 import ImageUploadField from '../../../components/admin/ImageUploadField'
@@ -24,6 +25,7 @@ import {
   SUB_NAV_PRESETS,
   createEmptySubNav,
   getProgramPath,
+  getProgramSectionKey,
   getProgramSlug,
   slugifyText,
 } from '../../../utils/academics'
@@ -40,6 +42,7 @@ export default function EditAcademicsPage() {
     setConfirmDialog,
   } = useCMSEditor('academics')
   const [expandedSubNav, setExpandedSubNav] = useState({})
+  useAdminSectionScroll(formData.programs?.length || 0)
 
   const handleSave = async () => {
     await saveContent(formData, 'Academic programs and dynamic sub-navs updated live across the site.')
@@ -264,7 +267,7 @@ export default function EditAcademicsPage() {
       </div>
 
       {/* Header Info */}
-      <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
+      <div id="section-header" className="scroll-mt-6 bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
         <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
           <GraduationCap className="w-4 h-4 text-zinc-600" />
           Academics Overview Header
@@ -318,7 +321,7 @@ export default function EditAcademicsPage() {
       </div>
 
       {/* Academic Programs List */}
-      <div className="space-y-5">
+      <div id="section-programs" className="scroll-mt-6 space-y-5">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-zinc-900">
@@ -346,11 +349,13 @@ export default function EditAcademicsPage() {
             const subNavs = Array.isArray(prog.subNavs) ? prog.subNavs : []
             const resolvedSlug = getProgramSlug(prog)
             const livePath = getProgramPath(prog)
+            const sectionKey = getProgramSectionKey(prog, index)
 
             return (
               <div
                 key={prog.id || index}
-                className="bg-white p-5 sm:p-6 rounded-2xl border border-zinc-200 space-y-5"
+                id={`section-${sectionKey}`}
+                className="scroll-mt-6 bg-white p-5 sm:p-6 rounded-2xl border border-zinc-200 space-y-5"
               >
                 {/* Program Top Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-100">

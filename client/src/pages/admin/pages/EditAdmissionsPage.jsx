@@ -9,10 +9,12 @@ import {
 } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
 import { useCMSEditor } from '../../../hooks/useCMSEditor'
+import { useAdminSectionScroll } from '../../../hooks/useAdminSectionScroll'
 import { useSnackbar } from '../../../context/SnackbarContext'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
 
 export default function EditAdmissionsPage() {
+  useAdminSectionScroll()
   const { updateAdmissionApplicationStatus } = useCMS()
   const { showSuccess, showError } = useSnackbar()
   const {
@@ -108,7 +110,7 @@ export default function EditAdmissionsPage() {
       </div>
 
       {/* Header Settings */}
-      <div className="bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
+      <div id="section-settings" className="scroll-mt-6 bg-white p-6 rounded-2xl border border-zinc-200 space-y-4">
         <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
           <FileCheck className="w-4 h-4 text-zinc-600" />
           Application Settings &amp; Deadlines
@@ -164,7 +166,7 @@ export default function EditAdmissionsPage() {
       </div>
 
       {/* Applications List */}
-      <div className="space-y-4">
+      <div id="section-applications" className="scroll-mt-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-zinc-900">
             Received Student Applications ({applications.length})
