@@ -2,23 +2,12 @@ import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Calendar, Clock, MapPin, X } from 'lucide-react'
 import { useCMS } from '../../context/CMSContext'
+import { adToBs, parseAdDateString } from '../../utils/nepaliDate'
 
 const SESSION_KEY = 'bfc_visitor_popup_dismissed'
 
-function parseLocalDate(dateStr = '') {
-  if (!dateStr || typeof dateStr !== 'string') return null
-  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr.trim())
-  if (isoMatch) {
-    const [, y, m, d] = isoMatch.map(Number)
-    const dt = new Date(y, m - 1, d)
-    if (!Number.isNaN(dt.getTime())) return dt
-  }
-  const parsed = new Date(dateStr)
-  return Number.isNaN(parsed.getTime()) ? null : parsed
-}
-
 function formatDateParts(dateStr = '') {
-  const dt = parseLocalDate(dateStr)
+  const dt = parseAdDateString(dateStr)
   if (!dt) return null
   return {
     month: dt.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
@@ -29,6 +18,7 @@ function formatDateParts(dateStr = '') {
       day: 'numeric',
       year: 'numeric',
     }),
+    bs: adToBs(dt),
   }
 }
 
@@ -179,7 +169,11 @@ export function VisitorPopupCard({ data = {}, onClose, previewMode = false }) {
                   <div className="flex items-center gap-2.5">
                     <Calendar className="w-3.5 h-3.5 text-[#8D6E32] shrink-0" />
                     <span className="font-mono text-[11px]">
-                      {dateParts ? dateParts.full : data.eventDate}
+                      {dateParts
+                        ? dateParts.bs
+                          ? `${dateParts.full} · ${dateParts.bs.formattedNp} (${dateParts.bs.formattedEn})`
+                          : dateParts.full
+                        : data.eventDate}
                     </span>
                   </div>
                 )}

@@ -11,6 +11,140 @@ import { useCMSEditor } from '../../../hooks/useCMSEditor'
 import { useSnackbar } from '../../../context/SnackbarContext'
 import { NOTICE_SECTIONS, VALID_NOTICE_SECTIONS } from '../../../utils/adminNav'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
+import {
+  MIN_BS_YEAR,
+  MAX_BS_YEAR,
+  NEPALI_MONTHS_EN,
+  NEPALI_MONTHS_NP,
+  adToBs,
+  bsToAd,
+  getDaysInBsMonth,
+} from '../../../utils/nepaliDate'
+import {
+  CALENDAR_CATEGORY_ORDER,
+  getCategoryStyle,
+  normalizeEventCategory,
+} from '../../../utils/calendarCategories'
+
+const CATEGORY_SELECT_OPTIONS = [
+  { value: 'Holiday', label: 'Holiday (Red Highlight)' },
+  { value: 'Examination', label: 'Examination (Green Highlight)' },
+  { value: 'Academic', label: 'Academic (Blue Highlight)' },
+  { value: 'Sports', label: 'Sports (Orange Highlight)' },
+  { value: 'Events', label: 'Events (Purple Highlight)' },
+]
+
+function getTodayIsoDate() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate()
+  ).padStart(2, '0')}`
+}
+
+function DualEventDateInput({ value, onChange }) {
+  const [inputMode, setInputMode] = useState('AD')
+  const bsInfo = adToBs(value)
+
+  const bsYear = bsInfo?.year || 2083
+  const bsMonth = bsInfo?.monthIndex ?? 0
+  const bsDay = bsInfo?.day || 1
+  const maxDaysInBs = getDaysInBsMonth(bsYear, bsMonth) || 30
+
+  const handleBsChange = (nextYear, nextMonth, nextDay) => {
+    const limit = getDaysInBsMonth(nextYear, nextMonth) || 30
+    const clampedDay = Math.min(nextDay, limit)
+    const converted = bsToAd(nextYear, nextMonth, clampedDay)
+    if (converted?.dateStr) {
+      onChange(converted.dateStr)
+    }
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold text-zinc-700 uppercase">Date</span>
+        <div className="inline-flex rounded-md border border-zinc-200 bg-zinc-50 p-0.5 text-[10px] font-mono">
+          <button
+            type="button"
+            onClick={() => setInputMode('AD')}
+            className={`px-2 py-0.5 rounded cursor-pointer ${
+              inputMode === 'AD' ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-600'
+            }`}
+          >
+            AD
+          </button>
+          <button
+            type="button"
+            onClick={() => setInputMode('BS')}
+            className={`px-2 py-0.5 rounded cursor-pointer ${
+              inputMode === 'BS' ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-600'
+            }`}
+          >
+            BS (नेपाली)
+          </button>
+        </div>
+      </div>
+
+      {inputMode === 'AD' ? (
+        <input
+          type="date"
+          value={value || ''}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs"
+        />
+      ) : (
+        <div className="grid grid-cols-3 gap-1.5">
+          <select
+            value={bsYear}
+            onChange={(e) => handleBsChange(Number(e.target.value), bsMonth, bsDay)}
+            className="px-2 py-1.5 border border-zinc-200 rounded-lg text-xs bg-white"
+            aria-label="BS Year"
+          >
+            {Array.from({ length: MAX_BS_YEAR - MIN_BS_YEAR + 1 }, (_, i) => MIN_BS_YEAR + i).map(
+              (yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              )
+            )}
+          </select>
+          <select
+            value={bsMonth}
+            onChange={(e) => handleBsChange(bsYear, Number(e.target.value), bsDay)}
+            className="px-2 py-1.5 border border-zinc-200 rounded-lg text-xs bg-white"
+            aria-label="BS Month"
+          >
+            {NEPALI_MONTHS_EN.map((name, idx) => (
+              <option key={name} value={idx}>
+                {name} ({NEPALI_MONTHS_NP[idx]})
+              </option>
+            ))}
+          </select>
+          <select
+            value={bsDay}
+            onChange={(e) => handleBsChange(bsYear, bsMonth, Number(e.target.value))}
+            className="px-2 py-1.5 border border-zinc-200 rounded-lg text-xs bg-white"
+            aria-label="BS Day"
+          >
+            {Array.from({ length: maxDaysInBs }, (_, i) => i + 1).map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {bsInfo && (
+        <p className="text-[11px] font-mono text-emerald-700">
+          {inputMode === 'AD'
+            ? `BS: ${bsInfo.formattedNp} (${bsInfo.formattedEn})`
+            : `AD: ${value}`}
+        </p>
+      )}
+    </div>
+  )
+}
 
 export default function EditNoticesPage() {
   const { showSuccess, showError } = useSnackbar()
@@ -33,22 +167,22 @@ export default function EditNoticesPage() {
   const [showAddNotice, setShowAddNotice] = useState(false)
   const [showAddEvent, setShowAddEvent] = useState(false)
 
-  const [newNotice, setNewNotice] = useState({
+  const [newNotice, setNewNotice] = useState(() => ({
     title: '',
     category: 'General',
     content: '',
     important: false,
-    createdAt: new Date().toISOString().split('T')[0],
-  })
+    createdAt: getTodayIsoDate(),
+  }))
 
-  const [newEvent, setNewEvent] = useState({
+  const [newEvent, setNewEvent] = useState(() => ({
     title: '',
-    category: 'Work',
-    date: new Date().toISOString().split('T')[0],
+    category: 'Academic',
+    date: getTodayIsoDate(),
     timeRange: '',
     location: '',
     description: '',
-  })
+  }))
 
   const handleSave = async () => {
     await saveContent(formData, 'Notices & Events updated successfully.')
@@ -109,7 +243,7 @@ export default function EditNoticesPage() {
       category: 'General',
       content: '',
       important: false,
-      createdAt: new Date().toISOString().split('T')[0],
+      createdAt: getTodayIsoDate(),
     })
     showSuccess('Official circular added. Save changes to publish.', {
       eyebrow: 'Circular · Added',
@@ -159,8 +293,8 @@ export default function EditNoticesPage() {
     setShowAddEvent(false)
     setNewEvent({
       title: '',
-      category: 'Work',
-      date: new Date().toISOString().split('T')[0],
+      category: 'Academic',
+      date: getTodayIsoDate(),
       timeRange: '',
       location: '',
       description: '',
@@ -292,24 +426,20 @@ export default function EditNoticesPage() {
                       onChange={(e) => setNewEvent({ ...newEvent, category: e.target.value })}
                       className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs bg-white"
                     >
-                      <option value="Work">Work / Academic</option>
-                      <option value="Personal">Personal</option>
-                      <option value="Breaks">Breaks</option>
-                      <option value="Events">Events / Sports</option>
+                      {CATEGORY_SELECT_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
-                      Date
-                    </label>
-                    <input
-                      type="date"
+                    <DualEventDateInput
                       value={newEvent.date}
-                      onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })}
-                      className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs"
+                      onChange={(dateVal) => setNewEvent({ ...newEvent, date: dateVal })}
                     />
                   </div>
                   <div>
@@ -335,6 +465,19 @@ export default function EditNoticesPage() {
                     value={newEvent.location}
                     onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
                     placeholder="e.g. Main Auditorium"
+                    className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={newEvent.description}
+                    onChange={(e) => setNewEvent({ ...newEvent, description: e.target.value })}
+                    placeholder="Optional notes or details for students..."
                     className="w-full px-3 py-1.5 border border-zinc-200 rounded-lg text-xs"
                   />
                 </div>
@@ -367,50 +510,120 @@ export default function EditNoticesPage() {
                 </p>
               </div>
             ) : (
-              (formData.events || []).map((ev, index) => (
-                <div
-                  key={ev.id || index}
-                  className="bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200 space-y-2 relative"
-                >
-                  <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-100 font-bold text-zinc-700">
-                        {ev.category}
-                      </span>
-                      <span className="text-xs text-zinc-400 font-mono">{ev.date}</span>
-                      <span>&bull;</span>
-                      <span className="text-xs text-zinc-500 font-mono">{ev.timeRange}</span>
+              (formData.events || []).map((ev, index) => {
+                const normalizedCat = normalizeEventCategory(ev.category)
+                const catStyle = getCategoryStyle(normalizedCat)
+                const evBs = adToBs(ev.date)
+                return (
+                  <div
+                    key={ev.id || index}
+                    className={`bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200 ${catStyle.cardBorder} space-y-3 relative`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-100">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded border ${catStyle.tag}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${catStyle.dot}`} />
+                          {normalizedCat}
+                        </span>
+                        <span className="text-xs text-zinc-600 font-mono">{ev.date}</span>
+                        {evBs && (
+                          <span className="text-xs text-emerald-700 font-medium">
+                            · {evBs.formattedNp} ({evBs.formattedEn})
+                          </span>
+                        )}
+                        {ev.timeRange && (
+                          <>
+                            <span>&bull;</span>
+                            <span className="text-xs text-zinc-500 font-mono">{ev.timeRange}</span>
+                          </>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => deleteEvent(ev.id)}
+                        className="p-1 text-zinc-400 hover:text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => deleteEvent(ev.id)}
-                      className="p-1 text-zinc-400 hover:text-red-600 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase text-zinc-400">Title</label>
-                      <input
-                        type="text"
-                        value={ev.title}
-                        onChange={(e) => handleEventChange(index, 'title', e.target.value)}
-                        className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs font-bold text-zinc-900"
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+                          Title
+                        </label>
+                        <input
+                          type="text"
+                          value={ev.title}
+                          onChange={(e) => handleEventChange(index, 'title', e.target.value)}
+                          className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs font-bold text-zinc-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+                          Category
+                        </label>
+                        <select
+                          value={CALENDAR_CATEGORY_ORDER.includes(ev.category) ? ev.category : normalizedCat}
+                          onChange={(e) => handleEventChange(index, 'category', e.target.value)}
+                          className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs bg-white text-zinc-800"
+                        >
+                          {CATEGORY_SELECT_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+                          Location
+                        </label>
+                        <input
+                          type="text"
+                          value={ev.location || ''}
+                          onChange={(e) => handleEventChange(index, 'location', e.target.value)}
+                          className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs text-zinc-700"
+                        />
+                      </div>
                     </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <DualEventDateInput
+                        value={ev.date || ''}
+                        onChange={(dateVal) => handleEventChange(index, 'date', dateVal)}
+                      />
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+                          Time Range
+                        </label>
+                        <input
+                          type="text"
+                          value={ev.timeRange || ''}
+                          onChange={(e) => handleEventChange(index, 'timeRange', e.target.value)}
+                          placeholder="e.g. 10 AM - 12 PM"
+                          className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs text-zinc-700"
+                        />
+                      </div>
+                    </div>
+
                     <div>
-                      <label className="block text-[10px] font-mono uppercase text-zinc-400">Location</label>
-                      <input
-                        type="text"
-                        value={ev.location || ''}
-                        onChange={(e) => handleEventChange(index, 'location', e.target.value)}
-                        className="w-full px-2.5 py-1 border border-zinc-200 rounded-lg text-xs text-zinc-700"
+                      <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
+                        Description
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={ev.description || ''}
+                        onChange={(e) => handleEventChange(index, 'description', e.target.value)}
+                        placeholder="Optional event details..."
+                        className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs text-zinc-600"
                       />
                     </div>
                   </div>
-                </div>
-              ))
+                )
+              })
             )}
           </div>
         </div>

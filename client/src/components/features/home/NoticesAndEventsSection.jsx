@@ -2,15 +2,18 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Calendar as CalendarIcon, Clock, MapPin } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
 import Reveal from '../../common/Reveal'
+import { parseAdDateString, adToBs } from '../../../utils/nepaliDate'
+import { getCategoryStyle, normalizeEventCategory } from '../../../utils/calendarCategories'
 
 function formatEventDate(dateStr = '') {
-  const parsed = new Date(dateStr)
-  if (Number.isNaN(parsed.getTime())) {
-    return { month: 'TBD', day: '--' }
+  const parsed = parseAdDateString(dateStr)
+  if (!parsed) {
+    return { month: 'TBD', day: '--', bs: null }
   }
   return {
     month: parsed.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
     day: String(parsed.getDate()).padStart(2, '0'),
+    bs: adToBs(parsed),
   }
 }
 
@@ -134,24 +137,41 @@ export default function NoticesAndEventsSection() {
                   </div>
                 ) : (
                   upcomingEvents.map((ev, idx) => {
-                    const { month, day } = formatEventDate(ev.date)
+                    const { month, day, bs } = formatEventDate(ev.date)
+                    const categoryLabel = normalizeEventCategory(ev.category)
+                    const style = getCategoryStyle(categoryLabel)
                     return (
                       <div
                         key={ev.id || idx}
                         className="p-5 sm:px-6 flex items-start gap-4 hover:bg-[#0F1E36]/75 transition-colors"
                       >
-                        <div className="w-12 shrink-0 border border-[#C8A45D]/40 bg-[#0F1E36] text-center py-1.5">
+                        <div className={`w-12 shrink-0 border text-center py-1.5 ${style.darkDateBox}`}>
                           <span className="block text-[9px] font-mono uppercase tracking-[0.16em] text-[#C8A45D]">
                             {month}
                           </span>
                           <span className="block font-editorial text-2xl font-medium text-[#FBF9F4] leading-none mt-0.5">
                             {day}
                           </span>
+                          {bs && (
+                            <span className="block text-[9px] text-[#E5DCC9]/80 mt-0.5 leading-none">
+                              {bs.dayNp} {bs.monthNameNp}
+                            </span>
+                          )}
                         </div>
 
                         <div className="space-y-1.5 min-w-0">
-                          <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#E5DCC9]/55">
-                            {ev.category}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2 py-0.5 border text-[9px] font-mono uppercase tracking-[0.14em] ${style.darkBadge}`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
+                              {categoryLabel}
+                            </span>
+                            {bs && (
+                              <span className="text-[11px] text-[#E5DCC9]/70">
+                                {bs.formattedNp} ({bs.formattedEn})
+                              </span>
+                            )}
                           </div>
                           <h4 className="text-sm font-semibold text-[#FBF9F4] leading-snug">
                             {ev.title}
