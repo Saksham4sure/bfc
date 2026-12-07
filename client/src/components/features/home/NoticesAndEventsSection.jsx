@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Calendar as CalendarIcon, Clock, MapPin } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
 import Reveal from '../../common/Reveal'
+import OptionalImage from '../../common/OptionalImage'
 import { parseAdDateString, adToBs } from '../../../utils/nepaliDate'
 import { getCategoryStyle, normalizeEventCategory } from '../../../utils/calendarCategories'
 
@@ -159,7 +160,7 @@ export default function NoticesAndEventsSection() {
                           )}
                         </div>
 
-                        <div className="space-y-1.5 min-w-0">
+                        <div className="space-y-1.5 min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span
                               className={`inline-flex items-center gap-1.5 px-2 py-0.5 border text-[9px] font-mono uppercase tracking-[0.14em] ${style.darkBadge}`}
@@ -191,6 +192,13 @@ export default function NoticesAndEventsSection() {
                             )}
                           </div>
                         </div>
+
+                        <OptionalImage
+                          src={ev.imageUrl}
+                          alt={ev.title || 'Event image'}
+                          className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 overflow-hidden border border-[#FBF9F4]/20 bg-[#0F1E36]"
+                          imgClassName="w-full h-full object-cover"
+                        />
                       </div>
                     )
                   })

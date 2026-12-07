@@ -70,6 +70,7 @@ export default function ManagePopupPage() {
       eventDate: ev.date || prev.eventDate,
       eventTime: ev.timeRange || prev.eventTime,
       eventLocation: ev.location || prev.eventLocation,
+      imageUrl: typeof ev.imageUrl === 'string' && ev.imageUrl.trim() ? ev.imageUrl.trim() : prev.imageUrl,
     }))
     showSuccess(`Imported "${ev.title}" into popup draft.`, {
       eyebrow: 'Popup · Imported',

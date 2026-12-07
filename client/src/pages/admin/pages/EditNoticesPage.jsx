@@ -11,6 +11,7 @@ import { useCMSEditor } from '../../../hooks/useCMSEditor'
 import { useSnackbar } from '../../../context/SnackbarContext'
 import { NOTICE_SECTIONS, VALID_NOTICE_SECTIONS } from '../../../utils/adminNav'
 import ConfirmModal from '../../../components/admin/ConfirmModal'
+import ImageUploadField from '../../../components/admin/ImageUploadField'
 import {
   MIN_BS_YEAR,
   MAX_BS_YEAR,
@@ -182,6 +183,7 @@ export default function EditNoticesPage() {
     timeRange: '',
     location: '',
     description: '',
+    imageUrl: '',
   }))
 
   const handleSave = async () => {
@@ -252,9 +254,12 @@ export default function EditNoticesPage() {
 
   // --- Event Actions ---
   const handleEventChange = (index, field, value) => {
-    const updated = [...(formData.events || [])]
-    updated[index] = { ...updated[index], [field]: value }
-    setFormData({ ...formData, events: updated })
+    setFormData((prev) => {
+      const updated = [...(prev.events || [])]
+      if (!updated[index]) return prev
+      updated[index] = { ...updated[index], [field]: value }
+      return { ...prev, events: updated }
+    })
   }
 
   const deleteEvent = (id) => {
@@ -285,11 +290,12 @@ export default function EditNoticesPage() {
     const eventToAdd = {
       id: `ev-${Date.now()}`,
       ...newEvent,
+      imageUrl: typeof newEvent.imageUrl === 'string' ? newEvent.imageUrl.trim() : '',
     }
-    setFormData({
-      ...formData,
-      events: [eventToAdd, ...(formData.events || [])],
-    })
+    setFormData((prev) => ({
+      ...prev,
+      events: [eventToAdd, ...(prev.events || [])],
+    }))
     setShowAddEvent(false)
     setNewEvent({
       title: '',
@@ -298,6 +304,7 @@ export default function EditNoticesPage() {
       timeRange: '',
       location: '',
       description: '',
+      imageUrl: '',
     })
     showSuccess('Calendar event added. Save changes to publish.', {
       eyebrow: 'Event · Added',
@@ -482,6 +489,14 @@ export default function EditNoticesPage() {
                   />
                 </div>
 
+                <ImageUploadField
+                  label="Event Image (Optional)"
+                  value={newEvent.imageUrl || ''}
+                  onChange={(url) => setNewEvent((prev) => ({ ...prev, imageUrl: url }))}
+                  folder="bright-future/events"
+                  helperText="Optional. Displayed on the event only when an image is uploaded."
+                />
+
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
@@ -621,6 +636,15 @@ export default function EditNoticesPage() {
                         className="w-full px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs text-zinc-600"
                       />
                     </div>
+
+                    <ImageUploadField
+                      label="Event Image (Optional)"
+                      value={ev.imageUrl || ''}
+                      onChange={(url) => handleEventChange(index, 'imageUrl', url)}
+                      folder="bright-future/events"
+                      compact={true}
+                      helperText="Optional. Leave blank to display this event without an image."
+                    />
                   </div>
                 )
               })

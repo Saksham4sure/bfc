@@ -9,6 +9,7 @@ import {
   Calendar as CalendarIcon,
 } from 'lucide-react'
 import { useCMS } from '../../../context/CMSContext'
+import OptionalImage from '../../common/OptionalImage'
 import {
   MIN_BS_YEAR,
   MAX_BS_YEAR,
@@ -727,25 +728,33 @@ export default function EventsCalendarView() {
                   onClick={() => handleDateClick(cell)}
                   className={`w-full text-left px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F3EDE0]/45 transition-colors cursor-pointer ${style.cardBorder}`}
                 >
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono uppercase border ${style.tag}`}
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
-                        {event.normalizedCategory}
-                      </span>
-                      <span className="text-xs font-mono text-[#091326] font-medium">
-                        {cell.adMonthShort} {cell.adDay}, {cell.adYear}
-                      </span>
-                      {cell.bs && (
-                        <span className="text-xs text-[#1B4B3A] font-medium">
-                          · {cell.bs.formattedNp} ({cell.bs.formattedEn})
+                  <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <OptionalImage
+                      src={event.imageUrl}
+                      alt={event.title || 'Event image'}
+                      className="w-16 h-12 sm:w-20 sm:h-14 shrink-0 overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0]"
+                      imgClassName="w-full h-full object-cover"
+                    />
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono uppercase border ${style.tag}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
+                          {event.normalizedCategory}
                         </span>
-                      )}
-                    </div>
-                    <div className="font-editorial text-lg font-medium text-[#091326] truncate">
-                      {event.title}
+                        <span className="text-xs font-mono text-[#091326] font-medium">
+                          {cell.adMonthShort} {cell.adDay}, {cell.adYear}
+                        </span>
+                        {cell.bs && (
+                          <span className="text-xs text-[#1B4B3A] font-medium">
+                            · {cell.bs.formattedNp} ({cell.bs.formattedEn})
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-editorial text-lg font-medium text-[#091326] truncate">
+                        {event.title}
+                      </div>
                     </div>
                   </div>
 
@@ -816,7 +825,7 @@ export default function EventsCalendarView() {
               </button>
             </div>
 
-            <div className="space-y-3 max-h-[380px] overflow-y-auto custom-scrollbar pr-1">
+            <div className="space-y-3 max-h-[65vh] overflow-y-auto custom-scrollbar pr-1">
               {selectedDateModal.events && selectedDateModal.events.length > 0 ? (
                 selectedDateModal.events.map((ev, evIdx) => {
                   const style = getCategoryStyle(ev.normalizedCategory || ev.category)
@@ -848,6 +857,13 @@ export default function EventsCalendarView() {
                           <span>{ev.location}</span>
                         </div>
                       )}
+
+                      <OptionalImage
+                        src={ev.imageUrl}
+                        alt={ev.title || 'Event image'}
+                        className="overflow-hidden border border-[#0F1E36]/15 bg-[#F3EDE0] flex justify-center"
+                        imgClassName="w-full h-auto max-h-72 object-contain"
+                      />
 
                       {ev.description && (
                         <p className="text-xs text-[#334155] leading-relaxed pt-2 border-t border-[#0F1E36]/10">
